@@ -1,0 +1,14 @@
+{
+  "run_id": "r20261224T083558Z",
+  "candidates": 2903,
+  "by_class": {
+    "comparison": 631,
+    "coffee_first": 1331,
+    "lead": 506,
+    "excluded": 435
+  },
+  "places": 1675,
+  "active_coffee_first_boston": 551,
+  "active_coffee_first_context": 457,
+  "audit_lines": 40
+}

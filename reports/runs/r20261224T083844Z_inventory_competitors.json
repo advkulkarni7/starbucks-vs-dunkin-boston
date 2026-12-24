@@ -1,0 +1,37 @@
+{
+  "run_id": "r20261224T083844Z",
+  "candidates": 2903,
+  "by_class": {
+    "comparison": 1293,
+    "coffee_first": 675,
+    "lead": 500,
+    "excluded": 435
+  },
+  "places": 1681,
+  "active_coffee_first_boston": 283,
+  "active_coffee_first_context": 211,
+  "audit_lines": 0,
+  "audit2_lines": 0,
+  "audit1": {
+    "included": {
+      "agree": 10,
+      "n": 17
+    },
+    "excluded": {
+      "agree": 17,
+      "n": 18
+    },
+    "unsure": 5
+  },
+  "audit2": {
+    "included": {
+      "agree": 16,
+      "n": 18
+    },
+    "excluded": {
+      "agree": 14,
+      "n": 16
+    },
+    "unsure": 6
+  }
+}
