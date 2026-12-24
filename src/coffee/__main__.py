@@ -1,6 +1,7 @@
 """Command line: ``python -m coffee <command>``.
 
-Phase 1 built ``audit``; Phase 2 builds ``inventory``. The other commands from the plan exist so
+Phase 1 built ``audit``, Phase 2 ``inventory`` and Phase 3 ``network``. The other commands from
+the plan exist so
 the interface is stable; each reports the phase that builds it.
 """
 
@@ -13,7 +14,6 @@ from coffee import __version__
 from coffee.inventory import STEPS as INVENTORY_STEPS
 
 LATER = {
-    "network": 3,
     "baseline": 4,
     "models": 4,
     "scenarios": 5,
@@ -66,6 +66,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--offline", action="store_true", help="use accepted inputs only; make no requests"
     )
 
+    network = sub.add_parser("network", help="Phase 3: walking network, snapping and routing")
+    network.add_argument("--config", default="config/boston.json", help="path to boston.json")
+    network.add_argument(
+        "--steps",
+        default="all",
+        help="comma list: graph, snap, route, features, showcase, checks (default all)",
+    )
+
     for name, phase in LATER.items():
         cmd = sub.add_parser(name, help=f"built in Phase {phase}")
         cmd.add_argument("rest", nargs=argparse.REMAINDER)
@@ -80,6 +88,10 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.command == "network":
+        from coffee.network.run import main as run_network
+
+        return run_network(args)
     if args.command == "inventory":
         from coffee.inventory import run as run_inventory
 

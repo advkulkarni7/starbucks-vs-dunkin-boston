@@ -1,0 +1,16 @@
+{
+  "run_id": "r20261224T090223Z",
+  "rules": "D55 v1",
+  "buffer_m": 4000,
+  "nodes": 631863,
+  "edges": 716893,
+  "blocked_nodes": 169,
+  "major_crossings": 7746,
+  "components": 714,
+  "main_component_nodes": 617021,
+  "nodes_outside_main": 14618,
+  "graph_hash": "8c32723ceb661d157486a32e622e2be8dc6ef769c5db97f71941f30d311c1a55",
+  "extract": "data/raw/S11/r20261224T013847Z/massachusetts.osm.pbf",
+  "extract_sha256": "dd5fabcf083e44fccb9394246b9aa59a076982366774f0c9f091a35c621ce4a7",
+  "files": "data/interim/network/8c32723ceb661d15"
+}

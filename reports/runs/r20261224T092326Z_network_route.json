@@ -1,0 +1,83 @@
+{
+  "run_id": "r20261224T092326Z",
+  "allston_border/base": {
+    "origins": 210,
+    "doors": 70,
+    "pairs": 1899,
+    "by_result": {
+      "within": 1769,
+      "beyond": 111,
+      "failed_snap": 19
+    }
+  },
+  "allston_border/speed_60": {
+    "origins": 210,
+    "doors": 70,
+    "pairs": 1222,
+    "by_result": {
+      "within": 1020,
+      "beyond": 194,
+      "failed_snap": 8
+    }
+  },
+  "allston_border/speed_96": {
+    "origins": 210,
+    "doors": 70,
+    "pairs": 2541,
+    "by_result": {
+      "beyond": 68,
+      "within": 2449,
+      "failed_snap": 24
+    }
+  },
+  "allston_border/crossing_penalty": {
+    "origins": 210,
+    "doors": 70,
+    "pairs": 1815,
+    "by_result": {
+      "within": 1678,
+      "beyond": 119,
+      "failed_snap": 18
+    }
+  },
+  "north_station/base": {
+    "origins": 51,
+    "doors": 74,
+    "pairs": 1172,
+    "by_result": {
+      "within": 1142,
+      "beyond": 30
+    }
+  },
+  "north_station/speed_60": {
+    "origins": 51,
+    "doors": 74,
+    "pairs": 613,
+    "by_result": {
+      "within": 588,
+      "beyond": 25
+    }
+  },
+  "north_station/speed_96": {
+    "origins": 51,
+    "doors": 74,
+    "pairs": 1712,
+    "by_result": {
+      "within": 1679,
+      "beyond": 33
+    }
+  },
+  "north_station/crossing_penalty": {
+    "origins": 51,
+    "doors": 74,
+    "pairs": 997,
+    "by_result": {
+      "within": 980,
+      "beyond": 17
+    }
+  },
+  "maps": [
+    "reports/figures/03_pilot_allston_border.png",
+    "reports/figures/03_pilot_north_station.png"
+  ]
+}

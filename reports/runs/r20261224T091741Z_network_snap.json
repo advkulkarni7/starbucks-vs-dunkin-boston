@@ -1,0 +1,23 @@
+{
+  "run_id": "r20261224T091741Z",
+  "points": 7348,
+  "by_kind_status": {
+    "competitor/flagged": 2,
+    "competitor/ok": 464,
+    "competitor/quarantined": 28,
+    "context_store/flagged": 5,
+    "context_store/ok": 185,
+    "context_store/quarantined": 54,
+    "door/flagged": 2,
+    "door/ok": 129,
+    "origin/flagged": 185,
+    "origin/ok": 5820,
+    "origin/quarantined": 72,
+    "origin_extra/flagged": 8,
+    "origin_extra/ok": 64,
+    "origin_extra/quarantined": 7,
+    "station_entrance/ok": 285,
+    "station_entrance/quarantined": 38
+  },
+  "moved_within_block": 28
+}

@@ -1,0 +1,16 @@
+{
+  "run_id": "r20261224T091423Z",
+  "origin": "O-250250304003001",
+  "station_entrance": "S-door-north-valenti",
+  "direct_s": 423.8197338097418,
+  "via_Dunkin": {
+    "door": "D-N-fffec1e158717095",
+    "seconds": 691.6468293903814,
+    "extra_s": 267.8270955806396
+  },
+  "via_Starbucks": {
+    "door": "D-N-00d2d517ffab6b01",
+    "seconds": 1078.1334873237674,
+    "extra_s": 654.3137535140256
+  }
+}

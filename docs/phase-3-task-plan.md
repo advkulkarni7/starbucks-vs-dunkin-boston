@@ -6,11 +6,11 @@ Written and approved 24 Dec 2026 by the automated process under D51 (not human-r
 
 Build one auditable walking graph for Boston plus 4 km, and prove routing on two pilot areas before any citywide run (that run is Phase 4).
 
-Gate (docs/plan.md, Phase 3):
+Gate (docs/plan.md, Phase 3), ticked 24 Dec 2026 by the automated process under D51 (not human-reviewed):
 
-- [ ] All routing fixtures and the eight-origin fixture pass.
-- [ ] At least 12 hand-checked routes are valid. [D51] This is a desk check by the automated process from rendered route maps over the OSM data, not QGIS.
-- [ ] Snap statistics reviewed; every quarantined snap resolved or excluded.
+- [x] All routing fixtures and the eight-origin fixture pass.
+- [x] At least 12 hand-checked routes are valid. [D51] This is a desk check by the automated process from rendered route maps over the OSM data, not QGIS.
+- [x] Snap statistics reviewed; every quarantined snap resolved or excluded.
 
 ## 2. Starting point
 
@@ -81,3 +81,5 @@ Gate (docs/plan.md, Phase 3):
 | Item | Date | Outcome |
 | --- | --- | --- |
 | Plan approval | 24 Dec 2026 | Approved by the automated process under D51 (not human-reviewed). Graph rules logged as D55. |
+| Snapping | 24 Dec 2026 | D56 changes D55: snap to any component, so real disconnections are reported rather than hidden. |
+| Gate | 24 Dec 2026 | Checked and tagged `phase-3` by the automated process under D51 (not human-reviewed): fixtures pass, 17 of 17 hand-checked routes valid (desk check), 199 quarantined snaps resolved (28) or excluded (171). D57 and D58 added during the phase. `reports/03_gate_report.md`. |
