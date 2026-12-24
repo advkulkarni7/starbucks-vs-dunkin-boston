@@ -19,3 +19,5 @@ dependencies:
   - splink
   - rapidfuzz
   - scikit-learn
+  # BLAS backend: OpenBLAS (MKL 2026.3 crashed SciPy's L-BFGS-B on this machine, 24 Dec 2026)
+  - libblas=*=*openblas

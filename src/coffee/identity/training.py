@@ -207,11 +207,9 @@ def fit_lr(con) -> tuple[object, list[dict]]:
         p for p in pairs if lab.get(p["pair_id"]) in ("match", "non_match") and not p["logan_pair"]
     ]
     y = np.array([int(lab[p["pair_id"]] == "match") for p in train])
-    # newton-cd: SciPy's MKL-linked routines (L-BFGS-B, Cholesky) crash in this environment with
-    # Windows error 0xc06d007f; newton-cd avoids them. alpha = 1/C (C is deprecated in 1.10).
-    model = LogisticRegression(
-        solver="newton-cd", alpha=1.0, class_weight="balanced", max_iter=5000, random_state=SEED
-    )
+    # Default solver. (Until 24 Dec 2026 the env's MKL build crashed SciPy's L-BFGS-B; the env now
+    # uses OpenBLAS, see the audit exception.)
+    model = LogisticRegression(class_weight="balanced", max_iter=5000, random_state=SEED)
     model.fit(design(train), y)
     probs = model.predict_proba(design(pairs))[:, 1]
     for p, pr in zip(pairs, probs, strict=True):
