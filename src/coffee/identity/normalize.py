@@ -4,8 +4,10 @@ Every function is pure and keeps no state, so each rule can be tested on the rea
 motivated it. Raw strings are never modified; callers store the parse beside them.
 
 Parse fields for a license name:
-    store_number, gate, terminal, terminal_area, security_side, format_hint, host,
-    location_label, franchisee (restricted: never public), unclassified, rules.
+    store_number, gate, terminal, terminal_area, security_side, format_hint, host, operator,
+    location_label, franchisee (restricted: never committed [D42]), unclassified, rules.
+An operator (Sodexo, Hudson) is never a host [D43]. At Logan, security side comes only from an
+explicit word in the name, never from a gate code (review 2).
 A label the rules cannot place goes to ``unclassified`` for review; nothing is guessed.
 """
 
@@ -40,7 +42,9 @@ FORMAT_WORDS = {
 }
 TERMINAL_AREAS = ("baggage claim", "food court", "departure", "arrival", "satellite", "pier")
 SECURITY = {"presecurity": "pre-security", "landside": "pre-security",
+            "ticketing": "pre-security", "baggage claim": "pre-security",
             "postsecurity": "post-security", "airside": "post-security"}  # fmt: skip
+AIRLINE = re.compile(r"\b\w+ airlines?\b")
 BRAND_RE = {
     "Dunkin": re.compile(r"\bdunkin(?:\s+donuts?)?\b"),
     "Starbucks": re.compile(r"\bstarbucks(?:\s+coffee(?:\s+(?:co|company))?)?\b"),
@@ -85,11 +89,20 @@ def _join_letters(tokens: list[str]) -> list[str]:
     return out
 
 
-def norm_address(address: str | None) -> dict:
-    """Split an address into house number, street core and street type, plus a match key.
+def norm_zip(zip_code: str | None) -> str | None:
+    """Five-digit ZIP as a string (leading zero kept); None if absent or malformed."""
+    digits = re.sub(r"\D", "", zip_code or "")
+    if len(digits) in (4, 8):  # a leading zero lost by a numeric read
+        digits = "0" + digits
+    return digits[:5] if len(digits) >= 5 else None
 
-    Boston license addresses often omit the street type ("100 Legends"), so the key is the house
-    number plus the street core, without the type.
+
+def norm_address(address: str | None, zip_code: str | None = None) -> dict:
+    """Split an address into house number, street core, street type and ZIP, plus two keys.
+
+    address_key_norm = house number + street core + street type (when given) + ZIP, so Dorchester
+    St and Dorchester Ave never merge (review 2). street_key = house number + street core: a
+    blocking key for candidate pairs only, never evidence of a match on its own.
     """
     tokens = [WORD_MAP.get(t, t) for t in norm_text(address).split()]
     house = house_end = None
@@ -103,13 +116,18 @@ def norm_address(address: str | None) -> dict:
     if len(tokens) >= 2 and tokens[-1] in STREET_TYPES:
         street_type = STREET_TYPES[tokens.pop()]
     core = " ".join(tokens)
-    key = " ".join(x for x in (house, core) if x)
+    base = " ".join(x for x in (house, core) if x)
+    zip5 = norm_zip(zip_code)
+    key = " ".join(x for x in (house, core, street_type) if x)
+    if key and zip5:
+        key = f"{key}|{zip5}"
     return {"house_number": house, "house_number_end": house_end, "street_core": core or None,
-            "street_type": street_type, "address_key_norm": key or None}  # fmt: skip
+            "street_type": street_type, "zip5": zip5, "street_key": base or None,
+            "address_key_norm": key or None}  # fmt: skip
 
 
-def address_key(address: str | None) -> str | None:
-    return norm_address(address)["address_key_norm"]
+def address_key(address: str | None, zip_code: str | None = None) -> str | None:
+    return norm_address(address, zip_code)["address_key_norm"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -177,12 +195,16 @@ def parse_license_name(
     is_logan: bool = False,
     address: str | None = None,
     city: str | None = None,
+    operators: tuple[str, ...] = (),
 ) -> dict:
-    """Parse a license business name for one brand. Returns the parse fields and rule names."""
+    """Parse a license business name for one brand. Returns the parse fields and rule names.
+
+    operators: normalized operator patterns (config/brand_aliases.json), never hosts [D43].
+    """
     out: dict = {
         "store_number": None, "gate": None, "terminal": None, "terminal_area": None,
-        "security_side": None, "format_hint": None, "host": None, "location_label": None,
-        "franchisee": None, "unclassified": [], "rules": [],
+        "security_side": None, "format_hint": None, "host": None, "operator": None,
+        "location_label": None, "franchisee": None, "unclassified": [], "rules": [],
     }  # fmt: skip
     raw = raw or ""
     brand_re = BRAND_RE[brand]
@@ -213,7 +235,7 @@ def parse_license_name(
         labels.append(("after" if seen_brand else "before", conn, norm))
 
     for position, conn, text in labels:
-        _classify(out, position, conn, text, is_logan, addr_tokens)
+        _classify(out, position, conn, text, is_logan, addr_tokens, operators)
     if is_logan:
         tm = TERMINAL.search(" ".join(WORD_MAP.get(t, t) for t in norm_text(address).split()))
         if tm and not out["terminal"]:
@@ -222,16 +244,29 @@ def parse_license_name(
     return out
 
 
-def _classify(out: dict, position: str, conn: str, text: str, is_logan: bool, addr: set) -> None:
+def _classify(
+    out: dict, position: str, conn: str, text: str, is_logan: bool, addr: set, operators=()
+) -> None:
     tokens = text.split()
     rules = out["rules"]
     if text in BRAND_FRAGMENTS:
         rules.append("brand_fragment")
         return
     rest = text
+    for op in operators:  # an operator is never a host [D43]
+        if re.search(rf"\b{re.escape(op)}\b", rest):
+            out["operator"] = op
+            rules.append("operator")
+            rest = re.sub(rf"\b{re.escape(op)}\b", " ", rest)
+    rest = re.sub(r"\s+", " ", rest).strip()
+    if not rest:
+        return
+    tokens = rest.split()
     # Logan: gates, terminals, security side and terminal areas can share one label.
     if is_logan:
         for word, side in SECURITY.items():
+            if word in TERMINAL_AREAS:  # set with its terminal area below
+                continue
             if re.search(rf"\b{word}\b", rest):
                 out["security_side"] = side
                 rules.append(f"security:{word}")
@@ -247,10 +282,18 @@ def _classify(out: dict, position: str, conn: str, text: str, is_logan: bool, ad
             rules.append("gate")
             rest = GATE_RANGE.sub(" ", rest)
             rest = re.sub(r"\bgate\s*[a-e]?\s*\d{0,2}\b|\b[a-e]\d{1,2}\b", " ", rest)
+        airline = AIRLINE.search(rest)
+        if airline:  # an airline label is a terminal area, not a host [D43]
+            out["terminal_area"] = airline.group(0)
+            rules.append("terminal_area:airline")
+            rest = AIRLINE.sub(" ", rest)
         for area in TERMINAL_AREAS:
             if re.search(rf"\b{area}\b", rest):
                 out["terminal_area"] = area
                 rules.append("terminal_area")
+                if area in SECURITY:  # baggage claim is explicitly pre-security
+                    out["security_side"] = SECURITY[area]
+                    rules.append(f"security:{area}")
                 rest = re.sub(rf"\b{area}\b", " ", rest)
         rest = re.sub(r"\s+", " ", rest).strip()
         if not rest:
@@ -281,10 +324,6 @@ def _classify(out: dict, position: str, conn: str, text: str, is_logan: bool, ad
     if position == "before" or conn == "at":
         out["host"] = rest
         rules.append(f"host_{conn}")
-        return
-    if is_logan:
-        out["host"] = rest
-        rules.append("host_logan_label")
         return
     out["unclassified"].append(rest)
     rules.append("unclassified")

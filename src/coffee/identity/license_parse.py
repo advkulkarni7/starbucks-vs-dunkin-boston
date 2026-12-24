@@ -19,6 +19,7 @@ import pandas as pd
 
 from coffee import ROOT
 from coffee.governance import add_exception, add_metric, latest_accepted
+from coffee.identity.aliases import load_aliases
 from coffee.identity.normalize import (
     address_key,
     mark_repeated_franchisees,
@@ -30,9 +31,18 @@ from coffee.identity.normalize import (
 from coffee.sqlrun import run_sql_file
 
 SQL = ROOT / "sql" / "02_identity.sql"
+OVERRIDES = ROOT / "config" / "overrides" / "license_parse.csv"
 FIELDS = ("store_number", "gate", "terminal", "terminal_area", "security_side", "format_hint",
-          "host", "location_label")  # fmt: skip
+          "host", "operator", "location_label")  # fmt: skip
+REVIEW_FIELDS = ("venue_name", "brand_outlet_rule")  # set only by review overrides [D43]
 BRANDS = ("Dunkin", "Starbucks")
+
+
+def record_key(brand: str, name: str | None, address: str | None) -> str:
+    """Stable row key across snapshots, without copying the raw name into committed files."""
+    import hashlib
+
+    return hashlib.sha256(f"{brand}|{name}|{address}".encode()).hexdigest()[:16]
 
 
 def _sql_norm_text(text: str | None) -> str | None:
@@ -40,11 +50,12 @@ def _sql_norm_text(text: str | None) -> str | None:
 
 
 def register_udfs(con) -> None:
-    """norm_text(VARCHAR) and address_key(VARCHAR) for SQL, the same rules as Python."""
-    for name, fn in (("norm_text", _sql_norm_text), ("address_key", address_key)):
+    """norm_text(VARCHAR) and address_key(VARCHAR, VARCHAR) for SQL: the Python rules."""
+    for name, fn, args in (("norm_text", _sql_norm_text, ["VARCHAR"]),
+                           ("address_key", address_key, ["VARCHAR", "VARCHAR"])):  # fmt: skip
         with contextlib.suppress(Exception):  # not registered yet
             con.remove_function(name)
-        con.create_function(name, fn, ["VARCHAR"], "VARCHAR", null_handling="special")
+        con.create_function(name, fn, args, "VARCHAR", null_handling="special")
 
 
 def portal_keys(con) -> dict[str, set[tuple[str, str]]]:
@@ -61,46 +72,102 @@ def portal_keys(con) -> dict[str, set[tuple[str, str]]]:
     return keys
 
 
+def load_overrides(path: Path = OVERRIDES) -> list[dict]:
+    if not Path(path).exists():
+        return []
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def apply_overrides(full: list[dict], overrides: list[dict]) -> list[dict]:
+    """Apply dated review overrides to the parsed rows; return one log entry per override.
+
+    Actions: resolve_unclassified (move the unclassified label into a field, or replace it with
+    the reviewer's value), move (field <- from_field), set, confirm (the rule result must equal
+    the reviewed value). A missing row or a mismatch is logged, never skipped silently.
+    """
+    by_key = {r["record_key"]: r for r in full}
+    log = []
+    for o in overrides:
+        r = by_key.get(o["record_key"])
+        field, value = o["field"], (o["value"] or None)
+        status = "applied"
+        if r is None:
+            status = "not_found"
+        elif o["action"] == "resolve_unclassified":
+            if not r["unclassified"]:
+                status = "mismatch"
+            else:
+                r[field] = value or r["unclassified"]
+                r["unclassified"] = None
+                if field == "franchisee":
+                    r["has_franchisee_label"] = True
+        elif o["action"] == "move":
+            r[field], r[o["from_field"]] = r[o["from_field"]], None
+        elif o["action"] == "set":
+            r[field] = value
+        elif o["action"] == "confirm":
+            got = r.get(field)
+            got = str(got).lower() if isinstance(got, bool) else got
+            status = "confirmed" if (got or None) == value else "mismatch"
+        else:
+            status = "unknown_action"
+        if r is not None and status in ("applied", "confirmed"):
+            r["parse_rules"] = ",".join(
+                x for x in (r["parse_rules"], f"override:{o['override_id']}") if x
+            )
+        log.append({"override_id": o["override_id"], "record_key": o["record_key"],
+                    "row_number": int(o["row_number"]), "action": o["action"], "field": field,
+                    "status": status})  # fmt: skip
+    return log
+
+
+def _table(con, name: str, rows: list[dict], columns: list[str]) -> None:
+    frame = pd.DataFrame(rows, columns=columns)
+    con.register("_frame", frame)
+    con.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM _frame")
+    con.unregister("_frame")
+
+
 def build_license_norm(
-    con, hits: list[dict], portal: dict[str, set[tuple[str, str]]]
+    con,
+    hits: list[dict],
+    portal: dict[str, set[tuple[str, str]]],
+    *,
+    operators: tuple[str, ...] = (),
+    overrides: list[dict] | None = None,
 ) -> list[dict]:
-    """Parse every hit, write stg_license_norm and rst_license_franchisee, return full rows."""
+    """Parse every hit, apply overrides, write the staging and restricted tables, return rows."""
     parses = [
         parse_license_name(h["businessname_raw"], h["brand"], is_logan=bool(h["is_logan"]),
-                           address=h["address_raw"], city=h["city_raw"])
+                           address=h["address_raw"], city=h["city_raw"], operators=operators)
         for h in hits
     ]  # fmt: skip
     mark_repeated_franchisees(parses, [h["address_raw"] for h in hits], [h["brand"] for h in hits])
-    full, stg, rst = [], [], []
+    full = []
     for h, p in zip(hits, parses, strict=True):
-        addr = norm_address(h["address_raw"])
-        row = {
+        full.append({
             "snapshot_id": h["snapshot_id"], "row_number": h["row_number"], "brand": h["brand"],
+            "record_key": record_key(h["brand"], h["businessname_raw"], h["address_raw"]),
             "name_raw": h["businessname_raw"], "dba_raw": h["dbaname_raw"],
             "name_norm": norm_text(h["businessname_raw"]), "dba_norm": norm_text(h["dbaname_raw"]),
             "address_raw": h["address_raw"], "city_raw": h["city_raw"], "zip_raw": h["zip_raw"],
-            **addr, "is_logan": bool(h["is_logan"]),
+            **norm_address(h["address_raw"], h["zip_raw"]), "is_logan": bool(h["is_logan"]),
             "in_portal_set": (h["businessname_raw"], h["address_raw"]) in portal[h["brand"]],
-            **{f: p[f] for f in FIELDS},
-            "has_franchisee_label": p["franchisee"] is not None,
+            **{f: p[f] for f in FIELDS}, **{f: None for f in REVIEW_FIELDS},
+            "has_franchisee_label": p["franchisee"] is not None, "franchisee": p["franchisee"],
             "unclassified": "; ".join(p["unclassified"]) or None,
             "parse_rules": ",".join(dict.fromkeys(p["rules"])) or None,
-        }  # fmt: skip
-        stg.append(row)
-        full.append({**row, "franchisee": p["franchisee"]})
-        if p["franchisee"]:
-            rst.append({"snapshot_id": h["snapshot_id"], "row_number": h["row_number"],
-                        "brand": h["brand"], "franchisee_label": p["franchisee"]})  # fmt: skip
-    frame = pd.DataFrame(stg)
-    con.register("_stg_license_norm", frame)
-    con.execute("CREATE OR REPLACE TABLE stg_license_norm AS SELECT * FROM _stg_license_norm")
-    con.unregister("_stg_license_norm")
-    rst_frame = pd.DataFrame(
-        rst, columns=["snapshot_id", "row_number", "brand", "franchisee_label"]
-    )
-    con.register("_rst", rst_frame)
-    con.execute("CREATE OR REPLACE TABLE rst_license_franchisee AS SELECT * FROM _rst")
-    con.unregister("_rst")
+        })  # fmt: skip
+    log = apply_overrides(full, overrides or [])
+    stg_cols = [c for c in full[0] if c != "franchisee"] if full else []
+    _table(con, "stg_license_norm", [{c: r[c] for c in stg_cols} for r in full], stg_cols)
+    rst = [{"snapshot_id": r["snapshot_id"], "row_number": r["row_number"], "brand": r["brand"],
+            "franchisee_label": r["franchisee"]} for r in full if r["franchisee"]]  # fmt: skip
+    _table(con, "rst_license_franchisee", rst,
+           ["snapshot_id", "row_number", "brand", "franchisee_label"])  # fmt: skip
+    _table(con, "ovr_license_parse_applied", log,
+           ["override_id", "record_key", "row_number", "action", "field", "status"])  # fmt: skip
     return full
 
 
@@ -114,7 +181,9 @@ def run_normalize(cfg, con, run_id: str, args=None, *, report_dir: Path | None =
     cur = con.execute("SELECT * FROM audit_license_hits ORDER BY brand, row_number")
     cols = [d[0] for d in cur.description]
     hits = [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
-    full = build_license_norm(con, hits, portal_keys(con))
+    full = build_license_norm(con, hits, portal_keys(con),
+                              operators=load_aliases().operator_patterns(),
+                              overrides=load_overrides())  # fmt: skip
     register_udfs(con)
     checks = run_sql_file(con, SQL, {})
     for c in checks:
@@ -130,8 +199,13 @@ def run_normalize(cfg, con, run_id: str, args=None, *, report_dir: Path | None =
     ):
         add_metric(con, mid, value, run_id=run_id, unit=unit, universe="S01 substring set",
                    query="coffee.identity.license_parse")  # fmt: skip
+    cur = con.execute("SELECT * FROM ovr_license_parse_applied ORDER BY override_id")
+    ocols = [d[0] for d in cur.description]
+    olog = [dict(zip(ocols, r, strict=True)) for r in cur.fetchall()]
+    summary["overrides"] = {s: sum(o["status"] == s for o in olog) for s in
+                            ("applied", "confirmed", "mismatch", "not_found")}  # fmt: skip
     write_outputs(full, summary, run_id, checks, report_dir or ROOT / "reports",
-                  review_dir or ROOT / "data" / "interim" / "review")  # fmt: skip
+                  review_dir or ROOT / "data" / "interim" / "review", olog)  # fmt: skip
     failed = [c.name for c in checks if not c.passed]
     print(f"normalize: {summary['rows']} rows parsed ({summary['by_brand']}); "
           f"{summary['unclassified']} unclassified; checks failed: {failed or 'none'} "
@@ -148,6 +222,8 @@ def summarize(full: list[dict]) -> dict:
         "outside_portal": sum(not r["in_portal_set"] for r in full),
         "unclassified": sum(bool(r["unclassified"]) for r in full),
         "hosts": sum(bool(r["host"]) for r in full),
+        "operators": sum(bool(r["operator"]) for r in full),
+        "venue_names": sum(bool(r["venue_name"]) for r in full),
         "franchisee": sum(bool(r["franchisee"]) for r in full),
         "store_numbers": sum(bool(r["store_number"]) for r in full),
         "location_labels": sum(bool(r["location_label"]) for r in full),
@@ -165,6 +241,10 @@ def _attention(r: dict) -> str:
         reasons.append("franchisee label")
     if r["host"]:
         reasons.append("host")
+    if r["operator"]:
+        reasons.append("operator")
+    if r["venue_name"] or r["brand_outlet_rule"]:
+        reasons.append("locator decides")
     if r["is_logan"]:
         reasons.append("Logan")
     if not r["in_portal_set"]:
@@ -174,7 +254,9 @@ def _attention(r: dict) -> str:
     return "; ".join(reasons)
 
 
-def write_outputs(full, summary, run_id, checks, report_dir: Path, review_dir: Path) -> None:
+def write_outputs(
+    full, summary, run_id, checks, report_dir: Path, review_dir: Path, olog=()
+) -> None:
     cols = [
         "row_number",
         "brand",
@@ -183,6 +265,9 @@ def write_outputs(full, summary, run_id, checks, report_dir: Path, review_dir: P
         "address_key_norm",
         "store_number",
         "host",
+        "operator",
+        "venue_name",
+        "brand_outlet_rule",
         "location_label",
         "gate",
         "terminal",
@@ -220,7 +305,7 @@ def write_outputs(full, summary, run_id, checks, report_dir: Path, review_dir: P
 
     s = summary
     lines = [
-        "# Phase 2 task 2: license name and address parse (review 2)",
+        "# Phase 2 task 2: license name and address parse (review 2 applied)",
         "",
         f"Run `{run_id}`. Input: the S01 substring set from the Phase 1 snapshot, "
         f"{s['rows']} rows ({s['by_brand']['Dunkin']} Dunkin’, {s['by_brand']['Starbucks']} "
@@ -239,13 +324,22 @@ def write_outputs(full, summary, run_id, checks, report_dir: Path, review_dir: P
         f"| Plain brand name, nothing to parse | {s['plain']} |",
         f"| Store number | {s['store_numbers']} |",
         f"| Host | {s['hosts']} |",
+        f"| Operator, never a host [D43] | {s['operators']} |",
+        f"| Café name; the brand locator decides [D43] | {s['venue_names']} |",
         f"| Location label (matches the address or city) | {s['location_labels']} |",
         f"| Franchisee label (restricted) | {s['franchisee']} |",
         f"| Format hint | {s['format_hints']} |",
         f"| Logan rows (gate, terminal, security side parsed where named) | {s['logan_rows']} |",
-        f"| **Unclassified label: your call** | **{s['unclassified']}** |",
+        f"| Unclassified label | {s['unclassified']} |",
+        f"| Review overrides applied / confirmed / mismatched / not found | "
+        f"{s['overrides']['applied']} / {s['overrides']['confirmed']} / "
+        f"{s['overrides']['mismatch']} / {s['overrides']['not_found']} |",
         "",
-        "## Rows that need your check",
+        "Address keys carry the street type when the record gives one, and the ZIP, so two "
+        "streets with one base name (Dorchester St, Dorchester Ave) never share a key. The "
+        "base key without type or ZIP is used only to pair candidates.",
+        "",
+        "## Flagged rows (after review 2)",
         "",
         "| Row | Brand | Name (masked) | Address | Parse | Why |",
         "| ---: | --- | --- | --- | --- | --- |",
@@ -253,14 +347,25 @@ def write_outputs(full, summary, run_id, checks, report_dir: Path, review_dir: P
     for r in masked:
         if not r["check"]:
             continue
-        parse = "; ".join(f"{k}={r[k]}" for k in ("store_number", "host", "location_label",
-                          "gate", "terminal", "terminal_area", "security_side", "format_hint",
+        parse = "; ".join(f"{k}={r[k]}" for k in ("store_number", "host", "operator",
+                          "venue_name", "brand_outlet_rule", "location_label", "gate",
+                          "terminal", "terminal_area", "security_side", "format_hint",
                           "franchisee", "unclassified") if r[k])  # fmt: skip
         lines.append(
             f"| {r['row_number']} | {r['brand']} | {cell(r['name'])} | "
             f"{cell(r['address_raw'])} | {cell(parse)} | {cell(r['check'])} |"
         )
     lines += [
+        "",
+        "## Review overrides (config/overrides/license\\_parse.csv)",
+        "",
+        "| Override | Row | Action | Field | Status |",
+        "| --- | ---: | --- | --- | --- |",
+        *[
+            f"| {o['override_id']} | {o['row_number']} | {o['action']} | {o['field']} | "
+            f"{o['status']} |"
+            for o in olog
+        ],
         "",
         "## Reconciliation checks (sql/02\\_identity.sql, part 1)",
         "",

@@ -39,6 +39,7 @@ class Aliases(BaseModel):
     version: str
     brands: list[Alias]
     competitor_seed: list[Alias]
+    operators: list[Alias] = []
 
     @field_validator("brands")
     @classmethod
@@ -48,7 +49,10 @@ class Aliases(BaseModel):
         return value
 
     def all(self) -> list[Alias]:
-        return [*self.brands, *self.competitor_seed]
+        return [*self.brands, *self.competitor_seed, *self.operators]
+
+    def operator_patterns(self) -> tuple[str, ...]:
+        return tuple(p for a in self.operators for p in a.name_patterns)
 
 
 def load_aliases(path: Path = ALIASES) -> Aliases:

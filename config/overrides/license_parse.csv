@@ -1,0 +1,36 @@
+override_id,date,review,decision,record_key,row_number,brand,address_raw,action,field,value,from_field,note
+LP001,2026-12-23,2,,d9665a597e860307,992,Dunkin,8 Park,resolve_unclassified,host,cityplace state transportation building,,CityPlace: the food-court atrium in the State Transportation Building at Park Plaza; access tier checked in task 6
+LP002,2026-12-23,2,,7d6c8e93ee545e72,996,Dunkin,340 Longwood,resolve_unclassified,host,longwood galleria,,The Longwood Galleria mall and food court; added to the Longwood case study
+LP003,2026-12-23,2,,6751f7c7802bc92c,1001,Dunkin,100 Legends,resolve_unclassified,location_label,,,"Location label, not a host; the 100 Legends case settles concourse or arena"
+LP004,2026-12-23,2,,1e5131047e3981ea,1004,Dunkin,440 Massachusetts,resolve_unclassified,franchisee,,,Franchisee (masked) unless task 3 evidence shows the label is a place
+LP005,2026-12-23,2,D43,658f59992e869dd9,2613,Dunkin,550 Huntington,confirm,operator,sodexo,,"Operator, not a building: an institutional cafeteria; host from address and locator evidence"
+LP006,2026-12-23,2,D43,658f59992e869dd9,2613,Dunkin,550 Huntington,confirm,host,,,No host from the name
+LP007,2026-12-23,2,D43,42215ff3348ef804,1015,Dunkin,300 Terminal,confirm,operator,hudson,,Operator: an airport concession; host and terminal from the address and Massport maps
+LP008,2026-12-23,2,D43,49908cdc9bf412d6,985,Dunkin,200 LOGAN AIRPORT TRMNL B,confirm,terminal_area,american airlines,,"A Logan terminal area, not a host"
+LP009,2026-12-23,2,D43,49908cdc9bf412d6,985,Dunkin,200 LOGAN AIRPORT TRMNL B,confirm,host,,,
+LP010,2026-12-23,2,D43,a1ea2128e4e0fb70,2704,Starbucks,73 Tremont,move,venue_name,,host,"Cafe 73 is a cafe name, not a host"
+LP011,2026-12-23,2,D43,a1ea2128e4e0fb70,2704,Starbucks,73 Tremont,set,brand_outlet_rule,outlet only if the Starbucks locator lists it (review 3),,Possibly a venue that only serves the brand's coffee
+LP012,2026-12-23,2,,414ec98ee9b7d061,997,Dunkin,330 HUNTINGTON,confirm,host,hayden hall,,Host accepted at review 2
+LP013,2026-12-23,2,,ac127a785d9f0e0f,1000,Dunkin,145 Dartmouth,confirm,host,mbta station,,Host accepted at review 2
+LP014,2026-12-23,2,,ea32f713f252c9e6,1005,Dunkin,1100 MASSACHUSETTS,confirm,host,stop and shop,,Host accepted at review 2
+LP015,2026-12-23,2,,ea8eb335efd8a96c,1200,Dunkin,30 Warren,confirm,host,franciscan childrens hospital,,Host accepted at review 2
+LP016,2026-12-23,2,,963c554450056e3b,2761,Dunkin,535 Freeport,confirm,host,stop and shop,,Host accepted at review 2
+LP017,2026-12-23,2,,89aa664e5d2603d7,893,Starbucks,821 WASHINGTON,confirm,host,double tree club hotel,,Host accepted at review 2
+LP018,2026-12-23,2,,02a890833d235123,1789,Starbucks,450 Washington,confirm,host,macys,,Host accepted at review 2
+LP019,2026-12-23,2,,c4d6679c126378d3,1833,Starbucks,625 Huntington,confirm,host,massart,,Host accepted at review 2
+LP020,2026-12-23,2,,57190aba43e002b5,2378,Starbucks,606 Congress,confirm,host,renaissance hotel,,Host accepted at review 2
+LP021,2026-12-23,2,,2cf39556fcd016ff,2709,Starbucks,300 Longwood,confirm,host,boston childrens hospital,,Host accepted at review 2
+LP022,2026-12-23,2,,0b7295edeebc8d2a,2710,Starbucks,296 State,confirm,host,boston logan wharf marriott,,Host accepted at review 2
+LP023,2026-12-23,2,,c0cebcbdeb77062c,3081,Starbucks,425 Summer,confirm,host,the westin boston waterfront,,Host accepted at review 2
+LP024,2026-12-23,2,D42,d4cad2d6476184dc,989,Dunkin,155 Spring,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP025,2026-12-23,2,D42,fee454c58e2cded2,994,Dunkin,100 Legends,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP026,2026-12-23,2,D42,8d769c6d95d12d53,1002,Dunkin,66 CORNHILL,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP027,2026-12-23,2,D42,0dd0905ab31f0983,1007,Dunkin,500 Terminal,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP028,2026-12-23,2,D42,a623665c3657afa1,1008,Dunkin,111 State,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP029,2026-12-23,2,D42,fd1c4b888a66384d,1009,Dunkin,1 Summer,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP030,2026-12-23,2,D42,0c9ac6cdc90916ea,1010,Dunkin,101 Summer,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP031,2026-12-23,2,D42,f26ef3e8e73f5ef2,1011,Dunkin,942 Hyde Park,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP032,2026-12-23,2,D42,cf5d2a4a38c36280,1012,Dunkin,630 Washington,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP033,2026-12-23,2,D42,1cf904e8abc45b35,1016,Dunkin,4610 Washington,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
+LP034,2026-12-23,2,,14dbe551f5ecf781,1014,Dunkin,300 Terminal,confirm,security_side,pre-security,,Baggage claim is explicitly pre-security
+LP035,2026-12-23,2,,35e2b0bce8d3e662,2706,Starbucks,200 Terminal,confirm,security_side,pre-security,,The name says Pre-Security; the gate code B1-B3 alone would not

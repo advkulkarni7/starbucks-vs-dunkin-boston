@@ -1,20 +1,28 @@
 {
   "version": "2026-12-23",
-  "note": "Brand and competitor aliases for Phase 2. Patterns are matched against normalized names (lowercase, ASCII, punctuation and apostrophes removed, see coffee.identity.normalize). A pattern match is a lead with evidence to review, never a decision [D05, D18]. Wikidata IDs match Overture brand.wikidata and OSM brand:wikidata when present; Overture leaves them blank on most Boston places, so the brand name is the main key.",
+  "note": "Brand and competitor aliases for Phase 2. Patterns are matched against normalized names (lowercase, ASCII, punctuation and apostrophes removed, see coffee.identity.normalize). A pattern match is a lead with evidence to review, never a decision [D05, D18]. Wikidata IDs match Overture brand.wikidata and OSM brand:wikidata when present; Overture leaves them blank on most Boston places, so the brand name is the main key. Operators (D43) run counters but are never hosts.",
   "brands": [
     {
       "key": "dunkin",
       "display": "Dunkin'",
-      "name_patterns": ["dunkin"],
-      "overture_brand_names": ["Dunkin'"],
+      "name_patterns": [
+        "dunkin"
+      ],
+      "overture_brand_names": [
+        "Dunkin'"
+      ],
       "wikidata": "Q847743",
       "wikidata_status": "observed on 4 Overture places in the 4 km buffer (2026-12-16.0)"
     },
     {
       "key": "starbucks",
       "display": "Starbucks",
-      "name_patterns": ["starbucks"],
-      "overture_brand_names": ["Starbucks"],
+      "name_patterns": [
+        "starbucks"
+      ],
+      "overture_brand_names": [
+        "Starbucks"
+      ],
       "wikidata": "Q37158",
       "wikidata_status": "not on any Overture place in the buffer; checked against OSM brand:wikidata in task 3"
     }
@@ -23,29 +31,58 @@
     {
       "key": "tatte",
       "display": "Tatte Bakery & Cafe",
-      "name_patterns": ["tatte"],
+      "name_patterns": [
+        "tatte"
+      ],
       "wikidata": null,
       "note": "Overture brand name seen: Tatte Fine Cookies & Cakes"
     },
     {
       "key": "caffe_nero",
       "display": "Caffè Nero",
-      "name_patterns": ["caffe nero", "cafe nero"],
+      "name_patterns": [
+        "caffe nero",
+        "cafe nero"
+      ],
       "wikidata": "Q675808",
       "wikidata_status": "observed on 5 Overture places"
     },
     {
       "key": "blue_bottle",
       "display": "Blue Bottle Coffee",
-      "name_patterns": ["blue bottle"],
+      "name_patterns": [
+        "blue bottle"
+      ],
       "wikidata": null
     },
     {
       "key": "flour",
       "display": "Flour Bakery + Cafe",
-      "name_patterns": ["flour bakery"],
+      "name_patterns": [
+        "flour bakery"
+      ],
       "wikidata": null
     }
   ],
-  "independents_note": "Independents found locally are added in task 9 after your review. Missing brand metadata never means independent."
+  "independents_note": "Independents found locally are added in task 9 after your review. Missing brand metadata never means independent.",
+  "operators": [
+    {
+      "key": "sodexo",
+      "display": "Sodexo",
+      "name_patterns": [
+        "sodexo"
+      ],
+      "wikidata": null,
+      "note": "Food-service operator: points to an institutional cafeteria; the host comes from the address and locator evidence [D43]"
+    },
+    {
+      "key": "hudson",
+      "display": "Hudson",
+      "name_patterns": [
+        "hudson"
+      ],
+      "wikidata": null,
+      "note": "Airport concession operator; the host and terminal come from the address and Massport maps [D43]"
+    }
+  ]
 }
