@@ -1,4 +1,4 @@
-# Phase 1 environment spec (D30). Exact build pins are in conda-win-64.lock.txt.
+# Environment spec (D30): Phase 1, plus the Phase 2 matching packages. Exact build pins are in conda-win-64.lock.txt.
 # Rebuild exactly:  conda create -n coffee --file conda-win-64.lock.txt
 # Rebuild loosely:  conda env create -f environment.yml
 name: coffee
@@ -15,3 +15,7 @@ dependencies:
   - pytest
   - ruff
   - mlflow
+  # Phase 2: store matching
+  - splink
+  - rapidfuzz
+  - scikit-learn

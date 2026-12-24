@@ -1,7 +1,7 @@
 """Command line: ``python -m coffee <command>``.
 
-Phase 1 builds ``audit``. The other commands from the plan exist so the interface is stable;
-each reports the phase that builds it.
+Phase 1 built ``audit``; Phase 2 builds ``inventory``. The other commands from the plan exist so
+the interface is stable; each reports the phase that builds it.
 """
 
 from __future__ import annotations
@@ -10,9 +10,9 @@ import argparse
 import sys
 
 from coffee import __version__
+from coffee.inventory import STEPS as INVENTORY_STEPS
 
 LATER = {
-    "inventory": 2,
     "network": 3,
     "baseline": 4,
     "models": 4,
@@ -51,6 +51,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--offline", action="store_true", help="reuse accepted inputs only; make no requests"
     )
 
+    inventory = sub.add_parser(
+        "inventory", help="Phase 2: store inventory, matching model and store history"
+    )
+    inventory.add_argument("--config", default="config/boston.json", help="path to boston.json")
+    inventory.add_argument(
+        "--steps",
+        default="all",
+        help="comma list of steps in plan order: "
+        + ", ".join(INVENTORY_STEPS)
+        + " (default: every step built so far)",
+    )
+    inventory.add_argument(
+        "--offline", action="store_true", help="use accepted inputs only; make no requests"
+    )
+
     for name, phase in LATER.items():
         cmd = sub.add_parser(name, help=f"built in Phase {phase}")
         cmd.add_argument("rest", nargs=argparse.REMAINDER)
@@ -61,11 +76,14 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command in LATER:
         print(
-            f"'{args.command}' is built in Phase {LATER[args.command]}; "
-            "it is not available in Phase 1.",
+            f"'{args.command}' is built in Phase {LATER[args.command]}; it is not available yet.",
             file=sys.stderr,
         )
         return 2
+    if args.command == "inventory":
+        from coffee.inventory import run as run_inventory
+
+        return run_inventory(args)
     from coffee.audit import run
 
     return run(args)
