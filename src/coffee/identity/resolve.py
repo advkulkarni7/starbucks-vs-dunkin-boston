@@ -471,7 +471,7 @@ def write_report(con, out: dict, run_id: str, target: Path) -> None:
                               WHERE conflict AND decision <> 'same_address_unconfirmed')
         GROUP BY ALL""")
     calls = q("""SELECT outlet_id, brand, access_tier, operating_status, call_reason FROM dim_outlet
-                 WHERE decided_by LIKE 'the automated process%' ORDER BY outlet_id""")
+                 WHERE decided_by <> 'rule (D52)' ORDER BY outlet_id""")
     lines = [
         "# Phase 2 task 6: outlets, venues and evidence",
         "",

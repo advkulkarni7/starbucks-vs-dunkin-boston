@@ -112,7 +112,7 @@ def decide(con, review6: Path | None = None) -> list[dict]:
         elif p["pair_id"] in desk:
             d, why = (
                 f"labeled_{desk[p['pair_id']]}",
-                ("the automated process desk check, not human-reviewed (short checklist, D45, D51)"),
+                ("desk check by the automated process, not human-reviewed (short checklist, D45, D51)"),
             )
         elif p["pair_id"] in band:
             d, why = f"labeled_{band[p['pair_id']]}", "human label (review 6)"
@@ -618,7 +618,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float] | tuple[None,
 def score_blind_audit(field: Path, key_path: Path) -> dict:
     """[D45, D51] Agreement between the blind audit's labels and the rule's decisions: an
     auto-accept agrees with a match label, an auto-reject with a non_match; unsure labels are
-    counted and left out. The labels are the automated process's (D51), so this is agreement with the automated process's
+    counted and left out. The labels are automated (D51), so this is agreement with automated
     labels, not accuracy against human ground truth."""
     labels = {r["audit_id"]: r for r in _read_csv(field)}
     lines = []

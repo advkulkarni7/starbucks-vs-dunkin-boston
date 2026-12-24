@@ -126,6 +126,6 @@ None open. Decisions taken in this phase:
 
 ## Open items for the user (none blocks the gate)
 
-1. **Same-system checks.** The hand checks are the automated process's own desk checks. Several nearest-door routes never reached the barrier they were named for, so three fixed far-side routes (R15–R17) were added to test the harbor, the Charles and the Pike.
+1. **Same-system checks.** The hand checks are desk checks by the automated process. Several nearest-door routes never reached the barrier they were named for, so three fixed far-side routes (R15–R17) were added to test the harbor, the Charles and the Pike.
 2. **OSM data, not code.** One-way escalators mapped without a matching stair or opposite escalator can seal an indoor level. D58 keeps doors and origins off those levels, but routes through stations still follow OSM's indoor mapping.
 3. **Sidewalk width** comes only from OSM tags (11,801 of 716,893 edges). The optional S15 sidewalk inventory is not loaded.

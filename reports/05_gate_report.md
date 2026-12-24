@@ -123,7 +123,7 @@ Tests: **260 passed**, 5 network tests deselected (`python -m pytest`); `ruff ch
 1. **No corridor is robust.** This is a finding, not a failure: the residents-versus-jobs weighting decides the site. If you would rather fix the strategy first (for example α = 1, residents only), the per-weighting leaders are in `05_decision.md`; choosing one is a new decision, not a re-reading of D27.
 2. **Both base-setting picks have zoning questions** (Dunkin': multifamily residential, South End; Starbucks: Newmarket industrial). A zoning check is the next real-world step.
 3. **The BU West jobs block** drives the jobs-weighted and sales leaders. A finer job placement (for example, campus buildings) would be a modeled redistribution and needs a decision.
-4. **Same-system checks.** Every call is the automated process's. The numbers are reproducible from the code and seed 20261223, but no person has reviewed them.
+4. **Same-system checks.** Every call was made by the automated process. The numbers are reproducible from the code and seed 20261223, but no person has reviewed them.
 5. **Massport feed and locators**: unchanged from Phase 2 (see `02_gate_report.md`).
 
 ## Erratum (D69, D70, 24 Dec 2026, after the `phase-5` tag)
@@ -165,3 +165,42 @@ tables were compared row by row after the optimizer was refactored. The new tabl
 `opt_strategy_robust`, `opt_runs_set_aside`, `opt_robust_set_aside`, `diag_job_block`,
 `diag_candidate_jobs`, `diag_rank_set_aside` and `proj_sales_set_aside`. Runs: `r20261224T202811Z`,
 then a rerun of `strategy` that adds the single-block check.
+
+## Erratum (D73, 24 Dec 2026): job-block plausibility becomes the main reading
+
+Decided by the automated process, not human-reviewed (D51); asked for by the author. Each of the 23
+flagged job blocks was tested against the non-residential floor area of its parcels (FY26
+assessment, area-weighted): 7 have more than 10 jobs per 1,000 sq ft and are "likely administrative
+geocoding", 14 are plausibly that dense, and 2 cannot be told (a built parcel without a recorded area).
+The main ranking now sets aside only the 7; all blocks, and all 23 set aside, are sensitivity readings.
+
+| | All blocks | **Main (D73)** | D73 at 6 per 1,000 sq ft | All 23 set aside |
+| --- | --- | --- | --- | --- |
+| Blocks set aside | 0 | 7 (44,142 jobs) | 9 | 23 |
+| D27 best runs of 90, 2020 (Dunkin', Starbucks) | 38, 20 | 15, 24 | 15, 24 | 21, 14 |
+| Robust corridors | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| Robust corridor-strategy pairs (post hoc) | 1 | 0 | 0 | 0 |
+| Dunkin' pick | Warren Avenue | Warren Avenue | Warren Avenue | Warren Avenue |
+| Starbucks pick | Washington Street, Newmarket | **Camden Street** | Camden Street | Camden Street |
+
+**What changes:** the Starbucks main pick is Camden Street (K-0901063000), not Newmarket
+(K-0801948000). 12,944 of Newmarket's 17,832 ten-minute jobs sit on one Roxbury block whose only
+building has 184,032 sq ft of office floor area (70.3 jobs per 1,000 sq ft, about 14 sq ft per worker).
+Without that block Newmarket ranks 69th.
+
+Camden Street:
+- ranks 12th with all blocks and first under every other reading;
+- reaches +23,700 residents and +2,959 jobs;
+- projected net new sales $1.3M–$2.3M a year (P10–P90);
+- is top site in 22 of 180 runs;
+- is on zoning hold: the parcel is multifamily residential.
+
+Two consequences:
+- The memo's "an hour earlier beats a new store" now holds for Dunkin' only. For Starbucks, Camden
+  Street's 23,700 new residents exceed the 14,773 an hour-earlier opening reaches.
+- The top projected-sales site (BU West) falls to rank 192 of 200 for Starbucks under the main
+  reading.
+
+D27's result is unchanged under every reading. New tables: `diag_job_place`, `opt_robust_readings`,
+`opt_runs_readings`, `proj_sales_d73`, `proj_sales_d73_6` and `proj_sales_variants` (a cache keyed on
+the blocks set aside and the all-blocks projection). Run `r20261224T214612Z`.

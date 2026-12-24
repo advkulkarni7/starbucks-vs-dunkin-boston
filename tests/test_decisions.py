@@ -200,4 +200,5 @@ def test_score_blind_audit(tmp_path):
     assert s["groups"]["decision=auto_reject"]["agree"] == 1
     lo, hi = decisions.wilson(20, 20)
     assert hi == 1.0 and 0.8 < lo < 0.85
-    assert decisions._label_note("decided by the automated process; entered 2026-12-24; one store") == "one store"
+    note = "decided by the automated process; entered 2026-12-24; one store"
+    assert decisions._label_note(note) == "one store"

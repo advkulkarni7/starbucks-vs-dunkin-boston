@@ -14,8 +14,10 @@
   const STRAT = { "1": "Residents only", "0.75": "Mostly residents", "0.5": "Even", "0.25": "Mostly jobs", "0": "Jobs only" };
   const WEIGHT = { pop: "2020 residents (observed)", pop_now: "Current residents (modeled)", jobs: "Jobs (observed)" };
   const VENUE = { primary_set: "Street entrances", secondary_set: "Street plus secondary" };
-  const state = { brand: "dunkin", alpha: "0.5", jobs: "all blocks", minutes: 10, weight: "pop", venue: "primary_set",
-    cweight: "pop", cvenue: "primary_set", pbrand: "dunkin", pjobs: "all blocks", ebrand: "dunkin", first: null,
+  const MAINJ = "likely administrative set aside";  // [D73] the main job reading
+  const JOBS = [[MAINJ, "Main (D73)"], ["all blocks", "All blocks"], ["flagged blocks set aside", "All flagged set aside"]];
+  const state = { brand: "dunkin", alpha: "0.5", jobs: MAINJ, minutes: 10, weight: "pop", venue: "primary_set",
+    cweight: "pop", cvenue: "primary_set", pbrand: "dunkin", pjobs: MAINJ, ebrand: "dunkin", first: null,
     vbrand: "dunkin", vbase: "pop", flip: "none", focusCorr: null, pick: null };
   const renderers = [];
   let uid = 0;
@@ -281,10 +283,12 @@
       mtext("opt_robust_dunkin", "int"), " for Dunkin' and ", mtext("opt_robust_starbucks", "int"),
       " for Starbucks (robust needs the top three in 63 of 90 runs under each resident baseline; the best reach ",
       mtext("opt_best_runs_2020_dunkin", "int"), " and ", mtext("opt_best_runs_2020_starbucks", "int"),
-      "). Both base-setting picks are on zoning hold.");
+      "). Under the main job reading (D73: the job blocks whose floor area cannot hold their jobs set aside) the best reach ",
+      mtext("d73_d27_best_2020_dunkin", "int"), " and ", mtext("d73_d27_best_2020_starbucks", "int"),
+      ". Main picks: Warren Avenue for Dunkin', Camden Street for Starbucks; both are on zoning hold.");
     seg(f, "Brand", [["dunkin", "Dunkin'"], ["starbucks", "Starbucks"]], () => state.brand, (v) => { state.brand = v; state.focusCorr = null; });
     select(f, "Strategy (post hoc, D69)", ["1", "0.75", "0.5", "0.25", "0"].map((k) => [k, `${STRAT[k]} (alpha ${k})`]), () => state.alpha, (v) => { state.alpha = v; });
-    seg(f, "Job blocks", [["all blocks", "All"], ["flagged blocks set aside", "Flagged set aside"]], () => state.jobs, (v) => { state.jobs = v; });
+    seg(f, "Job blocks", JOBS, () => state.jobs, (v) => { state.jobs = v; });
 
     // tiles
     const tilesFig = el("figure", { class: "card span-12", "data-shot": "tiles" });
@@ -299,9 +303,10 @@
     tile("Robust corridors, Starbucks (D27)", "opt_robust_starbucks", "int", "top three in 63 of 90 runs, both baselines");
     tile("Corridor-strategy pairs robust, Dunkin'", "strategy_robust_pairs_dunkin", "int", "post hoc: 13 of 18 runs within one weighting (D69)");
     tile("Corridor-strategy pairs robust, Starbucks", "strategy_robust_pairs_starbucks", "int", "post hoc: 13 of 18 runs within one weighting (D69)");
-    tile("Same, flagged job blocks set aside", "strategy_robust_pairs_set_aside_total", "int", "both brands (D69)");
+    tile("Same, main reading (D73)", "strategy_robust_pairs_d73_total", "int", "both brands; likely administrative job blocks set aside");
     tile("Job blocks flagged", "job_blocks_flagged", "int", "hold ≥ half of a catchment's jobs and ≥ 1,000 jobs");
-    tilesFig.append(el("header", {}, el("h3", { text: "The decision in six numbers" })), tiles);
+    tile("Likely administrative geocoding (D73)", "d73_blocks_admin", "int", "over 10 jobs per 1,000 sq ft of non-residential floor area");
+    tilesFig.append(el("header", {}, el("h3", { text: "The decision in seven numbers" })), tiles);
     g.append(tilesFig);
 
     // map
@@ -323,7 +328,7 @@
         svg.append(p);
       }
       const hl = new Set(cards().map((c) => c.corridor_id));
-      const pickIds = new Set(cards().filter((c) => String(c.role).startsWith("base-setting")).map((c) => c.candidate_id));
+      const pickIds = new Set(cards().filter((c) => c.main_reading === true || String(c.role).startsWith("base-setting")).map((c) => c.candidate_id));
       const pts = [];
       for (const r of cand) {
         if (num(r.lon) === null) continue;
@@ -409,7 +414,9 @@
     // per strategy (D69)
     figure(g, 12, "Choose a strategy, then see what holds (post hoc, D69)",
       "For each residents/jobs weighting, the leading corridors' top-three runs out of that weighting's 18; robust needs 13 under both resident baselines", (host, w) => {
-        host.append(el("p", { class: "posthoc", text: "Post hoc: asked for after the D27 result was seen. D27 stands (no corridor reaches 63 of 90) and this never fills a shortlist slot. Job blocks: " + (state.jobs === "all blocks" ? "all blocks counted." : "flagged blocks set aside (placement unknown).") }));
+        const jtxt = { "all blocks": "all blocks counted (sensitivity).", "flagged blocks set aside": "every flagged block set aside (sensitivity).",
+          [MAINJ]: "main reading (D73): only blocks whose floor area makes the density implausible are set aside." };
+        host.append(el("p", { class: "posthoc", text: "Post hoc: asked for after the D27 result was seen. D27's bar applies under every reading and this never fills a shortlist slot. Job blocks: " + jtxt[state.jobs] }));
         const rows = [];
         for (const a of ["1", "0.75", "0.5", "0.25", "0"]) {
           const s = strat().filter((r) => bkey(r.brand) === state.brand && String(r.alpha) === a && r.jobs === state.jobs)
@@ -463,8 +470,10 @@
         add("New residents, 10 min", F.int(c.new_residents_10min_modeled) + " (modeled)");
         add("New jobs, 10 min", F.int(c.new_jobs_10min_modeled) + " (modeled)");
         add("Near neither chain", F.int(c.neither_residents_modeled));
-        add("Projected net sales", num(c.net_sales_p50_projected) === null ? "n/a (not in the Monte Carlo)" :
-          `${sf(c.net_sales_p10_projected)} – ${sf(c.net_sales_p50_projected)} – ${sf(c.net_sales_p90_projected)} (P10–P50–P90${usd ? ", USD a year" : ", index"})`);
+        add("Projected net sales, main (D73)", num(c.net_sales_p50_d73) === null ? "n/a (not in the Monte Carlo)" :
+          `${sf(c.net_sales_p10_d73)} – ${sf(c.net_sales_p50_d73)} – ${sf(c.net_sales_p90_d73)} (P10–P50–P90${usd ? ", USD a year" : ", index"})`);
+        add("Same, all blocks", num(c.net_sales_p50_projected) === null ? "n/a (not in the Monte Carlo)" :
+          `${sf(c.net_sales_p10_projected)} – ${sf(c.net_sales_p50_projected)} – ${sf(c.net_sales_p90_projected)}`);
         add("5-year survival", F.f2(c.survival_5y_modeled) + ` (${c.survival_status || "modeled"})`);
         add("Suitability percentile", F.int(c.suitability_pct_modeled) + ` (${c.suitability_status || "modeled"})`);
         add("Top-three runs", num(c.runs_2020) === null ? "n/a" : `${c.runs_2020} and ${c.runs_modeled} of 90`);
@@ -473,7 +482,8 @@
         add("Nearby cafés", c.field_nearby_cafes || "n/a");
         add("Availability", c.field_availability || "n/a");
         const dim = state.focusCorr && state.focusCorr !== c.corridor_id;
-        const head = el("h4", {}, el("span", { text: c.corridor_id }), el("span", { class: "pill", text: c.robust_label || "rejected" }));
+        const head = el("h4", {}, el("span", { text: c.corridor_id }), c.main_reading === true ? el("span", { class: "pill", text: "main pick (D73)" }) : null,
+          el("span", { class: "pill", text: c.robust_label || "rejected" }));
         const card = el("article", { class: "ecard" + (dim ? " dim" : ""), tabindex: "0" }, head, el("div", { class: "sub", text: `${c.role} · ${c.candidate_id} · ${c.corridor_type || ""}` }), dl);
         bindTip(card, () => ({ title: c.corridor_id, rows: [{ v: c.role, k: "" }], meta: metaOf(c) }));
         ch.append(card);
@@ -685,7 +695,7 @@
     const g = document.getElementById("g-predict");
     const f = document.getElementById("f-predict");
     seg(f, "Brand (sales)", [["dunkin", "Dunkin'"], ["starbucks", "Starbucks"]], () => state.pbrand, (v) => { state.pbrand = v; });
-    seg(f, "Job blocks (sales)", [["all blocks", "All"], ["flagged blocks set aside", "Flagged set aside"]], () => state.pjobs, (v) => { state.pjobs = v; });
+    seg(f, "Job blocks (sales)", JOBS, () => state.pjobs, (v) => { state.pjobs = v; });
 
     figure(g, 12, "Does each model beat its baseline? (D70)", "Share of 4,000 paired bootstrap resamples in which the model beats its baseline; kept needs 80%", (host, w) => {
       const rows = modelStatus();
@@ -753,8 +763,8 @@
 
     figure(g, 6, "Projected net new sales, top sites", "P10 to P90 (line) and P50 (mark) of the 10,000-draw Monte Carlo; projected, not predicted", (host, w) => {
       const b = state.pbrand;
-      const src = state.pjobs === "all blocks" ? "p50_all" : "p50_set_aside";
-      const lo = state.pjobs === "all blocks" ? "p10_all" : "p10_set_aside", hi = state.pjobs === "all blocks" ? "p90_all" : "p90_set_aside";
+      const tag = { "all blocks": "all", "flagged blocks set aside": "set_aside", [MAINJ]: "d73" }[state.pjobs];
+      const src = `p50_${tag}`, lo = `p10_${tag}`, hi = `p90_${tag}`;
       const rows = rowsOf("sales_set_aside").filter((r) => bkey(r.brand) === b && num(r[src]) !== null).sort((p, q) => q[src] - p[src]).slice(0, 12);
       const usd = b === "starbucks", sf = usd ? F.usd : F.idx;
       const left = Math.min(260, w * 0.46), rh = 22, top = 4, h = top + rows.length * rh + 34;
@@ -771,11 +781,12 @@
         const hitr = sv("rect", { x: 0, y: cy - rh / 2, width: w, height: rh, fill: "transparent", tabindex: "0" });
         bindTip(hitr, () => ({ title: `${r.candidate_id} · ${r.corridor_id || ""}`, rows: [{ v: sf(r[src]), k: "P50" }, { v: `${sf(r[lo])} – ${sf(r[hi])}`, k: "P10 – P90" },
           { v: r.top_block_share === null || r.top_block_share === undefined ? "n/a" : F.pct0(r.top_block_share), k: "largest job block's share of 10-min jobs" },
-          { v: String(r.rank_all) + " → " + String(r.rank_set_aside), k: "rank, all blocks → set aside" }], meta: metaOf(r, [["job blocks", state.pjobs]]) }));
+          { v: `${r.rank_all} · ${r.rank_d73} · ${r.rank_set_aside}`, k: "rank: all blocks · main (D73) · all flagged set aside" }], meta: metaOf(r, [["job blocks", state.pjobs]]) }));
         svg.append(hitr);
       });
       host.append(svg);
-    }, () => ({ cols: [{ h: "Candidate", k: "candidate_id" }, { h: "P50, all blocks", num: true, f: (r) => (state.pbrand === "starbucks" ? F.usd : F.idx)(r.p50_all) }, { h: "Rank", k: "rank_all", num: true },
+    }, () => ({ cols: [{ h: "Candidate", k: "candidate_id" }, { h: "P50, main (D73)", num: true, f: (r) => (state.pbrand === "starbucks" ? F.usd : F.idx)(r.p50_d73) }, { h: "Rank", k: "rank_d73", num: true },
+      { h: "P50, all blocks", num: true, f: (r) => (state.pbrand === "starbucks" ? F.usd : F.idx)(r.p50_all) }, { h: "Rank", k: "rank_all", num: true },
       { h: "P50, set aside", num: true, f: (r) => (state.pbrand === "starbucks" ? F.usd : F.idx)(r.p50_set_aside) }, { h: "Rank", k: "rank_set_aside", num: true },
       { h: "Largest block share", num: true, f: (r) => F.pct0(r.top_block_share) }], rows: rowsOf("sales_set_aside").filter((r) => bkey(r.brand) === state.pbrand).sort((p, q) => p.rank_all - q.rank_all) }),
     "Starbucks in USD (calibrated to the derived $2.41M average, D38); Dunkin' as an index (no dollars). Brands never share an axis.");
@@ -853,11 +864,11 @@
 
     const side = el("figure", { class: "card span-5", "data-shot": "candidate-card" });
     const sideBody = el("div");
-    side.append(el("header", {}, el("div", {}, el("h3", { text: "Candidate card" }), el("p", { class: "sub", text: "The base-setting pick until you pick a point on the scatter" }))), sideBody);
+    side.append(el("header", {}, el("div", {}, el("h3", { text: "Candidate card" }), el("p", { class: "sub", text: "The main pick (D73) until you pick a point on the scatter" }))), sideBody);
     g.append(side);
     renderers.push(() => {
       sideBody.replaceChildren();
-      const base = rowsOf("decision_corridors").find((c) => bkey(c.brand) === state.ebrand && String(c.role).startsWith("base-setting"));
+      const base = rowsOf("decision_corridors").find((c) => bkey(c.brand) === state.ebrand && c.main_reading === true);
       const id = state.pick || (base && base.candidate_id);
       const r = rowsOf("candidates").find((c) => bkey(c.brand) === state.ebrand && c.candidate_id === id);
       if (!r) { sideBody.append(el("p", { class: "sub", text: "No candidate picked yet." })); return; }
@@ -935,27 +946,36 @@
       rows: rowsOf("rank_heatmap").filter((r) => bkey(r.brand) === state.vbrand && r.resident_baseline === state.vbase) }),
     "Only the 14 corridors with the most top-three runs are drawn; the table view lists every row.");
 
-    figure(g, 6, "Job blocks that dominate a catchment (D69)", "Blocks holding at least half of some candidate's 10-minute jobs and at least 1,000 jobs (LODES 2024, observed)", (host, w) => {
-      const rows = rowsOf("job_blocks").slice(0, 12);
+    figure(g, 12, "Job blocks that dominate a catchment (D69, D73)", "Blocks holding at least half of some candidate's 10-minute jobs and at least 1,000 jobs, shaded by floor-area plausibility (D73)", (host, w) => {
+      const rows = rowsOf("job_blocks").slice(0, 14);
+      const pl = { "likely administrative geocoding": "var(--ramp-1)", "plausible density": "var(--ramp-3)", "floor area unknown": "var(--unknown)" };
       const left = Math.min(220, w * 0.45), rh = 22, bh = 12, top = 4, h = top + rows.length * rh + 30;
       const max = niceMax(Math.max(...rows.map((r) => num(r.jobs) || 0)));
-      const x = scale(0, max, left, w - 60);
+      const x = scale(0, max, left, w - 180);
       const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Flagged job blocks" });
       xAxis(svg, x, top, top + rows.length * rh, ticks(max, 3), axisFmt(max), "jobs");
       rows.forEach((r, i) => {
         const y0 = top + i * rh + (rh - bh) / 2;
         svg.append(sv("text", { class: "lbl", x: left - 8, y: y0 + 10, "text-anchor": "end", text: `${r.neighborhood} · …${String(r.geoid20).slice(-6)}` }));
-        const p = sv("path", { d: barPath(x(0), x(num(r.jobs)), y0, bh), fill: "var(--ramp-2)", class: "mark-hover", tabindex: "0" });
+        const p = sv("path", { d: barPath(x(0), x(num(r.jobs)), y0, bh), fill: pl[r.plausibility] || "var(--ramp-2)", class: "mark-hover", tabindex: "0" });
         bindTip(p, () => ({ title: `Block ${r.geoid20}`, rows: [{ v: F.int(r.jobs), k: "jobs (observed)" }, { v: F.pct1(r.share_city_jobs), k: "of Boston's jobs" },
+          { v: r.plausibility || "n/a", k: "D73 (10 per 1,000 sq ft)" }, { v: r.plausibility_at_6 || "n/a", k: "at 6 per 1,000 sq ft" },
+          { v: num(r.jobs_per_1000sqft) === null ? "n/a" : (r.floor_area_is_lower_bound ? "≤ " : "") + num(r.jobs_per_1000sqft).toFixed(1), k: "jobs per 1,000 sq ft" },
+          { v: (r.floor_area_is_lower_bound ? "≥ " : "") + F.int(r.nonres_sqft), k: "non-residential sq ft (FY26)" },
           { v: String(r.candidates_dominated), k: "candidates whose catchment it dominates" }, { v: F.pct0(r.max_share), k: "largest share of a catchment" }], meta: metaOf(r) }));
-        svg.append(p, sv("text", { class: "lbl", x: x(num(r.jobs)) + 5, y: y0 + 10, text: F.int(r.jobs) }));
+        const dens = num(r.jobs_per_1000sqft) === null ? "" : ` · ${(r.floor_area_is_lower_bound ? "≤" : "") + num(r.jobs_per_1000sqft).toFixed(1)} per 1,000 sq ft`;
+        svg.append(p, sv("text", { class: "lbl", x: x(num(r.jobs)) + 5, y: y0 + 10, text: F.int(r.jobs) + dens }));
       });
       host.append(svg);
+      legend(host, [{ c: "var(--ramp-1)", t: "Likely administrative geocoding (set aside in the main reading)" }, { c: "var(--ramp-3)", t: "Plausible density (kept)" },
+        { c: "var(--unknown)", t: "Floor area unknown (kept)" }]);
     }, () => ({ cols: [{ h: "Block", k: "geoid20" }, { h: "Neighborhood", k: "neighborhood" }, { h: "Jobs", num: true, f: (r) => F.int(r.jobs) }, { h: "City share", num: true, f: (r) => F.pct1(r.share_city_jobs) },
+      { h: "Non-res. sq ft", num: true, f: (r) => (r.floor_area_is_lower_bound ? "≥ " : "") + F.int(r.nonres_sqft) }, { h: "Jobs per 1,000 sq ft", num: true, f: (r) => (num(r.jobs_per_1000sqft) === null ? "n/a" : num(r.jobs_per_1000sqft).toFixed(1)) },
+      { h: "D73", k: "plausibility" }, { h: "D73 at 6", k: "plausibility_at_6" },
       { h: "Candidates dominated", k: "candidates_dominated", num: true }, { h: "Largest share", num: true, f: (r) => F.pct0(r.max_share) }], rows: rowsOf("job_blocks") }),
     "Set aside means placement unknown (out of numerator and denominator); the observed counts are not changed.");
 
-    figure(g, 6, "Sources and dates", "Every accepted source behind the views", (host) => {
+    figure(g, 12, "Sources and dates", "Every accepted source behind the views", (host) => {
       const tb = el("table", { class: "data" });
       tb.append(el("thead", {}, el("tr", {}, ["Source", "File", "Source date", "License"].map((h) => el("th", { text: h })))));
       const body = el("tbody");
@@ -988,6 +1008,8 @@
     } else fig.append(el("p", { class: "sub", text: "The video has not been rendered in this build." }));
     g.append(fig);
     const ft = document.getElementById("footer");
+    ft.append(el("p", {}, el("strong", { text: "Boston's Morning Coffee Run, by Advait Kulkarni." }),
+      " From D51 on, reviews, labels and calls were made by an automated, AI-assisted process and were not human-reviewed."));
     ft.append(el("p", { text: `Built ${D.meta.built} from public_data/ (${Object.keys(T).length} extracts). Decisions D01–${D.meta.last_decision} in docs/plan.md. Credits and licenses: public_data/ATTRIBUTION.md; OpenStreetMap data © OpenStreetMap contributors (ODbL).` }));
     ft.append(el("p", { text: "Prohibited uses: no claims of actual sales, customer counts, market share or a chain's intent." }));
   }

@@ -1,0 +1,803 @@
+{
+  "run_id": "r20261224T214612Z",
+  "bar": 13,
+  "runs_per_alpha": 18,
+  "flag_rule": {
+    "share": 0.5,
+    "min_jobs": 1000.0
+  },
+  "plausibility_rule": {
+    "threshold": 10.0,
+    "sensitivity": 6.0,
+    "min_floor_sqft": 5000.0
+  },
+  "flagged_blocks": 23,
+  "flagged_jobs": 142433.0,
+  "flagged_share_city_jobs": 0.21780677797113507,
+  "candidates_dominated": 181,
+  "candidates": 1734,
+  "place_labels": {
+    "plausible density": 14,
+    "likely administrative geocoding": 7,
+    "floor area unknown": 2
+  },
+  "place_labels_at_6": {
+    "likely administrative geocoding": 9,
+    "plausible density": 9,
+    "floor area unknown": 5
+  },
+  "d27_set_aside_robust": {
+    "Dunkin": 0,
+    "Starbucks": 0
+  },
+  "d27_set_aside_best": {
+    "Dunkin": {
+      "runs_2020": 21,
+      "runs_modeled": 20
+    },
+    "Starbucks": {
+      "runs_2020": 14,
+      "runs_modeled": 16
+    }
+  },
+  "sales": {
+    "Dunkin": {
+      "candidates": 200,
+      "top_all": "K-2100404000",
+      "top_set_aside": "K-1401494000",
+      "top_changes": true,
+      "spearman_p50": 0.5672946823670593,
+      "top10_kept": 4,
+      "top_all_rank_set_aside": 173
+    },
+    "Starbucks": {
+      "candidates": 200,
+      "top_all": "K-2100404000",
+      "top_set_aside": "K-0106261000",
+      "top_changes": true,
+      "spearman_p50": 0.5619410485262132,
+      "top10_kept": 0,
+      "top_all_rank_set_aside": 190
+    }
+  },
+  "readings": {
+    "all blocks": {
+      "tag": "all",
+      "blocks_set_aside": 0,
+      "jobs_set_aside": 0.0,
+      "sales": null,
+      "Dunkin": {
+        "pick": "K-0500828000",
+        "top_in_runs": 4,
+        "runs": 180,
+        "regret_worst": 5.328607124179209,
+        "regret_median": 1.7591086599959946,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0401115000)",
+          "speed = 60 (new top site K-0500706000)",
+          "alpha = 1.0 (new top site K-1202530000)",
+          "venue_set = secondary_set (new top site K-2100470000)",
+          "alpha = 0.25 (new top site K-2101595000)",
+          "alpha = 0.0 (new top site K-2100480000)",
+          "speed = 96 (new top site K-2100404000)",
+          "limit_min = 15 (new top site K-1401063000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 38,
+        "d27_best_modeled": 39,
+        "strategy_robust": 1,
+        "pick_sales": {
+          "p10": 47.305784124995576,
+          "p50": 53.327751231475816,
+          "p90": 59.602484594430955
+        },
+        "top_sales_site": "K-2100404000",
+        "pair": {
+          "best": [
+            "K-0500828000",
+            "K-2100407000"
+          ],
+          "best_score": 3.4026147053370623,
+          "naive": [
+            "K-0500828000",
+            "K-2100407000"
+          ],
+          "naive_score": 3.4026147053370623,
+          "best_residents": 14000.0,
+          "naive_residents": 14000.0,
+          "gain_residents": 0.0
+        }
+      },
+      "Starbucks": {
+        "pick": "K-0801948000",
+        "top_in_runs": 6,
+        "runs": 180,
+        "regret_worst": 6.000379238525741,
+        "regret_median": 0.9145680116019034,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0304599000)",
+          "speed = 60 (new top site K-0402246000)",
+          "alpha = 1.0 (new top site K-0901063000)",
+          "alpha = 0.75 (new top site K-0901063000)",
+          "alpha = 0.0 (new top site K-2101595000)",
+          "speed = 96 (new top site K-0901150000)",
+          "limit_min = 15 (new top site K-0901710000)",
+          "resident_baseline = pop_now (new top site K-0901710000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 20,
+        "d27_best_modeled": 20,
+        "strategy_robust": 0,
+        "pick_sales": {
+          "p10": 1554074.8616421202,
+          "p50": 1817184.2674646296,
+          "p90": 2086556.1664575695
+        },
+        "top_sales_site": "K-2100404000",
+        "pair": {
+          "best": [
+            "K-0801948000",
+            "K-2101595000"
+          ],
+          "best_score": 4.352865316793201,
+          "naive": [
+            "K-0801948000",
+            "K-0901710000"
+          ],
+          "naive_score": 2.499754418634231,
+          "best_residents": 20158.0,
+          "naive_residents": 15132.0,
+          "gain_residents": 5026.0
+        }
+      }
+    },
+    "likely administrative set aside": {
+      "tag": "d73",
+      "blocks_set_aside": 7,
+      "jobs_set_aside": 44142.0,
+      "sales": {
+        "Dunkin": {
+          "candidates": 200,
+          "top_all": "K-2100404000",
+          "top_set_aside": "K-0401850000",
+          "top_changes": true,
+          "spearman_p50": 0.8758973974349359,
+          "top10_kept": 6,
+          "top_all_rank_set_aside": 178
+        },
+        "Starbucks": {
+          "candidates": 200,
+          "top_all": "K-2100404000",
+          "top_set_aside": "K-0800990000",
+          "top_changes": true,
+          "spearman_p50": 0.7182614565364134,
+          "top10_kept": 5,
+          "top_all_rank_set_aside": 192
+        }
+      },
+      "Dunkin": {
+        "pick": "K-0500828000",
+        "top_in_runs": 6,
+        "runs": 180,
+        "regret_worst": 5.7143325680551005,
+        "regret_median": 1.2032063714137409,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0401115000)",
+          "speed = 60 (new top site K-0500706000)",
+          "alpha = 1.0 (new top site K-1202530000)",
+          "venue_set = secondary_set (new top site K-1501965000)",
+          "alpha = 0.0 (new top site K-0800966000)",
+          "speed = 96 (new top site K-0800566001)",
+          "limit_min = 15 (new top site K-1401063000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 15,
+        "d27_best_modeled": 14,
+        "strategy_robust": 0,
+        "pick_sales": {
+          "p10": 48.63693667044561,
+          "p50": 55.194478532469276,
+          "p90": 62.06101828693731
+        },
+        "top_sales_site": "K-0401850000",
+        "pair": {
+          "best": [
+            "K-0401847020",
+            "K-0500828000"
+          ],
+          "best_score": 3.1911326602663634,
+          "naive": [
+            "K-0500828000",
+            "K-0500888000"
+          ],
+          "naive_score": 1.770476577041673,
+          "best_residents": 16817.0,
+          "naive_residents": 10397.0,
+          "gain_residents": 6420.0
+        }
+      },
+      "Starbucks": {
+        "pick": "K-0901063000",
+        "top_in_runs": 22,
+        "runs": 180,
+        "regret_worst": 6.466054444080026,
+        "regret_median": 1.0209122533463968,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0304599000)",
+          "speed = 60 (new top site K-0301598000)",
+          "alpha = 0.25 (new top site K-0801016000)",
+          "alpha = 0.0 (new top site K-0801016000)",
+          "speed = 96 (new top site K-0901426000)",
+          "limit_min = 15 (new top site K-0801603000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 24,
+        "d27_best_modeled": 24,
+        "strategy_robust": 0,
+        "pick_sales": {
+          "p10": 1312793.8703202538,
+          "p50": 1696162.2829364114,
+          "p90": 2250155.13308518
+        },
+        "top_sales_site": "K-0800990000",
+        "pair": {
+          "best": [
+            "K-0900190000",
+            "K-0901340000"
+          ],
+          "best_score": 3.625601190629322,
+          "naive": [
+            "K-0901063000",
+            "K-0900904000"
+          ],
+          "naive_score": 2.473470581205274,
+          "best_residents": 38049.0,
+          "naive_residents": 28182.0,
+          "gain_residents": 9867.0
+        }
+      }
+    },
+    "likely administrative set aside (6 per 1,000 sq ft)": {
+      "tag": "d73_6",
+      "blocks_set_aside": 9,
+      "jobs_set_aside": 50765.0,
+      "sales": {
+        "Dunkin": {
+          "candidates": 200,
+          "top_all": "K-2100404000",
+          "top_set_aside": "K-0401850000",
+          "top_changes": true,
+          "spearman_p50": 0.8698912472811822,
+          "top10_kept": 6,
+          "top_all_rank_set_aside": 178
+        },
+        "Starbucks": {
+          "candidates": 200,
+          "top_all": "K-2100404000",
+          "top_set_aside": "K-0800990000",
+          "top_changes": true,
+          "spearman_p50": 0.7182629565739145,
+          "top10_kept": 5,
+          "top_all_rank_set_aside": 192
+        }
+      },
+      "Dunkin": {
+        "pick": "K-0500828000",
+        "top_in_runs": 6,
+        "runs": 180,
+        "regret_worst": 5.777077043720168,
+        "regret_median": 1.218491123335414,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0401115000)",
+          "speed = 60 (new top site K-0500706000)",
+          "alpha = 1.0 (new top site K-1202530000)",
+          "venue_set = secondary_set (new top site K-1501965000)",
+          "alpha = 0.0 (new top site K-0800966000)",
+          "speed = 96 (new top site K-0800566001)",
+          "limit_min = 15 (new top site K-1401063000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 15,
+        "d27_best_modeled": 14,
+        "strategy_robust": 0,
+        "pick_sales": {
+          "p10": 48.66688794577141,
+          "p50": 55.24563886239371,
+          "p90": 62.11877751592454
+        },
+        "top_sales_site": "K-0401850000",
+        "pair": {
+          "best": [
+            "K-0401847020",
+            "K-0500828000"
+          ],
+          "best_score": 3.21250694421236,
+          "naive": [
+            "K-0500828000",
+            "K-0500888000"
+          ],
+          "naive_score": 1.7814684742952291,
+          "best_residents": 16817.0,
+          "naive_residents": 10397.0,
+          "gain_residents": 6420.0
+        }
+      },
+      "Starbucks": {
+        "pick": "K-0901063000",
+        "top_in_runs": 22,
+        "runs": 180,
+        "regret_worst": 6.537052971184246,
+        "regret_median": 1.0210527018656497,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0304599000)",
+          "speed = 60 (new top site K-0301598000)",
+          "alpha = 0.25 (new top site K-0801016000)",
+          "alpha = 0.0 (new top site K-0801016000)",
+          "speed = 96 (new top site K-0901426000)",
+          "limit_min = 15 (new top site K-0801603000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 24,
+        "d27_best_modeled": 24,
+        "strategy_robust": 0,
+        "pick_sales": {
+          "p10": 1314796.257200898,
+          "p50": 1698592.8458788889,
+          "p90": 2252668.5199972154
+        },
+        "top_sales_site": "K-0800990000",
+        "pair": {
+          "best": [
+            "K-0900190000",
+            "K-0901340000"
+          ],
+          "best_score": 3.6344935625822554,
+          "naive": [
+            "K-0901063000",
+            "K-0900904000"
+          ],
+          "naive_score": 2.4777299526449137,
+          "best_residents": 38049.0,
+          "naive_residents": 28182.0,
+          "gain_residents": 9867.0
+        }
+      }
+    },
+    "flagged blocks set aside": {
+      "tag": "set_aside",
+      "blocks_set_aside": 23,
+      "jobs_set_aside": 142433.0,
+      "sales": {
+        "Dunkin": {
+          "candidates": 200,
+          "top_all": "K-2100404000",
+          "top_set_aside": "K-1401494000",
+          "top_changes": true,
+          "spearman_p50": 0.5672946823670593,
+          "top10_kept": 4,
+          "top_all_rank_set_aside": 173
+        },
+        "Starbucks": {
+          "candidates": 200,
+          "top_all": "K-2100404000",
+          "top_set_aside": "K-0106261000",
+          "top_changes": true,
+          "spearman_p50": 0.5619410485262132,
+          "top10_kept": 0,
+          "top_all_rank_set_aside": 190
+        }
+      },
+      "Dunkin": {
+        "pick": "K-0500828000",
+        "top_in_runs": 8,
+        "runs": 180,
+        "regret_worst": 6.8123923528227275,
+        "regret_median": 1.1360758467183973,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0401115000)",
+          "speed = 60 (new top site K-0501138000)",
+          "alpha = 1.0 (new top site K-1202530000)",
+          "venue_set = secondary_set (new top site K-1501965000)",
+          "speed = 96 (new top site K-1202785000)",
+          "limit_min = 15 (new top site K-1400287000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 21,
+        "d27_best_modeled": 20,
+        "strategy_robust": 0,
+        "pick_sales": {
+          "p10": 51.362944234237006,
+          "p50": 59.26953810750388,
+          "p90": 67.67995698209202
+        },
+        "top_sales_site": "K-1401494000",
+        "pair": {
+          "best": [
+            "K-0401847020",
+            "K-0500828000"
+          ],
+          "best_score": 3.565193346574236,
+          "naive": [
+            "K-0500828000",
+            "K-0500888000"
+          ],
+          "naive_score": 1.9628402904123319,
+          "best_residents": 16817.0,
+          "naive_residents": 10397.0,
+          "gain_residents": 6420.0
+        }
+      },
+      "Starbucks": {
+        "pick": "K-0901063000",
+        "top_in_runs": 25,
+        "runs": 180,
+        "regret_worst": 7.708564267686393,
+        "regret_median": 1.0728146348484229,
+        "reversal_single_changes": [
+          "limit_min = 5 (new top site K-0304599000)",
+          "speed = 60 (new top site K-0304510000)",
+          "alpha = 0.25 (new top site K-0801243000)",
+          "alpha = 0.0 (new top site K-0300470000)",
+          "speed = 96 (new top site K-0901426000)",
+          "limit_min = 15 (new top site K-0801603000)"
+        ],
+        "d27_robust": 0,
+        "d27_best_2020": 14,
+        "d27_best_modeled": 16,
+        "strategy_robust": 0,
+        "pick_sales": {
+          "p10": 1585924.3187909138,
+          "p50": 2008151.8826061743,
+          "p90": 2589409.8141721142
+        },
+        "top_sales_site": "K-0106261000",
+        "pair": {
+          "best": [
+            "K-0801243000",
+            "K-0901063000"
+          ],
+          "best_score": 3.7952359933222795,
+          "naive": [
+            "K-0901063000",
+            "K-0900422000"
+          ],
+          "naive_score": 3.223970548873121,
+          "best_residents": 35376.0,
+          "naive_residents": 33232.0,
+          "gain_residents": 2144.0
+        }
+      }
+    }
+  },
+  "main_reading": "likely administrative set aside",
+  "Dunkin": {
+    "base_pick_all": "K-0500828000",
+    "base_pick_set_aside": "K-0500828000",
+    "base_pick_changes": false,
+    "base_pick_all_rank_set_aside": 1,
+    "main_pick": "K-0500828000",
+    "main_pick_corridor": "Warren Avenue #1",
+    "main_pick_changes": false,
+    "base_pick_all_rank_d73": 1,
+    "base_pick_all_rank_d73_6": 1,
+    "main_pick_rank_all": 1,
+    "per_alpha": {
+      "1|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tileston Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "1|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tileston Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "1|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tileston Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "1|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tileston Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.75|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Harry Agganis Way #1",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 5
+      },
+      "0.75|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Washington Street #5",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 4
+      },
+      "0.75|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Washington Street #5",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 4
+      },
+      "0.75|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Washington Street #5",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 4
+      },
+      "0.5|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Braves Field Way #1",
+        "leader_runs_2020": 10,
+        "leader_runs_modeled": 11
+      },
+      "0.5|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 3
+      },
+      "0.5|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 3
+      },
+      "0.5|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 5
+      },
+      "0.25|all blocks": {
+        "robust": [
+          "Braves Field Way #1"
+        ],
+        "baseline_sensitive": [],
+        "leader": "Braves Field Way #1",
+        "leader_runs_2020": 13,
+        "leader_runs_modeled": 13
+      },
+      "0.25|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Mount Vernon Street #2",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 5
+      },
+      "0.25|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 4
+      },
+      "0.25|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Braves Field Way #1",
+        "leader_runs_2020": 12,
+        "leader_runs_modeled": 12
+      },
+      "0|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Mount Vernon Street #2",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 5
+      },
+      "0|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 5
+      },
+      "0|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Jeffries Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      }
+    },
+    "robust_any_alpha_all": 1,
+    "robust_any_alpha_set_aside": 0,
+    "robust_any_alpha_d73": 0
+  },
+  "Starbucks": {
+    "base_pick_all": "K-0801948000",
+    "base_pick_set_aside": "K-0901063000",
+    "base_pick_changes": true,
+    "base_pick_all_rank_set_aside": 64,
+    "main_pick": "K-0901063000",
+    "main_pick_corridor": "Camden Street #1",
+    "main_pick_changes": true,
+    "base_pick_all_rank_d73": 69,
+    "base_pick_all_rank_d73_6": 70,
+    "main_pick_rank_all": 12,
+    "per_alpha": {
+      "1|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tremont Street #5",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 8
+      },
+      "1|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tremont Street #5",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 8
+      },
+      "1|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tremont Street #5",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 8
+      },
+      "1|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tremont Street #5",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 8
+      },
+      "0.75|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Washington Street #2",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 7
+      },
+      "0.75|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Camden Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.75|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Camden Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.75|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Camden Street #1",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 6
+      },
+      "0.5|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Ball Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.5|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.5|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.5|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Camden Street #1",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 4
+      },
+      "0.25|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Ball Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.25|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 9,
+        "leader_runs_modeled": 9
+      },
+      "0.25|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 9,
+        "leader_runs_modeled": 9
+      },
+      "0.25|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Harrison Avenue #3",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 6
+      },
+      "0|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0|likely administrative set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 9,
+        "leader_runs_modeled": 9
+      },
+      "0|likely administrative set aside (6 per 1,000 sq ft)": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 9,
+        "leader_runs_modeled": 9
+      },
+      "0|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 5
+      }
+    },
+    "robust_any_alpha_all": 0,
+    "robust_any_alpha_set_aside": 0,
+    "robust_any_alpha_d73": 0
+  },
+  "single_block_check": [
+    {
+      "brand": "Dunkin",
+      "alpha": 0.25,
+      "corridor_id": "Braves Field Way #1",
+      "block": "250250008071004",
+      "block_jobs": 17908.0,
+      "block_label": "likely administrative geocoding",
+      "runs_2020_without": 0,
+      "runs_modeled_without": 0,
+      "still_robust": false,
+      "robust_pairs_without": 0
+    }
+  ]
+}

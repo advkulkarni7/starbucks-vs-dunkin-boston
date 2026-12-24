@@ -17,6 +17,7 @@ FMT = {
     "int": lambda v: f"{v:,.0f}",
     "f3": lambda v: f"{v:.3f}",
     "f2": lambda v: f"{v:.2f}",
+    "f1": lambda v: f"{v:.1f}",
     "usd_m": lambda v: f"${v / 1e6:.1f}M",
     "idx": lambda v: f"{v:,.1f}",
     "pct0": lambda v: f"{v:.0%}",
@@ -51,36 +52,43 @@ def _status(vals: dict, mid: str) -> str:
 def memo(vals: dict) -> str:
     r = Render(vals)
     L = ["# Memo: where should each brand scout its next Boston store?", "",
-         "*Independent case study; neither chain commissioned it. Every call was decided by the automated process, not "
-         "human-reviewed (D51). Walk times and gains are modeled, sales are projected, counts are observed.*", "",
+         "*By Advait Kulkarni. Independent case study; neither chain commissioned it. From D51 on, every review, label and call was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels. Walk times and gains are modeled, sales are projected, counts are observed.*", "",
          "## The decision", "",
-         f"**Neither brand has a corridor that holds up across the tested settings** (robust corridors: Dunkin' "
-         f"{r('opt_robust_dunkin', 'int')}, Starbucks {r('opt_robust_starbucks', 'int')}). The best Dunkin' corridor "
-         f"is in the top three in {r('opt_best_runs_2020_dunkin', 'int')} of the 90 runs, the best Starbucks one in "
-         f"{r('opt_best_runs_2020_starbucks', 'int')}; robust needs 63 under each resident baseline.", "",
-         "**Choosing a strategy first does not rescue the ranking** (post hoc, D69). Rerun within each of the five "
-         "residents/jobs weightings with the same 70% bar (13 of that weighting's 18 runs), only Braves Field Way at BU "
-         f"West holds, for Dunkin' under the mostly-jobs weighting ({r('strat_best_2020_dunkin_025_all', 'int')} and "
-         f"{r('strat_best_modeled_dunkin_025_all', 'int')} of 18 runs); robust corridor-strategy pairs: Dunkin' "
-         f"{r('strategy_robust_pairs_dunkin', 'int')}, Starbucks {r('strategy_robust_pairs_starbucks', 'int')}. That one "
-         f"rests on one job block: set aside only BU West's ({r('strategy_one_block_jobs', 'int')} jobs) and Braves Field "
-         f"Way drops out of every top three (top-three runs: {r('strategy_one_block_runs_2020', 'int')}; pairs left: "
-         f"{r('strategy_one_block_pairs_left', 'int')}). With all {r('job_blocks_flagged', 'int')} job blocks that dominate "
-         f"a catchment set aside ({r('job_blocks_flagged_jobs', 'int')} jobs, {r('job_blocks_flagged_share', 'pct1')} of "
-         f"Boston's; placement unknown), the pairs left are {r('strategy_robust_pairs_set_aside_total', 'int')}. So each "
-         "brand should **fix its strategy (residents or office workers), then check zoning at one site**, not expect a "
-         "stable corridor.", "",
-         f"- **Dunkin':** Warren Avenue, South End (site K-0500828000). +{r('pick_new_residents_dunkin', 'int')} "
-         f"residents and +{r('pick_new_jobs_dunkin', 'int')} jobs newly within a 10-minute walk, "
-         f"{r('pick_neither_residents_dunkin', 'int')} of those residents near neither chain. Top site in only "
-         f"{r('pick_top_runs_dunkin', 'int')} of 180 runs, but it stays first with the flagged job blocks set aside "
-         f"(rank {r('pick_rank_set_aside_dunkin', 'int')}). On hold: the parcel is zoned multifamily residential.",
-         f"- **Starbucks:** Washington Street, Newmarket (site K-0801948000). +{r('pick_new_residents_starbucks', 'int')} "
-         f"residents and +{r('pick_new_jobs_starbucks', 'int')} jobs; projected net new sales "
-         f"{r('pick_sales_p10_starbucks', 'usd_m')} to {r('pick_sales_p90_starbucks', 'usd_m')} a year (P10 to P90). "
-         f"Top site in {r('pick_top_runs_starbucks', 'int')} of 180 runs. With the flagged job blocks set aside it "
-         f"falls to rank {r('pick_rank_set_aside_starbucks', 'int')} and Camden Street (site K-0901063000) leads, so "
-         "its case leans on where LODES places a few large employers. On hold: an industrial district.", "",
+         f"**Neither brand has a corridor that holds up across the tested settings, under any reading of the job data.** "
+         f"Robust corridors under the main reading (D73): Dunkin' {r('d73_d27_robust_dunkin', 'int')}, Starbucks "
+         f"{r('d73_d27_robust_starbucks', 'int')}; the best are in the top three in {r('d73_d27_best_2020_dunkin', 'int')} "
+         f"and {r('d73_d27_best_2020_starbucks', 'int')} of the 90 runs (with every job block counted: "
+         f"{r('opt_best_runs_2020_dunkin', 'int')} and {r('opt_best_runs_2020_starbucks', 'int')}); robust needs 63 under "
+         "each resident baseline.", "",
+         "**Choosing a strategy first does not rescue the ranking** (post hoc, D69). Within one residents/jobs weighting "
+         f"(13 of its 18 runs), only Braves Field Way at BU West ever holds, for Dunkin' under the mostly-jobs weighting "
+         f"({r('strat_best_2020_dunkin_025_all', 'int')} and {r('strat_best_modeled_dunkin_025_all', 'int')} of 18 runs), "
+         f"and only while BU West's job block ({r('strategy_one_block_jobs', 'int')} jobs) is counted; set that block aside "
+         f"and it is in the top three in {r('strategy_one_block_runs_2020', 'int')} runs. Under the main reading the robust "
+         f"corridor-strategy pairs are {r('strategy_robust_pairs_d73_total', 'int')}. So each brand should **fix its "
+         "strategy (residents or office workers), then check zoning at one site**.", "",
+         "**Which job blocks to believe (D73).** LODES places an employer's jobs at its reported address. Of the "
+         f"{r('job_blocks_flagged', 'int')} blocks that hold most of some site's 10-minute jobs, "
+         f"{r('d73_blocks_admin', 'int')} have more than 10 jobs per 1,000 sq ft of non-residential floor area (FY26 "
+         f"assessment), the mark of a payroll recorded at one place: BU West at {r('d73_density_allston', 'f1')}, a Roxbury "
+         f"block at {r('d73_density_roxbury', 'f1')}. {r('d73_blocks_plausible', 'int')} are plausibly that dense, such as "
+         f"the hospital block in the West End ({r('d73_jobs_west_end', 'int')} jobs, {r('d73_density_west_end', 'f1')} per "
+         f"1,000 sq ft), and {r('d73_blocks_unknown', 'int')} cannot be told. The main reading sets aside only the "
+         f"{r('d73_blocks_admin', 'int')}; every block counted, and every flagged block set aside, are sensitivity readings.", "",
+         f"- **Dunkin':** Warren Avenue, South End (site K-0500828000), first under every job reading. "
+         f"+{r('main_new_residents_dunkin', 'int')} residents and +{r('main_new_jobs_dunkin', 'int')} jobs newly within a "
+         f"10-minute walk, {r('main_neither_residents_dunkin', 'int')} of those residents near neither chain. Top site in "
+         f"only {r('main_top_runs_dunkin', 'int')} of 180 runs. On hold: the parcel is zoned multifamily residential.",
+         f"- **Starbucks: Camden Street (site K-0901063000) leads under D73, not Newmarket.** Newmarket's Washington Street "
+         f"site (K-0801948000) led only because {r('d73_jobs_roxbury', 'int')} of its {r('pick_new_jobs_starbucks', 'int')} "
+         f"10-minute jobs sit on that one Roxbury block, whose {r('d73_sqft_roxbury', 'int')} sq ft of non-residential "
+         f"floor area would give each worker about {r('d73_sqft_per_job_roxbury', 'int')} sq ft. Set that block aside and "
+         f"Newmarket falls to rank {r('pick_rank_d73_starbucks', 'int')}. Camden Street, on the South End and Lower Roxbury "
+         f"edge, ranks {r('main_pick_rank_all_starbucks', 'int')} with every block counted and first under every other "
+         f"reading: +{r('main_new_residents_starbucks', 'int')} residents and +{r('main_new_jobs_starbucks', 'int')} jobs, "
+         f"projected net new sales {r('main_sales_p10_starbucks', 'usd_m')} to {r('main_sales_p90_starbucks', 'usd_m')} a "
+         f"year (P10 to P90), top site in {r('main_top_runs_starbucks', 'int')} of 180 runs. On hold too: the parcel is zoned "
+         "multifamily residential.", "",
          "![Corridors closest to the robust bar](figures/06_robustness.png)", "",
          "## Three reasons", "",
          f"1. **Dunkin' already owns the short walk.** {r('q1_reach_dunkin_primary_set_pop_600', 'pct1')} of residents "
@@ -89,17 +97,18 @@ def memo(vals: dict) -> str:
          f"{r('q2_lead_primary_set_pop_none', 'int')}-resident lead comes from Dunkin' having more stores.",
          "2. **The weighting decides the site.** The residents-only and jobs-only top-three corridors do not "
          "overlap for either brand, so a single ranked list would hide a strategy choice.",
-         f"3. **An hour earlier can beat a new store.** Opening Dunkin's best outlet an hour earlier reaches "
-         f"{r('early_people_dunkin', 'int')} residents against {r('early_new_store_people_dunkin', 'int')} for the best "
-         f"new site over the same hour; for Starbucks, {r('early_people_starbucks', 'int')} against "
-         f"{r('early_new_store_people_starbucks', 'int')}.", "",
+         f"3. **For Dunkin', an hour earlier beats a new store.** Opening its best outlet an hour earlier reaches "
+         f"{r('early_people_dunkin', 'int')} residents against {r('early_new_store_people_dunkin', 'int')} for the Warren "
+         f"Avenue site over the same hour. For Starbucks the new site wins under the main reading: an hour earlier reaches "
+         f"{r('early_people_starbucks', 'int')}, Camden Street {r('main_new_residents_starbucks', 'int')} (Newmarket's "
+         f"figure was {r('early_new_store_people_starbucks', 'int')}).", "",
          "## Rejected alternative", "",
          f"The site that looks best on projected sales, Harry Agganis Way at BU West ({r('sales_top_p10_starbucks', 'usd_m')} "
          f"to {r('sales_top_p90_starbucks', 'usd_m')} a year for Starbucks), rests on one census block that holds "
          f"{r('jobs_top_block_allston', 'int')} jobs, {r('sales_top_site_one_block_share', 'pct0')} of the jobs within its "
-         "10-minute walk. LODES places an employer's jobs at one reported address. With the flagged job blocks set "
-         f"aside it falls to rank {r('sales_set_aside_top_rank_starbucks', 'int')} of the 200 sites projected for "
-         "Starbucks, so the projection is a ranking under stated assumptions, not revenue.", "",
+         "10-minute walk. That block's floor area cannot hold its jobs (D73), and under the main reading the site falls to "
+         f"rank {r('d73_top_sales_rank_starbucks', 'int')} of the 200 sites projected for Starbucks. The projection is a "
+         "ranking under stated assumptions, not revenue.", "",
          "## What the models can carry", "",
          f"Each model must beat its baseline in at least 80% of 4,000 paired bootstrap resamples (D70). Kept: population "
          f"({r('margin_pop', 'pct1')}), foot traffic ({r('margin_ft', 'pct1')}), Dunkin' suitability "
@@ -108,8 +117,9 @@ def memo(vals: dict) -> str:
          f"links anyway) and Starbucks suitability ({r('margin_suit_starbucks', 'pct1')}). No pick depended on either.", "",
          "## Main uncertainty and next field action", "",
          f"- **Uncertainty:** how much weight office workers get, and whether large employers' jobs sit where LODES "
-         f"places them. The Dunkin' pick moves under {r('reversal_changes_dunkin', 'int')} single setting changes, the "
-         f"Starbucks pick under {r('reversal_changes_starbucks', 'int')}.",
+         f"places them: with every block counted, Newmarket would lead for Starbucks. Under the main reading the Dunkin' "
+         f"pick moves under {r('main_reversal_changes_dunkin', 'int')} single setting changes, the Starbucks pick under "
+         f"{r('main_reversal_changes_starbucks', 'int')}.",
          "- **Next action:** a zoning check at both base-setting sites, then a storefront visit (entrance, "
          "availability signs), which no desk check can replace.", ""]  # fmt: skip
     return "\n".join(L + r.sources())
@@ -126,10 +136,9 @@ def readme_case(vals: dict) -> str:
          f"- **Where to scout next:** no corridor is robust for either brand (robust needs the top three in 63 of 90 "
          f"runs; best: {r('opt_best_runs_2020_dunkin', 'int')} for Dunkin', {r('opt_best_runs_2020_starbucks', 'int')} "
          f"for Starbucks). Within a single weighting (post hoc), {r('strategy_robust_pairs_dunkin', 'int')} corridor holds "
-         f"for Dunkin' and {r('strategy_robust_pairs_starbucks', 'int')} for Starbucks; with the "
-         f"{r('job_blocks_flagged', 'int')} job blocks that dominate a catchment set aside, "
-         f"{r('strategy_robust_pairs_set_aside_total', 'int')}. The memo gives each brand's base-setting site and why "
-         "both are on hold.",
+         f"for Dunkin' and {r('strategy_robust_pairs_starbucks', 'int')} for Starbucks, and none once job blocks that are "
+         f"likely payroll addresses are set aside ({r('d73_blocks_admin', 'int')} of {r('job_blocks_flagged', 'int')} by "
+         "floor area, D73). Main picks: Warren Avenue for Dunkin', Camden Street for Starbucks; both are on zoning hold.",
          f"- **Inventory:** {r('inv_records_dispositioned', 'int')} source records resolved to "
          f"{r('out_licensed_total', 'int')} license-backed outlets and {r('out_evidence_only_total', 'int')} "
          "evidence-only listings.",
@@ -165,8 +174,8 @@ def resume(vals: dict) -> str:
          f"residents than the two top individual sites, and for Dunkin' it tied ({r('pair_gain_residents_dunkin', 'int')} "
          "more). Projected net "
          f"sales are P10–P90 ranges after cannibalization (top Starbucks site {r('sales_top_p10_starbucks', 'usd_m')}–"
-         f"{r('sales_top_p90_starbucks', 'usd_m')} a year, which falls to rank {r('sales_set_aside_top_rank_starbucks', 'int')} "
-         f"once the {r('job_blocks_flagged', 'int')} job blocks that dominate a catchment are set aside).",
+         f"{r('sales_top_p90_starbucks', 'usd_m')} a year, which falls to rank {r('d73_top_sales_rank_starbucks', 'int')} "
+         "once job blocks whose floor area cannot hold their jobs are set aside).",
          f"- Reconciled {r('inv_records_dispositioned', 'int')} source records to {r('out_licensed_total', 'int')} "
          "license-backed outlets and wrote a decision memo, public extracts and a static web dashboard (10 views, "
          "every number traced to a metric ID) with a captioned walkthrough video.", ""]  # fmt: skip
@@ -191,15 +200,16 @@ def walkthrough(vals: dict) -> str:
          f"| 60–90 s | Models and projections | Each model must beat its baseline in 80% of bootstrap resamples. Foot "
          f"traffic ({r('margin_ft', 'pct1')}) and survival ({r('margin_cox_km', 'pct1')}) pass; the matching model "
          f"({r('margin_match', 'pct1')}) and Starbucks suitability ({r('margin_suit_starbucks', 'pct1')}) tie and are "
-         f"context only. Sales are projected ranges, not predictions: Starbucks' Washington Street site projects "
-         f"{r('pick_sales_p10_starbucks', 'usd_m')} to {r('pick_sales_p90_starbucks', 'usd_m')} a year (P10 to P90). |",
+         f"context only. Sales are projected ranges, not predictions: Starbucks' main pick, Camden Street, projects "
+         f"{r('main_sales_p10_starbucks', 'usd_m')} to {r('main_sales_p90_starbucks', 'usd_m')} a year (P10 to P90). |",
          f"| 90–115 s | Pair view | For Starbucks the best pair beats the naive top two by "
          f"{r('pair_gain_residents_starbucks', 'int')} residents; for Dunkin' they tie. |",
          "| 115–135 s | Rank heatmap | Change the weighting from residents to jobs and the leader flips. Within one "
-         f"weighting only Braves Field Way holds, for Dunkin', and only while one BU job block counts; set the "
-         f"{r('job_blocks_flagged', 'int')} dominant job blocks aside and nothing holds. |",
-         "| 135–150 s | Desk review | No site was visited: zoning flags put both picks on hold; the next step is a "
-         "zoning check and a storefront visit. |", ""]  # fmt: skip
+         "weighting only Braves Field Way holds, for Dunkin', and only while BU's job block counts. Set aside the "
+         f"{r('d73_blocks_admin', 'int')} blocks whose floor area cannot hold their jobs and nothing holds. |",
+         "| 135–145 s | Desk review | No site was visited: zoning flags put both picks on hold; the next step is a "
+         "zoning check and a storefront visit. |",
+         "| 145–150 s | End card | Boston's Morning Coffee Run, by Advait Kulkarni. |", ""]  # fmt: skip
     return "\n".join(L + r.sources())
 
 
@@ -208,7 +218,7 @@ def appendix(vals: dict) -> str:
 
     r = Render(vals)
     L = ["# Technical appendix", "",
-         "Written by the automated process, not human-reviewed (D51). Labels: observed, modeled, projected (honesty rules).", "",
+         "By Advait Kulkarni. From D51 on, every review, label and call was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels. Labels: observed, modeled, projected (honesty rules).", "",
          "## Data model", "",
          "DuckDB warehouse, EPSG:26986 for analysis and EPSG:4326 for exchange; one stated grain per table "
          "(docs/plan.md, Data model). Tables built in this project, with exact row counts at the Phase 6 export:", "",
@@ -260,6 +270,9 @@ def appendix(vals: dict) -> str:
          f"| Each of the three largest job blocks set aside | moves the Dunkin' pick for "
          f"{r('jobs_set_aside_pick_changes_dunkin', 'int')} of the 3 blocks, the Starbucks pick for "
          f"{r('jobs_set_aside_pick_changes_starbucks', 'int')} |",
+         f"| Main reading (D73): the {r('d73_blocks_admin', 'int')} likely-administrative job blocks set aside | Dunkin' "
+         f"pick unchanged; Starbucks pick Camden Street (Newmarket ranks {r('pick_rank_d73_starbucks', 'int')}); no robust "
+         f"corridor (best {r('d73_d27_best_2020_dunkin', 'int')} and {r('d73_d27_best_2020_starbucks', 'int')} of 90) |",
          f"| The {r('job_blocks_flagged', 'int')} job blocks that dominate a catchment set aside (D69) | Dunkin' pick "
          f"stays first (rank {r('pick_rank_set_aside_dunkin', 'int')}); the Starbucks pick falls to rank "
          f"{r('pick_rank_set_aside_starbucks', 'int')}; the D27 grid still finds no robust corridor (best "
@@ -272,7 +285,9 @@ def appendix(vals: dict) -> str:
          "\"missed store\" stop check |", "",
          "## Limitations", "",
          "- No site visit, pedestrian count or price check (D63); hours are OSM tags (desk check).",
-         "- Every label and call is the automated process's (D51); agreement figures are agreement with automated labels.",
+         "- From D51 on, every label and call was made by an automated, AI-assisted process and was not human-reviewed; "
+         "agreement figures are agreement with automated labels. Labels before D51 were drafted by that process and "
+         "confirmed by the author.",
          "- LODES job placement, the Huff model's lack of an outside option and the derived Starbucks benchmark "
          "(D38) shape the sales scenario; Dunkin' sales are an index.", "",
          "## Runtime", "",

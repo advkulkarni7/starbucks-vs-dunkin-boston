@@ -79,6 +79,10 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `field_barriers` | object |  |
 | `field_nearby_cafes` | object |  |
 | `field_availability` | object |  |
+| `main_reading` | bool |  |
+| `net_sales_p10_d73` | float64 |  |
+| `net_sales_p50_d73` | float64 |  |
+| `net_sales_p90_d73` | float64 |  |
 | `runs_2020` | float64 | top-three runs of 90, 2020 residents |
 | `runs_modeled` | float64 | top-three runs of 90, modeled residents |
 | `robust_label` | object |  |
@@ -175,6 +179,11 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `share_city_jobs` | float64 |  |
 | `candidates_dominated` | int64 |  |
 | `max_share` | float64 | largest share of a candidate's 10-minute jobs held by the block |
+| `nonres_sqft` | float64 | non-residential gross floor area of the overlapping parcels (FY26, area-weighted) |
+| `floor_area_is_lower_bound` | bool | a built parcel has no recorded area, so the floor area is a lower bound |
+| `jobs_per_1000sqft` | float64 |  |
+| `plausibility` | object | D73 at 10 jobs per 1,000 sq ft |
+| `plausibility_at_6` | object | D73 sensitivity at 6 jobs per 1,000 sq ft |
 | `label` | object | observed, modeled or projected (honesty rules) |
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |
@@ -305,6 +314,11 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `p90_set_aside` | float64 |  |
 | `rank_all` | int64 |  |
 | `rank_set_aside` | int64 |  |
+| `p10_d73` | float64 |  |
+| `p50_d73` | float64 |  |
+| `p90_d73` | float64 |  |
+| `rank_d73` | int64 |  |
+| `p50_d73_6` | float64 |  |
 | `top_block_share` | float64 | largest block's share of the candidate's 10-minute jobs |
 | `unit` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |

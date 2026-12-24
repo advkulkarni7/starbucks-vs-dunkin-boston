@@ -31,7 +31,9 @@ SHOTS = {  # the script's Screen column -> the dashboard views shown (and page s
     "Pair view": ("pick-two-sites-which-partner-works-best-with-the-first", "&ebrand=starbucks"),
     "Rank heatmap": ("corridor-rank-over-the-90-runs", "&vbrand=dunkin"),
     "Desk review": ("desk-review-of-the-finalists", ""),
+    "End card": (None, ""),  # [D74] a title card with the author, drawn here, not a dashboard view
 }  # fmt: skip
+AUTHOR = "Advait Kulkarni"
 BG = (244, 239, 227)
 
 
@@ -111,6 +113,22 @@ def screenshot(shot: str, extra: str, out: Path) -> Path:
     return out
 
 
+def end_card(out: Path) -> Path:
+    """The closing title card: project, author and the methodology disclosure (D74)."""
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (1500, 700), BG)
+    d = ImageDraw.Draw(img)
+    d.text((750, 170), "Boston's Morning Coffee Run", font=_font(84, True), fill=(43, 43, 43), anchor="ma")
+    d.text((750, 290), "Dunkin' vs Starbucks", font=_font(48), fill=(107, 107, 107), anchor="ma")
+    d.text((750, 400), f"By {AUTHOR}", font=_font(60, True), fill=(43, 43, 43), anchor="ma")
+    for i, line in enumerate(["Walk times and gains modeled · sales projected · counts observed",
+                              "Reviews and labels from D51 on: automated, AI-assisted, not human-reviewed"]):  # fmt: skip
+        d.text((750, 520 + i * 48), line, font=_font(32), fill=(107, 107, 107), anchor="ma")
+    img.save(out)
+    return out
+
+
 def _font(size: int, bold: bool = False):
     from PIL import ImageFont
 
@@ -167,7 +185,7 @@ def frame(shot_png: Path, cue: dict, seg_label: str, out: Path) -> Path:
     canvas.paste(content, ((W - content.width) // 2, 60 + (avail_h - content.height) // 2))
     d = ImageDraw.Draw(canvas)
     d.text((40, 18), seg_label, font=_font(26, True), fill=(43, 43, 43))
-    d.text((W - 40, 18), "Independent case study · modeled · projected · observed", font=_font(22), fill=(107, 107, 107),
+    d.text((W - 40, 18), f"{AUTHOR} · independent case study · modeled · projected · observed", font=_font(22), fill=(107, 107, 107),
            anchor="ra")  # fmt: skip
     d.rectangle((0, H - BAND, W, H), fill=(29, 27, 23))
     f = _font(40)
@@ -201,7 +219,8 @@ def render() -> dict:
         if s["screen"] not in SHOTS:
             raise KeyError(f"no dashboard view for the script's screen {s['screen']!r}")
         key, extra = SHOTS[s["screen"]]
-        shots[s["screen"]] = screenshot(key, extra, WORK / f"shot_{i:02d}.png")
+        shots[s["screen"]] = (end_card(WORK / f"shot_{i:02d}.png") if key is None
+                              else screenshot(key, extra, WORK / f"shot_{i:02d}.png"))  # fmt: skip
     frames = []
     for i, c in enumerate(cues):
         seg_i = next(j for j, s in enumerate(segs) if s["start"] <= c["start"] < s["end"])

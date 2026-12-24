@@ -346,7 +346,7 @@ def run_competitors(cfg, con, run_id: str, args=None) -> dict:
 
 def score_audit(field: Path, key: Path = KEY) -> dict:
     """Agreement of the audit verdicts with the mapping: an included place agrees with yes, an
-    excluded one with no; unsure verdicts are counted and left out. Agreement with the automated process's
+    excluded one with no; unsure verdicts are counted and left out. Agreement with automated
     verdicts (D51), not accuracy against ground truth."""
     with field.open(encoding="utf-8") as f:
         verdicts = {r["audit_id"]: r for r in csv.DictReader(f)}

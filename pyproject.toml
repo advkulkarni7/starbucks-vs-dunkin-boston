@@ -30,6 +30,11 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 # v1 review (D71, D72): release scripts and their tests carry long command lines
 "scripts/*.py" = ["E501"]
 "tests/test_release.py" = ["E501"]
+"tests/test_d73_d74.py" = ["E501"]
+# D74: the vendor-neutral provenance wording is longer than the strings it replaced
+"src/coffee/*.py" = ["E501"]
+"src/coffee/identity/*.py" = ["E501"]
+"src/coffee/network/*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

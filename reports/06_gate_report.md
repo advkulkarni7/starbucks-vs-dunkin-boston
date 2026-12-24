@@ -84,7 +84,7 @@ The lock was re-exported after the install.
 1. **Publishing** (Tableau Public, a first push) is your call. Before a push, run `scripts/scrub_history.py --keep` and push from the scrubbed clone, not from this repository.
 2. **Commit author metadata** carries one email address (the committer's). It is not printed anywhere; whether to keep it in a public history is your call.
 3. **No corridor is robust** for either brand (Phase 5, D66). The memo leads with that; choosing a strategy (residents or office workers) first would be a new decision.
-4. **Same-system checks.** Every label and call is the automated process's; the numbers are reproducible from the code and seed 20261223, but no person has reviewed them.
+4. **Same-system checks.** Every label and call was made by the automated process; the numbers are reproducible from the code and seed 20261223, but no person has reviewed them.
 
 ## Addendum: the v1 review (D69–D72, 24 Dec 2026, after the `phase-6` tag)
 
@@ -165,3 +165,33 @@ python -m pytest
 ruff check .
 python scripts/scrub_history.py --target D:\Starbucks-vs-Dunkin-publish --keep
 ```
+
+## Addendum: D73 and D74 (24 Dec 2026)
+
+**D73.** The main reading sets aside the 7 job blocks whose floor area cannot hold their jobs (Phase 5
+erratum). The memo, README, resume bullets, walkthrough captions, technical appendix, decision report,
+public extracts and dashboard lead with it. The dashboard's job toggles have three states (main, all
+blocks, all flagged set aside), and the job-block view shows each block's density and label. The
+Starbucks main pick is Camden Street; Newmarket leads only with every block counted.
+
+**D74, authorship and wording.**
+- Advait Kulkarni is named as sole author on the README, memo, technical appendix, dashboard (header
+  line and footer) and the video's new end card (145–150 s; the desk-review segment is now 135–145 s).
+- Generated and hand-written text names no vendor. Provenance reads "decided by the automated process,
+  not human-reviewed", and the disclosure says reviews, labels and calls from D51 on were made by an
+  automated, AI-assisted process and were not human-reviewed, so accuracy figures are agreement with
+  automated labels. Labels before D51 say they were confirmed by the author.
+- The decision log's old rows, the local tooling notes and the label record files keep their wording
+  here. The public copy rewrites them, in every commit, with the same rules
+  (`src/coffee/export/wording.py`).
+- No commit in this repository carries a co-author trailer or a generator line, so removing them is a
+  no-op; the identity check still enforces it.
+- Commit attribution is turned off in this repository's local tool settings. The git identity waits on
+  the GitHub noreply address.
+
+**Checks:**
+- 227 numbers in 6 documents traced, 0 problems.
+- 21 extracts resolve to metrics.
+- 292 tests passed, 1 skipped; ruff clean.
+- Working tree and `public_data/` scrub: no names, emails, phones, secrets or owner columns; `public_data/`
+  and `site/` carry no vendor mention.

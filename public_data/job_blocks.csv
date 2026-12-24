@@ -1,24 +1,24 @@
-geoid20,neighborhood,jobs,share_city_jobs,candidates_dominated,max_share,label,metric_id,scenario,source_dates
-250250203011008,West End,26982,0.0412605,12,0.863396,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250008071004,Allston,17908,0.0273847,5,0.93529,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250810015012,Longwood,17004,0.0260023,14,0.946507,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250810015006,Longwood,16560,0.0253233,3,0.53747,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250806013000,Roxbury,12944,0.0197938,22,0.911806,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250801001023,South Boston,8285,0.0126693,19,0.692726,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250104051006,Fenway,6637,0.0101492,16,0.778442,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250259812022013,South Boston Waterfront,5072,0.00775604,6,0.725297,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250909012001,Dorchester,4912,0.00751137,1,0.88076,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250001022029,Brighton,3882,0.00593631,17,0.717693,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250251207001000,Jamaica Plain,3458,0.00528793,6,0.839524,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250801001007,South Boston,2597,0.0039713,1,0.580206,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250102043003,Fenway,2173,0.00332292,1,0.572897,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250006031004,Brighton,1810,0.00276783,6,0.683535,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250006031000,Brighton,1711,0.00261644,9,0.715301,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250251106074003,Roslindale,1554,0.00237636,2,0.848253,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250406001014,Charlestown,1522,0.00232742,7,0.756461,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250921011002,Dorchester,1492,0.00228155,12,0.756592,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250406001028,Charlestown,1399,0.00213933,6,0.763646,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250811021001,Mission Hill,1272,0.00194513,3,0.575566,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250910012005,Dorchester,1204,0.00184114,6,0.610238,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250801001002,South Boston,1045,0.001598,1,0.541451,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
-250250510002011,East Boston,1010,0.00154448,6,0.697032,observed (flag: D69 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+geoid20,neighborhood,jobs,share_city_jobs,candidates_dominated,max_share,nonres_sqft,floor_area_is_lower_bound,jobs_per_1000sqft,plausibility,plausibility_at_6,label,metric_id,scenario,source_dates
+250250203011008,West End,26982,0.0412605,12,0.863396,3.52213e+06,True,7.6607,plausible density,floor area unknown,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250008071004,Allston,17908,0.0273847,5,0.93529,596960,False,29.9986,likely administrative geocoding,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250810015012,Longwood,17004,0.0260023,14,0.946507,1.86103e+06,True,9.13689,plausible density,floor area unknown,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250810015006,Longwood,16560,0.0253233,3,0.53747,2.35562e+06,True,7.03,plausible density,floor area unknown,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250806013000,Roxbury,12944,0.0197938,22,0.911806,184032,False,70.3356,likely administrative geocoding,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250801001023,South Boston,8285,0.0126693,19,0.692726,316425,True,26.1832,floor area unknown,floor area unknown,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250104051006,Fenway,6637,0.0101492,16,0.778442,299923,False,22.129,likely administrative geocoding,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250259812022013,South Boston Waterfront,5072,0.00775604,6,0.725297,1.58102e+06,False,3.20807,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250909012001,Dorchester,4912,0.00751137,1,0.88076,608645,False,8.07039,plausible density,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250001022029,Brighton,3882,0.00593631,17,0.717693,1.70918e+06,False,2.27127,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250251207001000,Jamaica Plain,3458,0.00528793,6,0.839524,891496,False,3.87887,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250801001007,South Boston,2597,0.0039713,1,0.580206,84315,False,30.8012,likely administrative geocoding,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250102043003,Fenway,2173,0.00332292,1,0.572897,862256,False,2.52013,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250006031004,Brighton,1810,0.00276783,6,0.683535,759749,True,2.38237,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250006031000,Brighton,1711,0.00261644,9,0.715301,228261,False,7.49581,plausible density,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250251106074003,Roslindale,1554,0.00237636,2,0.848253,73846,False,21.0438,likely administrative geocoding,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250406001014,Charlestown,1522,0.00232742,7,0.756461,102694,True,14.8208,floor area unknown,floor area unknown,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250921011002,Dorchester,1492,0.00228155,12,0.756592,32002,False,46.6221,likely administrative geocoding,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250406001028,Charlestown,1399,0.00213933,6,0.763646,650348,False,2.15116,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250811021001,Mission Hill,1272,0.00194513,3,0.575566,477521,False,2.66376,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250910012005,Dorchester,1204,0.00184114,6,0.610238,331195,False,3.63532,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250801001002,South Boston,1045,0.001598,1,0.541451,688828,False,1.51707,plausible density,plausible density,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24
+250250510002011,East Boston,1010,0.00154448,6,0.697032,96977,False,10.4148,likely administrative geocoding,likely administrative geocoding,observed (flag: D69 rule; plausibility: D73 rule),job_blocks_flagged,phase5_base,S11 2026-12-24; S10 2023-01-24

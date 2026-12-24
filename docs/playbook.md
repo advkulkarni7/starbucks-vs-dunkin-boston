@@ -710,7 +710,7 @@ The schedule is an effort estimate for one person who already knows Python and S
 
 **Resume wording after implementation.** “Analyzed [verified outlet count] Dunkin’ and Starbucks locations using spatial SQL and Python, then compared [candidate count] Boston corridors by incremental walking access. Identified a two-site combination reaching [reproduced difference] more residents than the two highest individual choices.” Use this wording only when each claim is true. If the best pair and the baseline tie, report that result or another validated insight.
 
-## 14. Copy-ready the automated pipeline handoff
+## 14. Copy-ready handoff for the automated pipeline
 
 Use this instruction with the Markdown and JSON files in the project workspace.
 

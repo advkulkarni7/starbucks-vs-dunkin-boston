@@ -42,6 +42,8 @@ HEADLINE = [  # metric IDs the dashboard prints (D71); each must be in report_me
     "opt_robust_dunkin", "opt_robust_starbucks", "opt_best_runs_2020_dunkin", "opt_best_runs_2020_starbucks",
     "opt_best_runs_modeled_dunkin", "opt_best_runs_modeled_starbucks", "strategy_robust_pairs_dunkin",
     "strategy_robust_pairs_starbucks", "strategy_robust_pairs_set_aside_total", "job_blocks_flagged",
+    "strategy_robust_pairs_d73_total", "d73_blocks_admin", "d73_blocks_plausible", "d73_blocks_unknown",
+    "d73_d27_best_2020_dunkin", "d73_d27_best_2020_starbucks",
     "job_blocks_flagged_jobs", "job_blocks_flagged_share", "job_candidates_dominated",
 ]  # fmt: skip
 DESCRIPTIONS: dict[str, dict[str, str]] = {}
@@ -96,7 +98,8 @@ def build(con) -> dict:
                                  new_residents_10min_modeled, new_jobs_10min_modeled, neither_residents_modeled,
                                  rival_only_residents_modeled, survival_5y_modeled, suitability_pct_modeled,
                                  net_sales_p10_projected, net_sales_p50_projected, net_sales_p90_projected, sales_unit,
-                                 field_zoning, field_barriers, field_nearby_cafes, field_availability
+                                 field_zoning, field_barriers, field_nearby_cafes, field_availability,
+                                 main_reading, net_sales_p10_d73, net_sales_p50_d73, net_sales_p90_d73
                           FROM mart_candidate_card""").df()  # fmt: skip
     rob = con.execute(
         "SELECT brand, corridor_id, runs_2020, runs_modeled, label AS robust_label FROM opt_robust"
@@ -282,18 +285,29 @@ def review_extracts(con, d: dict) -> dict:
                                     {"alpha": "residents' weight (1 residents only, 0 jobs only)",
                                      "jobs": "all blocks, or flagged job blocks set aside",
                                      "robust_label": "13 of 18 runs under each resident baseline (post hoc)"})  # fmt: skip
-    jb = con.execute("""SELECT geoid20, neighborhood, jobs, share_city_jobs, candidates_dominated, max_share
-                        FROM diag_job_block ORDER BY jobs DESC""").df()
-    out["job_blocks"] = _write("job_blocks", jb, "observed (flag: D69 rule)", "job_blocks_flagged", "phase5_base", d,
+    jb = con.execute("""SELECT b.geoid20, b.neighborhood, b.jobs, b.share_city_jobs, b.candidates_dominated, b.max_share,
+                               round(p.nonres_sqft) AS nonres_sqft, p.floor_area_is_lower_bound, p.jobs_per_1000sqft,
+                               p.label AS plausibility, p.label_at_6 AS plausibility_at_6
+                        FROM diag_job_block b LEFT JOIN diag_job_place p USING (geoid20) ORDER BY b.jobs DESC""").df()
+    out["job_blocks"] = _write("job_blocks", jb, "observed (flag: D69 rule; plausibility: D73 rule)", "job_blocks_flagged",
+                               "phase5_base", d,
                                {"geoid20": "2020 census block", "jobs": "LODES 2024 jobs at the block (observed)",
-                                "max_share": "largest share of a candidate's 10-minute jobs held by the block"})  # fmt: skip
+                                "max_share": "largest share of a candidate's 10-minute jobs held by the block",
+                                "nonres_sqft": "non-residential gross floor area of the overlapping parcels (FY26, area-weighted)",
+                                "floor_area_is_lower_bound": "a built parcel has no recorded area, so the floor area is a lower bound",
+                                "plausibility": "D73 at 10 jobs per 1,000 sq ft",
+                                "plausibility_at_6": "D73 sensitivity at 6 jobs per 1,000 sq ft"})  # fmt: skip
     ss = con.execute("""
         SELECT a.candidate_id, a.brand, r.corridor_id, a.net_p10 AS p10_all, a.net_p50 AS p50_all, a.net_p90 AS p90_all,
                u.net_p10 AS p10_set_aside, u.net_p50 AS p50_set_aside, u.net_p90 AS p90_set_aside,
                rank() OVER (PARTITION BY a.brand ORDER BY a.net_p50 DESC) AS rank_all,
                rank() OVER (PARTITION BY a.brand ORDER BY u.net_p50 DESC) AS rank_set_aside,
+               m.net_p10 AS p10_d73, m.net_p50 AS p50_d73, m.net_p90 AS p90_d73,
+               rank() OVER (PARTITION BY a.brand ORDER BY m.net_p50 DESC) AS rank_d73,
+               s6.net_p50 AS p50_d73_6,
                c.top_share AS top_block_share, a.unit
         FROM proj_sales a JOIN proj_sales_set_aside u USING (candidate_id, brand)
+        JOIN proj_sales_d73 m USING (candidate_id, brand) JOIN proj_sales_d73_6 s6 USING (candidate_id, brand)
         LEFT JOIN cand_rank r ON r.candidate_id = a.candidate_id AND r.brand = a.brand
         LEFT JOIN diag_candidate_jobs c ON c.candidate_id = a.candidate_id
         ORDER BY a.brand, rank_all""").df()

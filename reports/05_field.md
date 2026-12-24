@@ -1,25 +1,12 @@
 # Phase 5I: field validation (desk checks; field work dropped)
 
-Run `r20261224T111623Z`. **Desk check, decided by the automated process, not human-reviewed (D51).** No site was visited. Each finalist's site review uses the parcel, the frontage point, the walking graph, zoning (S13) and the competitor layer.
+Run `r20261224T214612Z`. **Desk check, decided by the automated process, not human-reviewed (D51).** No site was visited. Each finalist's site review uses the parcel, the frontage point, the walking graph, zoning (S13) and the competitor layer.
 
 Dropped under their stop rules (D63), and reported as dropped:
 - Pedestrian counts (18 sessions): needs a person in Boston (stop rule, D63). The foot-traffic predictions are frozen for any later count: SHA-256 `aa2041c430e61cdcdc228a929913d2d21907c1d4c5a54184951b06e3820c5b50`.
 - Price checks: needs in-store or menu-page checks; brand sites bar automated access or terms unread (D52, D63).
 
 Finalists reviewed: 11.
-
-## Starbucks: K-0801948000 (base-setting pick)
-
-- Corridor: Washington Street #2; status: candidate
-- Entrance: frontage point of parcel 0801948000 snapped to Washington Street (3 m connector)
-- Frontage: land use C; plausible (connector at most 60 m)
-- Barriers: 2 major-road crossings within 100 m
-- Availability signs: not observable at a desk (no site visit, D51)
-- Nearby cafés: 0 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
-- Zoning: Industrial (NEWMARKET IDA, Roxbury Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
-- 5-year survival (modeled): 0.869
-- Suitability percentile (modeled): 30.340
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 1817184.267
 
 ## Dunkin: K-0500828000 (base-setting pick)
 
@@ -33,6 +20,19 @@ Finalists reviewed: 11.
 - 5-year survival (modeled): 0.895
 - Suitability percentile (modeled): 15.256
 - Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 53.328
+
+## Starbucks: K-0801948000 (base-setting pick)
+
+- Corridor: Washington Street #2; status: candidate
+- Entrance: frontage point of parcel 0801948000 snapped to Washington Street (3 m connector)
+- Frontage: land use C; plausible (connector at most 60 m)
+- Barriers: 2 major-road crossings within 100 m
+- Availability signs: not observable at a desk (no site visit, D51)
+- Nearby cafés: 0 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
+- Zoning: Industrial (NEWMARKET IDA, Roxbury Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
+- 5-year survival (modeled): 0.869
+- Suitability percentile (modeled): 30.340
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 1817184.267
 
 ## Dunkin: K-2100407000 (best site of a top corridor (77 of 180 runs))
 
@@ -125,19 +125,6 @@ Finalists reviewed: 11.
 - Suitability percentile (modeled): 70.409
 - Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): n/a
 
-## Dunkin: K-0501153000 (best site of a top corridor (22 of 180 runs))
-
-- Corridor: Saint James Avenue #1; status: candidate
-- Entrance: frontage point of parcel 0501153000 snapped to Saint James Avenue (9 m connector)
-- Frontage: land use C; plausible (connector at most 60 m)
-- Barriers: 8 major-road crossings within 100 m
-- Availability signs: not observable at a desk (no site visit, D51)
-- Nearby cafés: 11 coffee-first, 0 Dunkin', 3 Starbucks within 400 m
-- Zoning: Stuart Street District (2, Stuart Street District); flood overlay: not checked (S35 not loaded)
-- 5-year survival (modeled): 0.885
-- Suitability percentile (modeled): 76.972
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 73.365
-
 ## Dunkin: K-2100480000 (best site of a top corridor (22 of 180 runs))
 
 - Corridor: Alcorn Street #1; status: candidate
@@ -150,6 +137,19 @@ Finalists reviewed: 11.
 - 5-year survival (modeled): 0.875
 - Suitability percentile (modeled): 88.198
 - Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 108.562
+
+## Dunkin: K-0501153000 (best site of a top corridor (22 of 180 runs))
+
+- Corridor: Saint James Avenue #1; status: candidate
+- Entrance: frontage point of parcel 0501153000 snapped to Saint James Avenue (9 m connector)
+- Frontage: land use C; plausible (connector at most 60 m)
+- Barriers: 8 major-road crossings within 100 m
+- Availability signs: not observable at a desk (no site visit, D51)
+- Nearby cafés: 11 coffee-first, 0 Dunkin', 3 Starbucks within 400 m
+- Zoning: Stuart Street District (2, Stuart Street District); flood overlay: not checked (S35 not loaded)
+- 5-year survival (modeled): 0.885
+- Suitability percentile (modeled): 76.972
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 73.365
 
 ## Added at assembly (near-miss, reserve and rejection sites)
 
@@ -178,6 +178,19 @@ Finalists reviewed: 11.
 - 5-year survival (modeled): 0.882
 - Suitability percentile (modeled): 92.516
 - Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): n/a
+
+## Starbucks: K-0901063000 (main pick (D73))
+
+- Corridor: Camden Street #1; status: candidate
+- Entrance: frontage point of parcel 0901063000 snapped to Camden Street (2 m connector)
+- Frontage: land use RC; plausible (connector at most 60 m)
+- Barriers: 3 major-road crossings within 100 m
+- Availability signs: not observable at a desk (no site visit, D51)
+- Nearby cafés: 4 coffee-first, 3 Dunkin', 0 Starbucks within 400 m
+- Zoning: Multifamily Residential (MFR, Roxbury Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
+- 5-year survival (modeled): 0.853
+- Suitability percentile (modeled): 23.661
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 1868721.898
 
 ## Starbucks: K-0302600000 (rejection: zoning question (Urban Plaza Open Space (OS-UP, Government Center/Markets)))
 

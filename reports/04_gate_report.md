@@ -115,7 +115,7 @@ The environment gained `lightgbm` 4.7.0 and `shap` 0.54.1 from conda-forge. The 
 
 1. **Count timing.** The foot-traffic labels span count years 2005–2022 (count year is a feature). Predictions are set to 2019, the last pre-pandemic count year in the data.
 2. **Station entries add nothing** (SHAP ≈ 0). Most count locations are far from MBTA stations.
-3. **Same-system checks.** Every call here is the automated process's. The numbers are reproducible from the code and the seed, but no person has reviewed them.
+3. **Same-system checks.** Every call here was made by the automated process. The numbers are reproducible from the code and the seed, but no person has reviewed them.
 
 ## Erratum (D67, 24 Dec 2026, after the `phase-4` tag)
 

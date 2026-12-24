@@ -32,7 +32,7 @@ FORBIDDEN = re.compile(
 OWNER_COLS = re.compile(r"owner|mail|phone|email|franchis|business|address", re.IGNORECASE)
 ATTRIBUTION = ["OpenStreetMap", "ODbL", "Overture", "City of Boston", "MassGIS", "Census", "MBTA",
                "Boston Region MPO", "BPDA", "Massport"]  # fmt: skip
-ALLOWED_EMAIL = {""}  # the commit trailer address, not personal data
+ALLOWED_EMAIL: set[str] = set()  # [D74] no address is exempt: co-author trailers are not allowed
 RESERVED = (
     "@example.com",
     "@example.org",
@@ -70,7 +70,7 @@ def _files(repo=None) -> list[str]:
 def scan_tree(names: list[str], repo=None) -> dict:
     """Every tracked or untracked (not ignored) file of a checkout: this one, or a clone (D72)."""
     root = repo or ROOT
-    hits, emails, secrets, forbidden = {}, {}, {}, []
+    hits, emails, secrets, forbidden, vendor = {}, {}, {}, [], {}
     files = _files(repo)
     for f in files:
         if FORBIDDEN.match(f):
@@ -94,14 +94,21 @@ def scan_tree(names: list[str], repo=None) -> dict:
             emails[f] = len(e)
         if SECRET.search(t):
             secrets[f] = len(SECRET.findall(t))
+        from coffee.export.wording import mentions
+
+        if mentions(t):
+            vendor[f] = mentions(t)
     return {"files_scanned": len(files), "name_hits": {k: sorted(v) for k, v in hits.items()},
-            "email_hits": emails, "secret_hits": secrets, "forbidden_tracked": forbidden}  # fmt: skip
+            "email_hits": emails, "secret_hits": secrets, "forbidden_tracked": forbidden,
+            "vendor_mentions": vendor}  # fmt: skip
 
 
 def scan_public(names: list[str], root=None) -> dict:
     """`public_data/` and the dashboard in `site/` (D71): what a reader of the release sees."""
     root = root or ROOT
-    out = {"files": 0, "name_hits": {}, "email_or_phone_hits": {}, "owner_like_columns": {}}
+    from coffee.export.wording import mentions
+
+    out = {"files": 0, "name_hits": {}, "email_or_phone_hits": {}, "owner_like_columns": {}, "vendor_mentions": {}}
     files = sorted((root / "public_data").glob("*")) + sorted(x for x in (root / "site").rglob("*") if x.is_file())
     for p in files:
         if not p.is_file() or p.name == ".gitkeep" or p.suffix.lower() in BINARY:
@@ -114,6 +121,8 @@ def scan_public(names: list[str], root=None) -> dict:
             out["name_hits"][p.name] = h
         if EMAIL.search(t) or PHONE.search(t):
             out["email_or_phone_hits"][p.name] = len(EMAIL.findall(t)) + len(PHONE.findall(t))
+        if mentions(t):
+            out["vendor_mentions"][p.name] = mentions(t)
         if p.suffix == ".csv":
             cols = [c for c in pd.read_csv(p, nrows=0).columns if OWNER_COLS.search(c)]
             if cols:
@@ -124,7 +133,11 @@ def scan_public(names: list[str], root=None) -> dict:
     return out
 
 
-def scan_history(names: list[str], repo=None) -> dict:
+def scan_history(names: list[str], repo=None, author: tuple[str, str] | None = None) -> dict:
+    """Every commit's patch and message, and every identity. ``author`` (name, email) makes the
+    identity check strict [D74]: any other author, committer or tagger fails it."""
+    from coffee.export.wording import GENERATOR, TRAILER, mentions
+
     log = _git("log", "--all", "-p", "--no-color", "--format=@@COMMIT %H", repo=repo)
     commits, cur, buf = {}, None, []
 
@@ -139,8 +152,9 @@ def scan_history(names: list[str], repo=None) -> dict:
             m.lower() not in ALLOWED_EMAIL and not m.lower().endswith(RESERVED)
             for m in EMAIL.findall(text)
         )
-        if found or sec or mail:
-            commits[cur] = {"names": sorted(found), "secret_pattern": sec, "email": mail}
+        vendor = mentions(text) > 0
+        if found or sec or mail or vendor:
+            commits[cur] = {"names": sorted(found), "secret_pattern": sec, "email": mail, "vendor": vendor}
 
     for line in log.splitlines():
         if line.startswith("@@COMMIT "):
@@ -150,22 +164,33 @@ def scan_history(names: list[str], repo=None) -> dict:
             buf.append(line)
     flush()
     msgs = _git("log", "--all", "--format=%H%x00%B%x00", repo=repo)
-    msg_hits = msg_mail = 0
+    msg_hits = msg_mail = msg_trailer = msg_generator = msg_vendor = 0
     for chunk in msgs.split("\x00\n"):
         if any(n in chunk.lower() for n in names):
             msg_hits += 1
         if any(m.lower() not in ALLOWED_EMAIL and not m.lower().endswith(RESERVED) for m in EMAIL.findall(chunk)):
             msg_mail += 1
+        msg_trailer += bool(TRAILER.search(chunk))
+        msg_generator += bool(GENERATOR.search(chunk))
+        msg_vendor += mentions(chunk) > 0
     authors = {a for a in _git("log", "--all", "--format=%ae", repo=repo).splitlines() if a}
     idents = {a for a in _git("log", "--all", "--format=%ae%n%ce", repo=repo).splitlines() if a}
     tagger = {a for a in _git("for-each-ref", "--format=%(taggeremail:trim)", "refs/tags", repo=repo).splitlines() if a}
     private = {a for a in idents | tagger if not a.lower().endswith(NOREPLY) and a.lower() not in ALLOWED_EMAIL}
+    people = set(_git("log", "--all", "--format=%an|%ae%n%cn|%ce", repo=repo).splitlines())
+    people |= {x for x in _git("for-each-ref", "--format=%(taggername)|%(taggeremail:trim)", "refs/tags",
+                               repo=repo).splitlines() if x.strip("|")}  # fmt: skip
+    others = None if author is None else len({x for x in people if x and x != f"{author[0]}|{author[1]}"})
     total = len(_git("rev-list", "--all", repo=repo).splitlines())
     return {"commits": total, "commits_with_names": len([c for c in commits.values() if c["names"]]),
             "commits_with_secret_pattern": len([c for c in commits.values() if c["secret_pattern"]]),
             "commits_with_email": len([c for c in commits.values() if c["email"]]),
+            "commits_with_vendor_mention": len([c for c in commits.values() if c.get("vendor")]),
             "commit_messages_with_names": msg_hits, "commit_messages_with_email": msg_mail,
+            "commit_messages_with_coauthor_trailer": msg_trailer, "commit_messages_with_generator_line": msg_generator,
+            "commit_messages_with_vendor_mention": msg_vendor,
             "distinct_author_emails": len(authors), "identity_emails_not_noreply": len(private),
+            "distinct_identities": len(people), "identities_not_the_author": others,
             }  # fmt: skip
 
 

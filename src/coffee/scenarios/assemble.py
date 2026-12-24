@@ -224,6 +224,13 @@ def run(con, run_id: str) -> dict:
     surv = con.execute("SELECT * FROM pred_survival").df()
     suit = con.execute("SELECT * FROM pred_suitability").df()
     sales = con.execute("SELECT * FROM proj_sales").df()
+    have = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall()}
+    sales_d73 = con.execute("SELECT * FROM proj_sales_d73").df() if "proj_sales_d73" in have else None
+    main = {}
+    if "diag_rank_set_aside" in have:  # [D73] the main reading's base-setting pick (same tie rule as strategy)
+        dr = con.execute("SELECT * FROM diag_rank_set_aside").df()
+        if "rank_d73" in dr:
+            main = {b: dr.loc[dr.loc[dr["brand"] == b, "rank_d73"].idxmin(), "candidate_id"] for b in ("Dunkin", "Starbucks")}
     ctype = con.execute("SELECT corridor_id, corridor_type FROM corridor_type").df()
     growth = (con.execute("SELECT * FROM proj_growth_corridor").df() if con.execute(
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'proj_growth_corridor'"
@@ -309,6 +316,8 @@ def run(con, run_id: str) -> dict:
         ids = {x.candidate_id: f"shortlist: {x.corridor_id}" for x in short.itertuples()}
         if o.get("pick"):
             ids.setdefault(o["pick"], "base-setting pick")
+        if main.get(b):  # [D73] the main reading's pick (likely administrative job blocks set aside)
+            ids.setdefault(main[b], "main pick (D73)")
         if reserve:
             ids.setdefault(reserve["candidate_id"], f"reserve: {reserve['corridor_id']}")
         for x in near.itertuples():
@@ -328,7 +337,12 @@ def run(con, run_id: str) -> dict:
             review = pd.concat([review, extra], ignore_index=True)
             added.append(extra)
         for cid, role in ids.items():
-            cards.append(_card(b, cid, role, cp, rk, g, surv, suit, sales, review, sv, ctype))
+            c = _card(b, cid, role, cp, rk, g, surv, suit, sales, review, sv, ctype)
+            c["main_reading"] = cid == main.get(b)  # [D73] the pick the memo leads with
+            for q in ("p10", "p50", "p90"):
+                c[f"net_sales_{q}_d73"] = _num(sales_d73, cid, b, f"net_{q}") if sales_d73 is not None else None
+            c["m_sales_d73"] = "proj_sales_d73.net_p10/p50/p90"
+            cards.append(c)
     if added:
         from coffee.scenarios.cards import field_site_lines
 
@@ -369,7 +383,11 @@ def _strategy(con) -> dict | None:
         s, r = sr[sr["brand"] == b], rs[rs["brand"] == b]
         pick = r.loc[r["rank_all"].idxmin()]
         out[b] = {"robust_all": [(float(x.alpha), x.corridor_id) for x in s[s["jobs"] == "all blocks"].itertuples()],
-                  "robust_set_aside": [(float(x.alpha), x.corridor_id) for x in s[s["jobs"] != "all blocks"].itertuples()],
+                  "robust_set_aside": [(float(x.alpha), x.corridor_id) for x in s[s["jobs"] == "flagged blocks set aside"].itertuples()],
+                  "robust_d73": [(float(x.alpha), x.corridor_id) for x in s[s["jobs"] == "likely administrative set aside"].itertuples()],
+                  "main_pick": r.loc[r["rank_d73"].idxmin(), "candidate_id"] if "rank_d73" in r else None,
+                  "main_pick_corridor": r.loc[r["rank_d73"].idxmin(), "corridor_id"] if "rank_d73" in r else None,
+                  "pick_rank_d73": int(pick["rank_d73"]) if "rank_d73" in r else None,
                   "pick": pick["candidate_id"], "pick_rank_set_aside": int(pick["rank_set_aside"]),
                   "leader_set_aside": r.loc[r["rank_set_aside"].idxmin(), "candidate_id"],
                   "leader_set_aside_corridor": r.loc[r["rank_set_aside"].idxmin(), "corridor_id"]}  # fmt: skip

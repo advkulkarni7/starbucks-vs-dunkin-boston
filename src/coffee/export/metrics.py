@@ -77,7 +77,45 @@ SQL = [  # (metric_id, label, unit, scenario, universe, sql)
     ("job_candidates_dominated", "observed", "candidates", "phase5_base", "all",
      "SELECT COUNT(*) FROM diag_candidate_jobs WHERE dominated"),
     ("job_top_block_jobs", "observed", "jobs", "phase5_base", "all", "SELECT MAX(jobs) FROM diag_job_block"),
+    # [D73] floor-area plausibility of the flagged blocks and the main reading
+    ("d73_blocks_admin", "observed", "blocks", "phase5_base", "all",
+     "SELECT COUNT(*) FROM diag_job_place WHERE label = 'likely administrative geocoding'"),
+    ("d73_blocks_plausible", "observed", "blocks", "phase5_base", "all",
+     "SELECT COUNT(*) FROM diag_job_place WHERE label = 'plausible density'"),
+    ("d73_blocks_unknown", "observed", "blocks", "phase5_base", "all",
+     "SELECT COUNT(*) FROM diag_job_place WHERE label = 'floor area unknown'"),
+    ("d73_jobs_admin", "observed", "jobs", "phase5_base", "all",
+     "SELECT SUM(jobs) FROM diag_job_place WHERE label = 'likely administrative geocoding'"),
+    ("d73_blocks_admin_at6", "observed", "blocks", "phase5_base", "all",
+     "SELECT COUNT(*) FROM diag_job_place WHERE label_at_6 = 'likely administrative geocoding'"),
+    ("d73_density_allston", "observed", "jobs per 1,000 sq ft", "phase5_base", "250250008071004",
+     "SELECT jobs_per_1000sqft FROM diag_job_place WHERE geoid20 = '250250008071004'"),
+    ("d73_density_roxbury", "observed", "jobs per 1,000 sq ft", "phase5_base", "250250806013000",
+     "SELECT jobs_per_1000sqft FROM diag_job_place WHERE geoid20 = '250250806013000'"),
+    ("d73_jobs_roxbury", "observed", "jobs", "phase5_base", "250250806013000",
+     "SELECT jobs FROM diag_job_place WHERE geoid20 = '250250806013000'"),
+    ("d73_sqft_per_job_roxbury", "observed", "sq ft per job", "phase5_base", "250250806013000",
+     "SELECT sqft_per_job FROM diag_job_place WHERE geoid20 = '250250806013000'"),
+    ("d73_sqft_roxbury", "observed", "sq ft", "phase5_base", "250250806013000",
+     "SELECT nonres_sqft FROM diag_job_place WHERE geoid20 = '250250806013000'"),
+    ("d73_density_west_end", "observed", "jobs per 1,000 sq ft", "phase5_base", "250250203011008",
+     "SELECT jobs_per_1000sqft FROM diag_job_place WHERE geoid20 = '250250203011008'"),
+    ("d73_jobs_west_end", "observed", "jobs", "phase5_base", "250250203011008",
+     "SELECT jobs FROM diag_job_place WHERE geoid20 = '250250203011008'"),
+    ("strategy_robust_pairs_d73_total", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "all",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE label = 'robust' AND jobs = 'likely administrative set aside'"),
+    ("strategy_robust_pairs_d73_6_total", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "all",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE label = 'robust' AND jobs = 'likely administrative set aside (6 per 1,000 sq ft)'"),
+    ("d73_d27_robust_dunkin", "modeled", "corridors", "phase5_grid_d73", "Dunkin",
+     "SELECT COUNT(*) FROM opt_robust_readings WHERE brand = 'Dunkin' AND label = 'robust' AND jobs = 'likely administrative set aside'"),
+    ("d73_d27_robust_starbucks", "modeled", "corridors", "phase5_grid_d73", "Starbucks",
+     "SELECT COUNT(*) FROM opt_robust_readings WHERE brand = 'Starbucks' AND label = 'robust' AND jobs = 'likely administrative set aside'"),
+    ("d73_d27_best_2020_dunkin", "modeled", "runs of 90", "phase5_grid_d73", "Dunkin",
+     "SELECT MAX(runs_2020) FROM opt_robust_readings WHERE brand = 'Dunkin' AND jobs = 'likely administrative set aside'"),
+    ("d73_d27_best_2020_starbucks", "modeled", "runs of 90", "phase5_grid_d73", "Starbucks",
+     "SELECT MAX(runs_2020) FROM opt_robust_readings WHERE brand = 'Starbucks' AND jobs = 'likely administrative set aside'"),
 ]  # fmt: skip
+MAIN_SQL = """SELECT {col} FROM mart_candidate_card WHERE brand = '{b}' AND main_reading LIMIT 1"""
 for _b in ("Dunkin", "Starbucks"):  # [D69] the best per-strategy counts, all blocks and set aside
     for _a in (1.0, 0.75, 0.5, 0.25, 0.0):
         for _j, _tag in (("all blocks", "all"), ("flagged blocks set aside", "aside")):
@@ -90,7 +128,7 @@ for _b in ("Dunkin", "Starbucks"):  # [D69] the best per-strategy counts, all bl
 TABLES = ("dim_outlet", "idn_disposition", "net_point", "od_access", "od_transit", "mart_origin_access",
           "pred_population", "pred_foot_traffic", "cand_point", "cand_gain", "pred_survival", "pred_suitability",
           "proj_sales", "proj_growth", "opt_runs", "mart_candidate_card", "opt_strategy_robust", "diag_job_block",
-          "proj_sales_set_aside")  # fmt: skip
+          "proj_sales_set_aside", "diag_job_place", "proj_sales_d73")  # fmt: skip
 
 PICK_SQL = (
     """SELECT {col} FROM mart_candidate_card WHERE brand = '{b}' AND role = 'base-setting pick'"""
@@ -188,6 +226,28 @@ LOGS = [  # (metric_id, label, unit, scenario, universe, step, key)
      "d27_set_aside_best.Starbucks.runs_2020"),
     ("d27_set_aside_robust_dunkin", "modeled", "corridors", "phase5_grid", "Dunkin", "scenarios_strategy",
      "d27_set_aside_robust.Dunkin"),
+    ("pick_rank_d73_dunkin", "modeled", "rank", "phase5_base_d73", "Dunkin", "scenarios_strategy",
+     "Dunkin.base_pick_all_rank_d73"),
+    ("pick_rank_d73_starbucks", "modeled", "rank", "phase5_base_d73", "Starbucks", "scenarios_strategy",
+     "Starbucks.base_pick_all_rank_d73"),
+    ("pick_rank_d73_6_starbucks", "modeled", "rank", "phase5_base_d73", "Starbucks", "scenarios_strategy",
+     "Starbucks.base_pick_all_rank_d73_6"),
+    ("main_pick_rank_all_dunkin", "modeled", "rank", "phase5_base_d73", "Dunkin", "scenarios_strategy",
+     "Dunkin.main_pick_rank_all"),
+    ("main_pick_rank_all_starbucks", "modeled", "rank", "phase5_base_d73", "Starbucks", "scenarios_strategy",
+     "Starbucks.main_pick_rank_all"),
+    ("main_top_runs_dunkin", "modeled", "runs of 180", "phase5_grid_d73", "Dunkin", "scenarios_strategy",
+     "readings.likely administrative set aside.Dunkin.top_in_runs"),
+    ("main_top_runs_starbucks", "modeled", "runs of 180", "phase5_grid_d73", "Starbucks", "scenarios_strategy",
+     "readings.likely administrative set aside.Starbucks.top_in_runs"),
+    ("main_pair_gain_residents_dunkin", "modeled", "residents", "phase5_base_d73", "Dunkin", "scenarios_strategy",
+     "readings.likely administrative set aside.Dunkin.pair.gain_residents"),
+    ("main_pair_gain_residents_starbucks", "modeled", "residents", "phase5_base_d73", "Starbucks", "scenarios_strategy",
+     "readings.likely administrative set aside.Starbucks.pair.gain_residents"),
+    ("d73_top_sales_rank_starbucks", "projected", "rank", "phase5_sales_d73", "Starbucks", "scenarios_strategy",
+     "readings.likely administrative set aside.sales.Starbucks.top_all_rank_set_aside"),
+    ("d73_top_sales_rank_dunkin", "projected", "rank", "phase5_sales_d73", "Dunkin", "scenarios_strategy",
+     "readings.likely administrative set aside.sales.Dunkin.top_all_rank_set_aside"),
     ("strategy_one_block_runs_2020", "modeled", "runs of 18", "phase5_grid_per_alpha", "Dunkin", "scenarios_strategy",
      "single_block_check.0.runs_2020_without"),
     ("strategy_one_block_pairs_left", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "all",
@@ -227,6 +287,29 @@ def register(con, run_id: str) -> dict:
             add_metric(con, f"{mid}_{b.lower()}", None if v is None else float(v), run_id=run_id, label=label,
                        unit=unit, scenario="phase5_base", universe=b, query=" ".join(sql.split()))  # fmt: skip
             n += 1
+    # [D73] the main reading's pick (likely administrative job blocks set aside)
+    for b in ("Dunkin", "Starbucks"):
+        unit = "USD a year" if b == "Starbucks" else "index"
+        for col, mid, u, label in (
+            ("new_residents_10min_modeled", "main_new_residents", "residents", "modeled"),
+            ("new_jobs_10min_modeled", "main_new_jobs", "jobs", "modeled"),
+            ("neither_residents_modeled", "main_neither_residents", "residents", "modeled"),
+            ("net_sales_p10_d73", "main_sales_p10", unit, "projected"),
+            ("net_sales_p50_d73", "main_sales_p50", unit, "projected"),
+            ("net_sales_p90_d73", "main_sales_p90", unit, "projected"),
+        ):  # fmt: skip
+            sql = MAIN_SQL.format(col=col, b=b)
+            rows = con.execute(sql).fetchall()
+            v = rows[0][0] if rows else None
+            add_metric(con, f"{mid}_{b.lower()}", None if v is None else float(v), run_id=run_id, label=label,
+                       unit=u, scenario="phase5_base_d73", universe=b, query=" ".join(sql.split()))  # fmt: skip
+            n += 1
+        sname, st = latest_log("scenarios_strategy")
+        rev = st["readings"]["likely administrative set aside"][b]["reversal_single_changes"]
+        add_metric(con, f"main_reversal_changes_{b.lower()}", float(len(rev)), run_id=run_id, label="modeled",
+                   unit="single setting changes", scenario="phase5_grid_d73", universe=b,
+                   query=f"run log reports/runs/{sname}: len(readings.likely administrative set aside.{b}.reversal_single_changes)")  # fmt: skip
+        n += 1
     # the pair comparison in residents (union of 2020 residents newly within 10 minutes)
     for b in ("Dunkin", "Starbucks"):
         _, opt = latest_log("scenarios_optimize")
