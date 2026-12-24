@@ -1,0 +1,5 @@
+{
+  "run_id": "r20261224T101122Z",
+  "status": "failed",
+  "error": "AttributeError(\"'Pandas' object has no attribute 'score_a0.5'\")"
+}

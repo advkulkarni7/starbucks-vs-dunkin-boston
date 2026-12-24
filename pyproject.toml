@@ -25,6 +25,7 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 # Phase 4 analysis code builds long report rows and metric expressions
 "src/coffee/baseline/*.py" = ["E501"]
 "src/coffee/models/*.py" = ["E501"]
+"src/coffee/scenarios/*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

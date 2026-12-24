@@ -1,0 +1,15 @@
+{
+  "run_id": "r20261224T101312Z",
+  "candidates": 1734,
+  "status": {
+    "candidate": 1717,
+    "shore_review (D41)": 16,
+    "context (D44)": 1
+  },
+  "corridors": 1173,
+  "identities": {
+    "gross_identity": true,
+    "new_identity": true,
+    "rows": 10386
+  }
+}
