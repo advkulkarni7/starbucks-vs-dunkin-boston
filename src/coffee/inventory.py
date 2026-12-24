@@ -19,6 +19,7 @@ STEPS: dict[str, int] = {
     "parcels": 5,
     "match": 5,
     "decisions": 6,
+    "logan": 6,
     "resolve": 6,
     "cases": 7,
     "entrances": 8,
@@ -113,6 +114,12 @@ def _decisions(cfg, con, run_id, args):
     return out
 
 
+def _logan(cfg, con, run_id, args):
+    from coffee.identity.logan import run_logan
+
+    return run_logan(cfg, con, run_id, args)
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
 BUILT: dict[str, Callable] = {
     "normalize": _normalize,
@@ -122,6 +129,7 @@ BUILT: dict[str, Callable] = {
     "pairs": _pairs,
     "parcels": _parcels,
     "decisions": _decisions,
+    "logan": _logan,
     "match": _match,
 }
 

@@ -1,0 +1,26 @@
+{
+  "run_id": "r20261224T081405Z",
+  "terminal_outlines": 6,
+  "lines": 108,
+  "labels": {
+    "unsure": 96,
+    "non_match": 12
+  },
+  "terminals": {
+    "S01/none": 5,
+    "S01/road_number": 3,
+    "S01/named": 13,
+    "S11/osm_outline": 18,
+    "S02/named": 8,
+    "S02/none": 5,
+    "S02/osm_outline": 4,
+    "S11/none": 1
+  },
+  "decisions": {
+    "labeled_non_match": 174,
+    "auto_reject": 417,
+    "auto_accept": 195,
+    "labeled_unsure": 157,
+    "labeled_match": 121
+  }
+}

@@ -75,8 +75,8 @@ def rule_decision(p: dict, recs: dict) -> tuple[str, str]:
 
 
 def review6_labels(path: Path | None = None) -> dict[str, str]:
-    """The user's review 6 labels by pair id. D46: labeled pairs keep their labels, so a pair the
-    user labeled in review 6 is never moved by a later rule change."""
+    """A review file's labels by pair id (review 6 by default; review 7 too). D46: labeled pairs
+    keep their labels, so a labeled pair is never moved by a later rule change."""
     path = path or ROOT_FIELD / "review6_uncertain_band.csv"
     if not path.exists():
         return {}
@@ -102,6 +102,7 @@ def decide(con, review6: Path | None = None) -> list[dict]:
     }
     labeled = {r["pair_id"]: r["label"] for r in _rows(con, "SELECT pair_id, label FROM lbl_pair")}
     band = review6_labels(review6)
+    logan = review6_labels(ROOT_FIELD / "review7_logan_pairs.csv")
     out = []
     for p in _rows(con, "SELECT * FROM idn_pair ORDER BY pair_id"):
         rule, rule_why = rule_decision(p, recs)
@@ -109,6 +110,11 @@ def decide(con, review6: Path | None = None) -> list[dict]:
             d, why = f"labeled_{labeled[p['pair_id']]}", "human label (reviews 4-5)"
         elif p["pair_id"] in band:
             d, why = f"labeled_{band[p['pair_id']]}", "human label (review 6)"
+        elif p["pair_id"] in logan:
+            d, why = (
+                f"labeled_{logan[p['pair_id']]}",
+                "the automated process label, not human-reviewed (review 7, D51)",
+            )
         else:
             d, why = rule, rule_why
         out.append({"pair_id": p["pair_id"], "decision": d, "basis": why, "rule": rule})
@@ -705,9 +711,9 @@ def write_audit_report(con, scored: dict, key_sha256: str | None, target: Path) 
         ),
         "",
         "With 20 links per side, an interval this wide is the honest reading: the audit can rule "
-        "out a poor rule, not certify a near-perfect one. The labeler and the rule's author are the "
-        "same system (the automated process), and the map points carry the distance the rule uses, so agreement "
-        "here measures consistency, not independent validity.",
+        "out a poor rule, not certify a near-perfect one. The labeler and the rule's author are "
+        "the same system (the automated process), and the map points carry the distance the rule uses, so "
+        "agreement here measures consistency, not independent validity.",
         "",
     ]
     target.write_text("\n".join(lines), encoding="utf-8", newline="\n")
