@@ -1,6 +1,6 @@
 # Phase 2 task 2: license name and address parse (review 2 applied)
 
-Run `r20261224T044355Z`. Input: the S01 substring set from the Phase 1 snapshot, 153 rows (109 Dunkin’, 44 Starbucks). Raw strings are kept unchanged in `stg_license_norm`; this file shows the parse beside them. Franchisee labels are masked here and stored only in restricted staging; the unmasked review copy is local, at `data/interim/review/02_license_parse_full.csv`.
+Run `r20261224T050846Z`. Input: the S01 substring set from the Phase 1 snapshot, 153 rows (109 Dunkin’, 44 Starbucks). Raw strings are kept unchanged in `stg_license_norm`; this file shows the parse beside them. Franchisee labels are masked here and stored only in restricted staging; the unmasked review copy is local, at `data/interim/review/02_license_parse_full.csv`.
 
 ## Summary
 
@@ -18,7 +18,7 @@ Run `r20261224T044355Z`. Input: the S01 substring set from the Phase 1 snapshot,
 | Format hint | 3 |
 | Logan rows (gate, terminal, security side parsed where named) | 18 |
 | Unclassified label | 0 |
-| Review overrides applied / confirmed / mismatched / not found | 6 / 29 / 0 / 0 |
+| Review overrides applied / confirmed / mismatched / not found | 6 / 31 / 0 / 0 |
 
 Address keys carry the street type when the record gives one, and the ZIP, so two streets with one base name (Dorchester St, Dorchester Ave) never share a key. The base key without type or ZIP is used only to pair candidates.
 
@@ -112,6 +112,8 @@ Address keys carry the street type when the record gives one, and the ZIP, so tw
 | LP033 | 1016 | confirm | has_franchisee_label | confirmed |
 | LP034 | 1014 | confirm | security_side | confirmed |
 | LP035 | 2706 | confirm | security_side | confirmed |
+| LP036 | 983 | confirm | security_side | confirmed |
+| LP037 | 1018 | confirm | security_side | confirmed |
 
 ## Reconciliation checks (sql/02\_identity.sql, part 1)
 

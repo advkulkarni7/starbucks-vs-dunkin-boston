@@ -69,7 +69,7 @@ row_number,brand,name,address_raw,address_key_norm,store_number,host,operator,ve
 980,Dunkin,Dunkin Donuts (219 Cambridge),219 Cambridge,219 cambridge|02134,,,,,,219 cambridge,,,,,,,,True,location_matches_address,
 981,Dunkin,Dunkin Donuts(757 Centre St.),757 Centre,757 centre|02130,,,,,,757 centre st,,,,,,,,True,location_matches_address,
 982,Dunkin,Dunkin Donuts (895 Morton St.),895 Morton,895 morton|02126,,,,,,895 morton st,,,,,,,,True,location_matches_address,
-983,Dunkin,Dunkin Donuts/Airside,400 Terminal,400 terminal|02128,,,,,,,,,,post-security,,,,True,security:airside,Logan
+983,Dunkin,Dunkin Donuts/Airside,400 Terminal,400 terminal|02128,,,,,,,,,,post-security,,,,True,"security:airside,override:LP036",Logan
 984,Dunkin,DUNKIN DONUTS (ALLSTON),509 Cambridge,509 cambridge|02134,,,,,,allston,,,,,,,,True,location_matches_address,
 985,Dunkin,Dunkin Donuts-Amer Airlines/Landside,200 LOGAN AIRPORT TRMNL B,200 logan airport terminal b|02128,,,,,,,,B,american airlines,pre-security,,,,True,"terminal_area:airline,security:landside,terminal_from_address,override:LP008,override:LP009",Logan
 986,Dunkin,DUNKIN DONUTS(ARRIVAL),100 Terminal,100 terminal|02128,,,,,,,,,arrival,,,,,True,terminal_area,Logan
@@ -104,7 +104,7 @@ row_number,brand,name,address_raw,address_key_norm,store_number,host,operator,ve
 1015,Dunkin,Dunkin/Hudson Gate C25,300 Terminal,300 terminal|02128,,,hudson,,,,C25,,,,,,,True,"operator,gate,override:LP007",operator; Logan
 1016,Dunkin,DUNKIN ([franchisee]),4610 Washington,4610 washington|02131,,,,,,,,,,,,[restricted],,True,"franchisee_suffix,override:LP033",franchisee label
 1017,Dunkin,Dunkin (store 1916),1 Harborside,1 harborside|02128,1916,,,,,,,,,,,,,True,store_number,
-1018,Dunkin,Dunkin-Term E Airside,100 Terminal,100 terminal|02128,,,,,,,,E,,post-security,,,,True,"security:airside,terminal",Logan
+1018,Dunkin,Dunkin-Term E Airside,100 Terminal,100 terminal|02128,,,,,,,,E,,post-security,,,,True,"security:airside,terminal,override:LP037",Logan
 1200,Dunkin,Franciscan Children's Hospital/Dunkin Donuts,30 Warren,30 warren|02135,,franciscan childrens hospital,,,,,,,,,,,,False,"host_start,override:LP015",host; outside portal set
 2613,Dunkin,Sodexo @ Dunkin,550 Huntington,550 huntington|02115,,,sodexo,,,,,,,,,,,True,"operator,override:LP005,override:LP006",operator
 2761,Dunkin,Stop & Shop/Dunkin Donuts #18,535 Freeport,535 freeport|02122,18,stop and shop,,,,,,,,,,,,False,"store_number,host_start,override:LP016",host; outside portal set

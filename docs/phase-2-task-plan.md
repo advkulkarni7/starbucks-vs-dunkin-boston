@@ -111,7 +111,7 @@ Each task ends with its tests passing and one commit. The tests run offline on s
   - Each recovered point records its method.
   - Unresolved rows stay off the map and are counted.
 - City membership uses the S08 water-included polygon [D37]. Each outlet gets one S09 neighborhood, with ties flagged.
-- An outlet outside the polygon but within 100 m of it gets the state `shore_review` and goes to you; it is never excluded automatically [D41].
+- An outlet outside the polygon but within 100 m of it gets the state `shore_review` and goes to you; it is never excluded automatically [D41]. One inside another MassGIS town (S16) is a cross-border store in the context set instead; only points inside no town (piers, water) go to shore review [D44].
 - Outlets farther outside stay in a separate context set.
 - Tests: address-point match cases, a point on the boundary, a pier point 60 m outside (shore review) and one 150 m outside (context), and a check that no record multiplies its weight.
 
@@ -268,3 +268,4 @@ Every review answer becomes a dated row in `config/overrides/license_parse.csv` 
 | --- | --- | --- |
 | 1 | 23 Dec 2026 | Plan approved with D39–D41. |
 | 2 | 23 Dec 2026 | Unplaced labels: 992 and 996 hosts (CityPlace; Longwood Galleria, added to the Longwood case), 1001 location label, 1004 franchisee unless task 3 shows a place. Operator field (D43): Sodexo 2613, Hudson 1015. 985 American Airlines is a Logan terminal area. 2704 Cafe 73 is a café name, an outlet only if on the locator. The other 12 hosts and all franchisee labels accepted. Logan: security side only from explicit words (pre-security, ticketing, baggage claim, landside; airside for post-security), never from a gate code. Franchisee names masked in everything committed (D42). Address keys keep the street type and the ZIP. |
+| 3 | 24 Dec 2026 | Answers: rows 983 and 1018 stay post-security (“Airside” is explicit; dated confirmations LP036–LP037); S16 town boundaries decide cross-border points (D44); no review 2 corrections. The filled checklist did not reach `field/review3_locator_checklist.csv` (still the blank version written 23 Dec 23:54), so no locator observation is imported yet. |

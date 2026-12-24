@@ -34,3 +34,5 @@ LP032,2026-12-23,2,D42,cf5d2a4a38c36280,1012,Dunkin,630 Washington,confirm,has_f
 LP033,2026-12-23,2,D42,1cf904e8abc45b35,1016,Dunkin,4610 Washington,confirm,has_franchisee_label,true,,Franchisee accepted at review 2 (label restricted)
 LP034,2026-12-23,2,,14dbe551f5ecf781,1014,Dunkin,300 Terminal,confirm,security_side,pre-security,,Baggage claim is explicitly pre-security
 LP035,2026-12-23,2,,35e2b0bce8d3e662,2706,Starbucks,200 Terminal,confirm,security_side,pre-security,,The name says Pre-Security; the gate code B1-B3 alone would not
+LP036,2026-12-24,3,,1f8c82bdc3efb62c,983,Dunkin,400 Terminal,confirm,security_side,post-security,,"""Airside"" is explicit wording: keep post-security (review 3)"
+LP037,2026-12-24,3,,1550eecfe8aa9484,1018,Dunkin,100 Terminal,confirm,security_side,post-security,,"""Airside"" is explicit wording: keep post-security (review 3)"

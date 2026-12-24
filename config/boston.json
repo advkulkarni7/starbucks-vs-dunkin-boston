@@ -182,9 +182,10 @@
       "license_note": "City of Boston open data", "confirmed": "2026-12-23"
     },
     {
-      "id": "S16", "name": "MassGIS municipalities", "tier": "optional", "phases": [4],
-      "vintage": "Latest", "used_for": "Naming cross-border stores",
-      "phase1": "later", "disables": "Naming the municipality of cross-border stores",
+      "id": "S16", "name": "MassGIS municipalities", "tier": "optional", "phases": [2, 4],
+      "vintage": "Latest", "used_for": "Naming cross-border stores; city membership near the line [D44]",
+      "phase1": "download",
+      "notes": "Downloaded at Phase 2 review 3 for city membership near the line [D44].", "disables": "Naming the municipality of cross-border stores; without it, D41 shore review applies as written [D44]",
       "access": {"method": "http", "files": [
         {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip", "name": "townssurvey_shp.zip", "expect": "zip"}]},
       "license_note": "MassGIS: public, attribution required", "confirmed": "2026-12-23"
@@ -402,7 +403,7 @@
     "store_life_rules": {"value": {"one_life": "same business at the same address, reissued within 12 months", "reissue_within_months": 12, "window_reason": "covers the 304-day 90th-percentile gap between inspections of coffee leads", "same_business": "same brand, or same normalized business name, at the same address_key; no owner field", "opening": "earlier of issue date and first inspection", "no_issue_date": "use the first inspection", "history_start": "2007-01-01", "opening_unknown_before": "2008-01-01", "opening_unknown_use": "excluded from Cox and random survival forest; descriptive closure counts by calendar year only", "go_no_go_count": "real closures among stores with an observed opening, lower of the two same-business readings"}, "origin": "D34; D39"},
     "population_check": {"value": {"city_total_tolerance": 0.03}, "origin": "Proposed"},
     "label_feasibility": {"value": {"min_closures": 50, "closures_counted": "real closures after the store-life rules, among stores with an observed opening, lower same-business count", "min_count_locations": 40, "count_locations_scope": "every MPO town"}, "origin": "Proposed; D34; D35; D39"},
-    "city_boundary": {"value": {"membership": "S08 water_included (Boston_Outline FeatureServer/0)", "display": "S08 water_excluded (Planning/OpenData MapServer/9)", "origins": "assigned by block, not by polygon", "shore_review_m": 100, "shore_review": "outlets or candidates outside the membership polygon but within 100 m are flagged for review, never excluded automatically"}, "origin": "D37; D41"},
+    "city_boundary": {"value": {"membership": "S08 water_included (Boston_Outline FeatureServer/0)", "display": "S08 water_excluded (Planning/OpenData MapServer/9)", "origins": "assigned by block, not by polygon", "shore_review_m": 100, "shore_review": "outlets or candidates outside the membership polygon but within 100 m are flagged for review, never excluded automatically", "town_source": "S16", "cross_border": "a point outside the membership polygon but inside another town is a cross-border store in the context set; only points inside no town go to shore review"}, "origin": "D37; D41; D44"},
     "sales_benchmarks": {"value": {"starbucks": {"source_id": "N06", "value_usd": 2405465, "label": "derived", "basis": "FY2026 10-K: North America company-operated coffeehouse net revenue $26,363.9M (not the $28,897.8M segment total) over the average of 11,018 and 10,902 company-operated coffeehouses"}, "dunkin": {"source_id": "N07", "value_usd": null, "status": "none until the franchise disclosure document itself is obtained; the third-party $1,372,069 stays unverified in config/benchmark_checks.json"}}, "origin": "D38"},
     "purchase_probability_prior": {"value": {"source_id": "N08", "release": "NCA National Coffee Data Trends, Spring 2026", "past_day_share_of_adults": 0.66, "away_from_home_share_of_past_day_drinkers": 0.28, "daily_share_of_adults": 0.1848, "note": "coffee prepared away from home, which includes coffee not bought; a prior, not an observed purchase rate", "use": "prior for the three D33 occasion purchase probabilities"}, "origin": "D38"}
   },

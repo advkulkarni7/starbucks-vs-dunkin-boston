@@ -42,7 +42,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 
 ## Decisions log
 
-43 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate, D39–D41 at the Phase 2 plan approval and D42–D43 at Phase 2 review 2. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D43 carries its decision ID in square brackets, for example [D19].
+44 decisions are fixed: D01–D43 on 23 Dec 2026 (D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate, D39–D41 at the Phase 2 plan approval, D42–D43 at Phase 2 review 2) and D44 on 24 Dec 2026 at review 3. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D44 carries its decision ID in square brackets, for example [D19].
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -89,6 +89,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 | D41 | City membership near the shore: S08 excludes the harbor, so any outlet or candidate outside the polygon but within 100 m of it (piers, wharves) is flagged for your review instead of being excluded automatically. | Piers and wharves can sit just outside the land polygon and still be in the city |
 | D42 | Franchisee names are owner information: they stay restricted in everything committed (code, tests, config, reports and docs) and appear masked as [franchisee]. The Phase 6 public-release scrub covers Git history too, so the first public push comes from a clean history. | The playbook treats franchisee corporate names as owner information |
 | D43 | Hosts and operators are separate fields. An operator, a food-service or concession company such as Sodexo or Hudson, is never a host; the host comes from the address and locator evidence. An airline label at Logan is a terminal area. A café that only serves a brand’s coffee is a brand outlet only if the brand’s locator lists it. | An operator name says who runs a counter, not where the public reaches it |
+| D44 | City membership near the line (refines D41). A point outside S08 that falls inside another MassGIS town (S16) goes to the context set as a cross-border store. Only a point inside no town (piers, water) and within 100 m of S08 goes to shore review. If S16 is missing, D41 applies as written. | The 100 m band also caught stores across land borders in Brookline, Revere and Chelsea |
 
 ## Questions and how each is answered
 
@@ -263,7 +264,7 @@ Each phase starts only when the gate above it passes. v1 ships at gate 6, and th
 | S13 | Boston zoning subdistricts | Snapshot | Candidate flags | 5 | `gis.bostonplans.org/hosting/rest/services/Zoning_Subdistricts_Data/FeatureServer/0` |
 | S14 | Boston Main Street districts | Snapshot | Corridor labels | 5 | `gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/0` (later) |
 | S15 | Boston sidewalk inventory | Update date checked | Route checks, foot-traffic feature | 3–4 | `gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/0` (later) |
-| S16 | MassGIS municipalities | Latest | Naming cross-border stores | 4 | MassGIS bucket `shapefiles/state/townssurvey_shp.zip` (later) |
+| S16 | MassGIS municipalities | Latest | Naming cross-border stores; city membership near the line [D44] | 2, 4 | MassGIS bucket `shapefiles/state/townssurvey_shp.zip` |
 | N04 | MassGIS statewide orthoimagery | Latest release | Entrance and frontage review in QGIS | 2, 5 | Manual: MassGIS orthoimagery services (later) |
 | S35 | Boston coastal flood resilience overlay | Effective vintage | Candidate due-diligence flag | 5 | `gis.bostonplans.org/hosting/rest/services/Coastal_Flood_Resilience_Overlay_District/FeatureServer/0` (later) |
 | S17 | LODES workplace jobs (WAC, primary jobs) | 2024, version 8.5; earlier LODES8 years as published [D20] | Jobs weight, ML features; jobs in each store’s opening year for survival [D20] | 1, 4–5 | `lehd.ces.census.gov/data/lodes/LODES8/ma/wac/ma_wac_S000_JT01_{year}.csv.gz` |
@@ -575,7 +576,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
    - A café that only serves a brand’s coffee is a brand outlet only if the brand’s locator lists it. [D43]
    - Disputed status: keep both dated observations until adjudicated.
    - No coordinates: match address points, check the unit and door, cross-check a second source.
-   - City membership: inside S08’s water-included polygon is Boston. Outside it but within 100 m (piers, wharves) is flagged for your review, never excluded automatically. [D37, D41]
+   - City membership: inside S08’s water-included polygon is Boston. Outside it but within 100 m (piers, wharves) is flagged for your review, never excluded automatically. [D37, D41] A point inside another town (S16) is a cross-border store in the context set; only a point inside no town goes to shore review. [D44]
 5. Assign access tiers, separately from format and operating status.
    - Primary: verified public street entrance of an operating outlet.
    - Secondary: publicly accessible counters inside a host, within the host’s limits.
@@ -769,7 +770,7 @@ Phase 5 produces each brand’s shortlist, best single site and best pair, with 
 1. Generate candidates from FY26 parcels with commercial or mixed-use land-use codes.
    - Place a point at a known public door, or on the near-side sidewalk of a plausible frontage. Never at a polygon centroid.
    - Keep at most one point per 100 m of walkable frontage; test 50 m in the top districts.
-2. Exclude water, restricted sites, nonpublic paths, places with no plausible frontage and storefronts either brand already occupies. A candidate outside S08 but within 100 m of it is flagged for your review, not excluded. [D41]
+2. Exclude water, restricted sites, nonpublic paths, places with no plausible frontage and storefronts either brand already occupies. A candidate outside S08 but within 100 m of it is flagged for your review, not excluded. [D41] One inside another town (S16) is context only. [D44]
 3. Flag zoning subdistrict questions and the coastal flood overlay for due diligence.
 4. Group candidates into corridors along one street spine within a 5-minute walk, with manual barrier checks.
 5. Compute gains per brand and candidate, for 2020 residents, modeled residents and jobs.
@@ -1175,7 +1176,7 @@ These values go into config/boston.json in Phase 1. “Playbook” values come f
 | Store-life rules | Same brand, or same normalized name, at the same address, reissued within 12 months: one life (the window covers the 304-day 90th-percentile inspection gap) [D34, D39]. Opening: the earlier of issue date and first inspection. History start 2007-01-01; first seen before 2008-01-01: opening unknown, excluded from the survival models [D39] | D34; D39 |
 | Population check | City total within ±3% of the latest Census estimate | Proposed |
 | Label feasibility | At least 50 real closures after the store-life rules [D34], among stores with observed openings, lower “same business” count [D39]; at least 40 count locations across MPO towns [D35] | Proposed; D34; D35; D39 |
-| City boundary | Membership: S08 water-included polygon; map display: S08 water-excluded polygon [D37]; outside but within 100 m: flagged for review [D41] | D37; D41 |
+| City boundary | Membership: S08 water-included polygon; map display: S08 water-excluded polygon [D37]; outside but within 100 m: flagged for review [D41]; inside another S16 town: cross-border context, only points in no town go to review [D44] | D37; D41; D44 |
 | Sales benchmarks | Starbucks: $2.41M per North America company-operated coffeehouse, derived from the FY2026 10-K; Dunkin’: none until the franchise disclosure document is obtained [D38] | D38 |
 | Purchase-probability prior | About 18% of adults per day: NCA Spring 2026, 66% past-day × 28% of them away from home [D38] | D38 |
 
