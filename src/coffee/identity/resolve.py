@@ -341,6 +341,8 @@ def resolve(con, calls: dict[str, dict] | None = None) -> dict:
             oid = f"O-{lic['record_key']}" if lic else f"E-{_hash(*ms)}"
             f_ = fmt(lic, logan)
             tier, tier_why = access_tier(f_, vtype, logan, lic)
+            if rep["lon"] is None and not logan:  # playbook 4.2: off the primary graph
+                tier, tier_why = "unresolved", "no coordinates after address-point matching"
             statuses = {ov[m]["operating_status"] for m in ms if m in ov}
             status, status_why = outlet_status(lic, statuses)
             sources = sorted({recs[m]["source_id"] for m in ms})

@@ -1,0 +1,16 @@
+{
+  "run_id": "r20261224T082448Z",
+  "entrance_nodes": 1686,
+  "street_lines": 115058,
+  "entrances": 131,
+  "by_method": {
+    "outlet_point_setback": 4,
+    "parcel_frontage": 113,
+    "osm_entrance": 14
+  },
+  "plausible": 131,
+  "files": [
+    "reports/qgis/phase2_outlets.gpkg",
+    "reports/qgis/phase2_entrances.gpkg"
+  ]
+}
