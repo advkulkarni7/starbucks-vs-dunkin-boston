@@ -42,7 +42,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 
 ## Decisions log
 
-44 decisions are fixed: D01–D43 on 23 Dec 2026 (D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate, D39–D41 at the Phase 2 plan approval, D42–D43 at Phase 2 review 2) and D44 on 24 Dec 2026 at review 3. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D44 carries its decision ID in square brackets, for example [D19].
+45 decisions are fixed: D01–D43 on 23 Dec 2026 (D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate, D39–D41 at the Phase 2 plan approval, D42–D43 at Phase 2 review 2) and D44–D45 on 24 Dec 2026 (reviews 3 and 4). To change one, add a new row with the reason; never edit an old row. Text changed by D19–D45 carries its decision ID in square brackets, for example [D19].
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -90,6 +90,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 | D42 | Franchisee names are owner information: they stay restricted in everything committed (code, tests, config, reports and docs) and appear masked as [franchisee]. The Phase 6 public-release scrub covers Git history too, so the first public push comes from a clean history. | The playbook treats franchisee corporate names as owner information |
 | D43 | Hosts and operators are separate fields. An operator, a food-service or concession company such as Sodexo or Hudson, is never a host; the host comes from the address and locator evidence. An airline label at Logan is a terminal area. A café that only serves a brand’s coffee is a brand outlet only if the brand’s locator lists it. | An operator name says who runs a counter, not where the public reaches it |
 | D44 | City membership near the line (refines D41). A point outside S08 that falls inside another MassGIS town (S16) goes to the context set as a cross-border store. Only a point inside no town (piers, water) and within 100 m of S08 goes to shore review. If S16 is missing, D41 applies as written. | The 100 m band also caught stores across land borders in Brookline, Revere and Chelsea |
+| D45 | Review order and scope; changes D05. Review 3 is deferred until after matching: once the model has linked records, a short locator checklist covers only what automated evidence cannot settle (license rows with no linked same-brand Overture or OSM place; evidence-only places inside Boston that Overture marks open and that link to no license row; the case-study venues: Logan, 100 Legends, 300 Longwood, the Galleria, CityPlace, Cafe 73; the six ZIP-mismatch recoveries and 1 Financial). The full checklist stays as an optional file. Links the model scores as high-confidence that also agree on house number and street are accepted automatically; the threshold is chosen on the frozen test set for precision of at least 0.95 and reported. You review only the uncertain band, plus a blind audit of 20 accepted and 20 rejected links stratified by brand and venue (playbook 4.3). Every remaining review states its line count before it is built. | Review time goes to the links and records that automated evidence cannot settle |
 
 ## Questions and how each is answered
 
@@ -568,6 +569,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
    - Baseline: a rule match on name plus 75 m.
    - Output: a match probability per pair and a review queue sorted by doubt.
    - Rule: you review every link. The model sets the order, never the decision.
+   - Links the model scores as high-confidence that also agree on house number and street are accepted automatically; the threshold is chosen on the frozen test set for precision of at least 0.95 and reported. You review the uncertain band and a blind audit of 20 accepted and 20 rejected links, stratified by brand and venue. [D45]
 4. Resolve records into physical outlets with the playbook’s rules.
    - Same trusted store ID with consistent unit and dates: one outlet.
    - Same brand within 75 m: a candidate pair only, merged only with independent confirmation.
@@ -602,6 +604,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
    - Survival go or no-go: go needs at least 50 real closures after these rules; otherwise survival is descriptive only. [D34] Only stores with an observed opening (first seen 2008 or later) count, using the lower of the two “same business” counts. [D39]
 10. Run quality checks.
     - Blind recheck of 20 accepted and 20 excluded matches per brand, stratified by venue.
+    - Under D45 this is the blind audit of 20 accepted and 20 rejected links, stratified by brand and venue. [D45]
     - Source overlap matrix, unresolved cases by neighborhood, and a waterfall from raw hits to qualified street outlets.
 
 ### Outputs
@@ -1133,7 +1136,7 @@ exceptions, data lineage and open decisions.
 | Phase | Task |
 | --- | --- |
 | 1 | Download any file the portals block; approve the go or no-go for each ML label source |
-| 2 | Label 150–300 matching pairs; adjudicate every outlet; check Logan, North Station and Longwood |
+| 2 | Label 150–300 matching pairs; adjudicate every outlet; check Logan, North Station and Longwood. Under D45: the uncertain band, the 40-link audit and a short locator checklist after matching [D45] |
 | 3 | Hand-check at least 12 routes in QGIS |
 | 4 | Review model validation and approve keep or drop for the population and foot-traffic models |
 | 5 | Collect posted hours; review candidate exclusions; run site reviews, 18 count sessions and the price checks; obtain the Dunkin’ franchise disclosure document from a state registry [D38]; make the final picks |

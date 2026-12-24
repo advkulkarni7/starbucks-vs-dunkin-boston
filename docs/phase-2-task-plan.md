@@ -223,18 +223,18 @@ Commands run, exact row counts, test results, exceptions, data lineage and open 
 | --- | --- | --- | --- | --- |
 | 1 | Done (23 Dec 2026) | This plan | Approved, with D39–D41 | — |
 | 2 | After task 2 | Parse table for the 153 rows; brand alias file | Host, franchisee and gate parses look right | ~153 rows to skim |
-| 3 | After task 3, in parallel with 4–6 | Locator checklist (S03, S04) | Dated manual checks, recorded on outlet\_review | ~150 outlets |
+| 3 | Deferred until after task 6 [D45] | Short locator checklist: what automated evidence can't settle | Dated manual checks | Count stated before it is built; the full 286-line checklist stays optional |
 | 4 | After task 5 builds pairs | The 60-pair test set | Match, non-match or unsure: labeled first, then frozen | 60 pairs |
 | 5 | Task 5 training | Active-learning batches of ~40 | Labels until 150–300 in all | 2–6 batches |
-| 6 | After task 6 | Review queue, most doubtful first | Every link and every outlet decision [D18] | Every link |
+| 6 | After task 6 | The uncertain band only [D45]; high-confidence links that agree on house number and street are accepted automatically | Links in the uncertain band; every outlet decision [D18] | Count stated before it is built |
 | 7 | With task 7 | Logan, 100 Legends and 300 Longwood worksheets | Massport map check (S06); host access; counter counts | 22 rows |
 | 8 | After task 7, once you send your QGIS version | phase2\_outlets.gpkg in QGIS | Confirm or move each entrance; decide each shore-review outlet [D41] | One per included outlet |
 | 9 | Task 9 | Coffee-first category mapping; 40-business audit | Approve the mapping; audit verdicts | 1 mapping + 40 |
 | 10 | Task 10 | Store-life join sample, every proposed relocation, closure list | Join and relocation calls; the survival go or no-go | Sample + call |
-| 11 | Task 11 | Blind recheck sample | Recheck verdicts | 80 matches |
+| 11 | Task 11 | Blind audit [D45] | Verdicts on 20 accepted and 20 rejected links, stratified by brand and venue | 40 links |
 | 12 | Gate | reports/02\_gate\_report.md | Tick the gate; tag `phase-2` | — |
 
-Reviews 3 and 7 can start as soon as their worksheets exist. Review 4 must come before review 5, so the test set never sees the training labels.
+Review 7 can start as soon as its worksheet exists. Review 4 must come before review 5, so the test set never sees the training labels. Every review states its line count before it is built [D45].
 
 ## 7. Open decisions
 
@@ -269,3 +269,4 @@ Every review answer becomes a dated row in `config/overrides/license_parse.csv` 
 | 1 | 23 Dec 2026 | Plan approved with D39–D41. |
 | 2 | 23 Dec 2026 | Unplaced labels: 992 and 996 hosts (CityPlace; Longwood Galleria, added to the Longwood case), 1001 location label, 1004 franchisee unless task 3 shows a place. Operator field (D43): Sodexo 2613, Hudson 1015. 985 American Airlines is a Logan terminal area. 2704 Cafe 73 is a café name, an outlet only if on the locator. The other 12 hosts and all franchisee labels accepted. Logan: security side only from explicit words (pre-security, ticketing, baggage claim, landside; airside for post-security), never from a gate code. Franchisee names masked in everything committed (D42). Address keys keep the street type and the ZIP. |
 | 3 | 24 Dec 2026 | Answers: rows 983 and 1018 stay post-security (“Airside” is explicit; dated confirmations LP036–LP037); S16 town boundaries decide cross-border points (D44); no review 2 corrections. The filled checklist did not reach `field/review3_locator_checklist.csv` (still the blank version written 23 Dec 23:54), so no locator observation is imported yet. |
+| 4 | 24 Dec 2026 | D45: review 3 deferred to a short post-matching checklist; auto-accept high-confidence links that agree on house number and street (threshold from the test set, precision ≥ 0.95); you review the uncertain band plus a 20+20 blind audit; line counts stated before each review is built. The labeled test-pair file did not reach `field/review4_test_pairs.csv` (still the blank version written 24 Dec 00:38), so the rule baseline is not scored yet. |
