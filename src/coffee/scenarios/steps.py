@@ -9,4 +9,10 @@ def survival(con, run_id: str) -> dict:
     return run(con, run_id)
 
 
-FNS: dict = {"survival": survival}
+def suitability(con, run_id: str) -> dict:
+    from coffee.scenarios.suitability import run
+
+    return run(con, run_id)
+
+
+FNS: dict = {"survival": survival, "suitability": suitability}

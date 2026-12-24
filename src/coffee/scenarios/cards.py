@@ -46,3 +46,40 @@ def survival_card(res: dict, run_id: str) -> None:
     p = ROOT / "models" / "survival" / "model_card.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text("\n".join(L), encoding="utf-8", newline="\n")
+
+
+def suitability_card(res: dict, run_id: str) -> None:
+    L = [
+        "# Model card: suitability (where to open), Phase 5C",
+        "",
+        f"Run `{run_id}`. Decided by the automated process, not human-reviewed (D51). Positive-unlabeled learning "
+        "(Elkan-Noto) with LightGBM, one model per brand; the score is a **modeled** percentile among "
+        "candidates, not a probability that a store would succeed.",
+        "",
+        "Features (environment only): jobs and 2020 residents within a 10-minute walk, distance to "
+        "rapid transit and downtown, other coffee-first stores within 400 m, commercial parcel. "
+        "Excluded: same-brand distance and density (D08); predicted foot traffic (D32). Income and "
+        "renter context are not loaded.",
+        "",
+        "## Temporal holdout (cutoff 1 Jan 2016, features as of 2016, D25)",
+        "",
+        "| Brand | Train positives | Test openings | Unlabeled | AUC model | AUC baseline (jobs + residents) "
+        "| Precision in top 10% | Kept |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        *[
+            f"| {b} | {v['train_positives']} | {v['test_openings']} | {v['unlabeled']:,} | "
+            f"{v['auc_model']:.3f} | {v['auc_baseline']:.3f} | {v['precision_top10pct']:.3f} | "
+            f"{'yes' if v['keep'] else 'no (context only)'} |"
+            for b, v in res.items()
+        ],  # fmt: skip
+        "",
+        "Keep rule (D26): temporal AUC at least 0.60 and above the baseline. A brand whose model "
+        "is not kept shows its score as context only. With few test openings the AUC is noisy; a "
+        "margin of a few hundredths over the baseline (Starbucks) means the score adds little beyond "
+        "jobs plus residents. Unlabeled points include good sites no brand has used, so the AUC "
+        "understates skill.",
+        "",
+    ]
+    p = ROOT / "models" / "suitability" / "model_card.md"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("\n".join(L), encoding="utf-8", newline="\n")
