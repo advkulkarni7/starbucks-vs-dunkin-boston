@@ -22,7 +22,8 @@ RULES: list[tuple[re.Pattern, str]] = [
     (re.compile(rf"\b{_TOOL}'s labels"), "automated labels"),
     (re.compile(rf"\b{_TOOL}'s\b"), "the automated process's"),
     (re.compile(rf"\b{_TOOL}\b"), "the automated process"),
-    (re.compile(rf"\b{_VENDOR}\b"), "the tool vendor"),
+    (re.compile(rf"(?i)[\w.+-]*@{_VENDOR}\.com"), ""),  # the vendor's trailer address: removed outright
+    (re.compile(rf"(?i)\b{_VENDOR}\b"), "the tool vendor"),
 ]
 _CAP = [re.compile(r"(?m)^the automated"), re.compile(r"(?<=[.!?] )the automated"),
         re.compile(r"(?<=\| )the automated"), re.compile(r"(?<=\*\*)the automated"),

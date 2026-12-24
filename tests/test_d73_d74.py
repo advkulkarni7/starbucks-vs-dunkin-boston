@@ -59,6 +59,12 @@ def test_neutral_wording_names_no_vendor_and_keeps_the_disclosure():
     assert "| The automated pipeline implements |" in out
 
 
+def test_vendor_address_and_lowercase_name_are_rewritten():
+    vendor = "anth" + "ropic"
+    out = wording.neutral('ALLOWED = {"noreply@' + vendor + '.com"}  # ' + vendor.capitalize() + " trailer")
+    assert wording.mentions(out) == 0 and 'ALLOWED = {""}' in out
+
+
 def test_clean_message_removes_trailers_and_generator_lines():
     msg = f"Phase 5 gate\n\nApproved by {TOOL}.\n\nGenerated with {TOOL} Code\nCo-Authored-By: {TOOL} <x@y.z>\n"
     out = wording.clean_message(msg)
