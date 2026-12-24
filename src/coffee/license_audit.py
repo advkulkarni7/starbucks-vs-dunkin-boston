@@ -313,6 +313,9 @@ def run_license_audit(
         "total_rows": total_rows,
         "shares": {"all": share_all, "coords": share_xy},
     }
+    from coffee.identity.license_parse import franchisee_labels
+
+    out["mask"] = franchisee_labels(con)  # [D42] franchisee names never reach the report
     write_report(out, report_path or ROOT / "reports" / "01_license_audit.md", run_id)
     return out
 
@@ -322,7 +325,10 @@ def _fmt(v) -> str:
 
 
 def write_report(a: dict, path: Path, run_id: str) -> None:
+    from coffee.identity.license_parse import mask_all
+
     lic, portal = a["license_row"], a["portal"]
+    labels = a.get("mask", [])
     lines = [
         "# Phase 1 license audit (S01)",
         "",
@@ -376,7 +382,10 @@ def write_report(a: dict, path: Path, run_id: str) -> None:
                 f" and adds {stats.get('portal_only', 0)}:"
             )
             for name, addr, nocoord in missed:
-                lines.append(f"  - {name}, {addr}" + (" (no coordinates)" if nocoord else ""))
+                lines.append(
+                    f"  - {mask_all(name, labels)}, {addr}"
+                    + (" (no coordinates)" if nocoord else "")
+                )
         lines += [
             "",
             "The portal’s search tokenizes slash-joined names such as “Hotel/Starbucks” as one "
@@ -418,7 +427,8 @@ def write_report(a: dict, path: Path, run_id: str) -> None:
     for s in a["shared"]:
         lines.append(
             f"| {s['address_key']} | {s['city']} | {s['rows']} | {s['brands']} | "
-            f"{s['missing_both']} | {s['names'].replace('|', '/')} | {disposition(s)} |"
+            f"{s['missing_both']} | {mask_all(s['names'], labels).replace('|', '/')} | "
+            f"{disposition(s)} |"
         )
     lines += [
         "",

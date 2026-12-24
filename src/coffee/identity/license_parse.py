@@ -129,15 +129,15 @@ def _table(con, name: str, rows: list[dict], columns: list[str]) -> None:
     con.unregister("_frame")
 
 
-def build_license_norm(
-    con,
+def parse_hits(
     hits: list[dict],
-    portal: dict[str, set[tuple[str, str]]],
+    portal: dict[str, set[tuple[str, str]]] | None = None,
     *,
     operators: tuple[str, ...] = (),
     overrides: list[dict] | None = None,
-) -> list[dict]:
-    """Parse every hit, apply overrides, write the staging and restricted tables, return rows."""
+) -> tuple[list[dict], list[dict]]:
+    """Parse every hit and apply the review overrides; return (rows, override log). Pure."""
+    portal = portal or {b: set() for b in BRANDS}
     parses = [
         parse_license_name(h["businessname_raw"], h["brand"], is_logan=bool(h["is_logan"]),
                            address=h["address_raw"], city=h["city_raw"], operators=operators)
@@ -159,7 +159,19 @@ def build_license_norm(
             "unclassified": "; ".join(p["unclassified"]) or None,
             "parse_rules": ",".join(dict.fromkeys(p["rules"])) or None,
         })  # fmt: skip
-    log = apply_overrides(full, overrides or [])
+    return full, apply_overrides(full, overrides or [])
+
+
+def build_license_norm(
+    con,
+    hits: list[dict],
+    portal: dict[str, set[tuple[str, str]]],
+    *,
+    operators: tuple[str, ...] = (),
+    overrides: list[dict] | None = None,
+) -> list[dict]:
+    """Parse every hit, apply overrides, write the staging and restricted tables, return rows."""
+    full, log = parse_hits(hits, portal, operators=operators, overrides=overrides)
     stg_cols = [c for c in full[0] if c != "franchisee"] if full else []
     _table(con, "stg_license_norm", [{c: r[c] for c in stg_cols} for r in full], stg_cols)
     rst = [{"snapshot_id": r["snapshot_id"], "row_number": r["row_number"], "brand": r["brand"],
@@ -169,6 +181,26 @@ def build_license_norm(
     _table(con, "ovr_license_parse_applied", log,
            ["override_id", "record_key", "row_number", "action", "field", "status"])  # fmt: skip
     return full
+
+
+def franchisee_labels(con) -> list[str]:
+    """[D42] Every franchisee label among the substring hits, from the parser and the overrides.
+
+    Report writers mask these in anything committed, even before the normalize step has run.
+    """
+    cur = con.execute("SELECT * FROM audit_license_hits")
+    cols = [d[0] for d in cur.description]
+    hits = [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
+    full, _ = parse_hits(hits, operators=load_aliases().operator_patterns(),
+                         overrides=load_overrides())  # fmt: skip
+    return sorted({r["franchisee"] for r in full if r["franchisee"]}, key=len, reverse=True)
+
+
+def mask_all(text: str, labels: list[str]) -> str:
+    """Mask every known franchisee label in a piece of report text [D42]."""
+    for label in labels:
+        text = mask_franchisee(text, label)
+    return text
 
 
 def run_normalize(cfg, con, run_id: str, args=None, *, report_dir: Path | None = None,

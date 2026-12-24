@@ -355,4 +355,4 @@ def mask_franchisee(raw: str, franchisee: str | None) -> str:
         return raw
     words = franchisee.split()
     pattern = r"[\W_]*".join(re.escape(w) for w in words)
-    return re.sub(rf"(?i)\b{pattern}\b\.?", "[franchisee]", ascii_fold(raw))
+    return re.sub(rf"(?i)\b{pattern}\b\.?", "[franchisee]", raw)  # the rest stays as written

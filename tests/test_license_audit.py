@@ -142,3 +142,26 @@ def test_sql_splitter_ignores_comment_only_chunks():
     sql = "-- header\nSELECT 1;\n-- @check c\nSELECT 2 WHERE false;\n-- trailing comment\n"
     parts = statements(render(sql, {}))
     assert len(parts) == 2
+
+
+def test_audit_report_masks_franchisee_names(tmp_path):
+    """[D42] A franchisee label in a raw name never reaches the committed audit report."""
+    rows = ROWS + ["DUNKIN DONUTS/ACME DONUTS INC,,1 Main,Boston,MA,02108,Active,FT,x,2020,,1,"
+                   "42.35,-71.06"]  # fmt: skip
+    path = tmp_path / "licenses.csv"
+    path.write_text(HEADER + "\n".join(rows) + "\n", encoding="utf-8")
+    con = connect(":memory:")
+    ensure_tables(con)
+    data = path.read_bytes()
+    add_manifest_row(con, {"run_id": "r0", "source_id": "S01", "label": "licenses",
+                           "fetched_utc": "2026-12-24", "url": "u", "resource": "f1e13724",
+                           "method": "ckan", "path": str(path),
+                           "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+                           "row_count": len(rows), "status": "accepted",
+                           "source_date": "2026-12-23"})  # fmt: skip
+    out = run_license_audit(load_config(), con, "r1", offline=True,
+                            report_path=tmp_path / "audit.md")  # fmt: skip
+    text = (tmp_path / "audit.md").read_text(encoding="utf-8")
+    assert "1 MAIN" in text  # the shared-address row is still reported
+    assert "ACME" not in text.upper() and "DUNKIN DONUTS/[franchisee]" in text
+    assert out["mask"] == ["acme donuts inc"]
