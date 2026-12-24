@@ -67,3 +67,23 @@ def test_next_batch_skips_test_labeled_and_logan_pairs():
         p(5, 0.9),
     ]
     assert [x["pair_id"] for x in training.select_next(pool, size=5, cap=5)] == ["p4", "p5"]
+
+
+def test_compare_and_d45_threshold():
+    def row(i, label, rule, lr, house="same", street="same"):
+        return {"line_id": f"T{i:02d}", "label": label, "weight": 1.0, "rule_match": rule,
+                "splink_p": lr, "lr_p": lr, "house_number": house, "street": street}  # fmt: skip
+
+    rows = [
+        row(1, "match", True, 0.9),
+        row(2, "match", False, 0.7),
+        row(3, "non_match", False, 0.2),
+        row(4, "non_match", False, 0.6, house="different"),
+        row(5, "non_match", True, 0.55),
+    ]
+    c = training.compare(rows)
+    assert c["rule"]["precision"] == 0.5 and c["rule"]["recall"] == 0.5
+    assert c["logistic"]["recall"] == 1.0
+    d = training.d45_threshold(rows, "lr_p")
+    assert d["agreeing_test_pairs"] == 4 and d["choice"]["threshold"] == 0.7
+    assert d["choice"]["precision"] == 1.0  # 0.55 (a non-match) is below the chosen cut

@@ -1,21 +1,22 @@
 # Phase 2 task 5: matching, labeled stage
 
-Run `r20261224T062659Z`. Labels: test {'match': 22, 'non_match': 30, 'unsure': 8}, training {'unsure': 3, 'match': 10, 'non_match': 32}.
+Run `r20261224T065645Z`. Labels: test {'match': 22, 'non_match': 30, 'unsure': 8}, training {'unsure': 30, 'match': 21, 'non_match': 39} (90 training lines; the plan's target is 90, so no new batch is built).
 
-## Rule baseline on the frozen test set (same brand within 75 m)
+## Keep or drop against the rule baseline
 
-Scored 52 pairs (8 unsure left out). Unweighted precision 1.000, recall 0.909, F1 0.952 (95% bootstrap 0.880–1.000). Weighted to all candidate pairs: precision 1.000, recall 0.923, F1 0.960.
+Test pairs scored: 40 (sure labels, Logan pairs left out: the Logan rule decides those in review 7); 22 matches. Cut at probability 0.5 for the models, never tuned on the test set.
 
-Logan pairs: {'pairs': 12, 'tp': 0, 'fp': 0, 'fn': 0, 'precision': None, 'recall': None, 'f1': None}. Other pairs: {'pairs': 40, 'tp': 20.0, 'fp': 0, 'fn': 2.0, 'precision': 1.0, 'recall': 0.9090909090909091, 'f1': 0.9523809523809523}.
+| Model | Precision | Recall | F1 (95% bootstrap) | F1 weighted to all pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Rule: same brand within 75 m (baseline) | 1.000 | 0.909 | 0.952 (0.865–1.000) | 0.960 |
+| Splink Fellegi–Sunter, unsupervised | 0.633 | 0.864 | 0.731 (0.578–0.852) | 0.683 |
+| Logistic regression, 57 training labels | 1.000 | 0.909 | 0.952 (0.865–1.000) | 0.960 |
 
-| Band | Pairs | Matches (labels) | Rule matches |
-| --- | ---: | ---: | ---: |
-| 0-25 m | 12 | 12 | 12 |
-| 150-300 m | 9 | 0 | 0 |
-| 25-75 m | 8 | 8 | 8 |
-| 75-150 m | 11 | 2 | 0 |
-| no distance | 12 | 0 | 0 |
+**Keep or drop:** the better model is the logistic model; it **does not beat** the rule on F1, so under D17 it is **dropped and reported as dropped**; the rule orders the review queue.
 
-## Next batch
+Sensitivity: if T39 and T47 (the two far-apart test matches that the parcel rule would make unsure) were left out, 38 pairs: rule F1 1.000, Splink F1 0.708, logistic F1 1.000. The test labels are unchanged: they are yours, and changing them after scoring would bias the comparison.
 
-Review 5 batch 2: 45 pairs chosen by the logistic regression trained on 39 labels (probability (0.187, 0.834)), bands {'75-150 m': 15, '25-75 m': 15, '150-300 m': 7, '0-25 m': 8}; no test, labeled or Logan pair.
+## D45 auto-accept threshold
+
+- logistic: 12 test pairs agree on house number and street (12 matches). Threshold 0.4312: 12 pairs above it, 12 true matches, precision 1.0.
+- splink: 12 test pairs agree on house number and street (12 matches). Threshold 0.9996: 12 pairs above it, 12 true matches, precision 1.0.

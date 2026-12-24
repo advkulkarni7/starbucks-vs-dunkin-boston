@@ -19,6 +19,7 @@ import pandas as pd
 
 from coffee import ROOT, SEED
 from coffee.governance import add_metric
+from coffee.identity import training
 from coffee.identity.license_parse import franchisee_labels
 from coffee.identity.pairs import LABEL_COLS, TEST_SET, _rows, _side
 
@@ -223,6 +224,8 @@ def run_match(
     pending = last is not None and not any(
         (r.get("label") or "").strip() for r in training._read(last)
     )
+    n_train = sum(lb["set"] == "train" for lb in labels)
+    pending = pending or n_train >= training.TRAIN_TARGET  # no new batch past the target
     nxt, picks, n = None, [], 0
     if not pending:
         nxt = len(batches) + 1
@@ -247,7 +250,35 @@ def run_match(
         if picks
         else None,
         "splink_version": scored_raw.attrs.get("splink_version"),
+        "n_train_lines": n_train,
     }
+    rows = training.test_frame(con)
+    comp = training.compare(rows)
+    sens = training.compare(training.test_frame(con, exclude=("T39", "T47")))
+    best = max(("logistic", "splink"), key=lambda m: comp[m]["f1"] or 0)
+    keep = (comp[best]["f1"] or 0) > (comp["rule"]["f1"] or 0)
+    summary.update(
+        comparison=comp,
+        sensitivity=sens,
+        best=best,
+        keep=keep,
+        d45={
+            "logistic": training.d45_threshold(rows, "lr_p"),
+            "splink": training.d45_threshold(rows, "splink_p"),
+        },
+    )
+    for m in ("rule", "splink", "logistic"):
+        add_metric(
+            con,
+            f"match_test_f1_{m}",
+            comp[m]["f1"],
+            run_id=run_id,
+            unit="share",
+            label="observed",
+            universe="frozen test set, sure non-Logan pairs",
+            query="coffee.identity.training",
+        )
+    log_labeled_mlflow(run_id, summary)
     for k, v in (
         ("precision", rule["unweighted"]["precision"]),
         ("recall", rule["unweighted"]["recall"]),
@@ -394,67 +425,116 @@ def _label_counts(labels: list[dict]) -> dict:
     }
 
 
+def _row(name: str, m: dict) -> str:
+    lo, hi = m["f1_ci95"]
+    return (
+        f"| {name} | {_f(m['precision'])} | {_f(m['recall'])} | {_f(m['f1'])} "
+        f"({lo:.3f}–{hi:.3f}) | {_f(m['weighted_f1'])} |"
+    )
+
+
+def _comparison_lines(s: dict) -> list[str]:
+    c, z = s["comparison"], s["sensitivity"]
+    return [
+        f"Test pairs scored: {c['pairs']} (sure labels, Logan pairs left out: the Logan rule "
+        f"decides those in review 7); {c['matches']} matches. Cut at probability "
+        f"{training.KEEP_THRESHOLD} for the models, never tuned on the test set.",
+        "",
+        "| Model | Precision | Recall | F1 (95% bootstrap) | F1 weighted to all pairs |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        _row("Rule: same brand within 75 m (baseline)", c["rule"]),
+        _row("Splink Fellegi–Sunter, unsupervised", c["splink"]),
+        _row(f"Logistic regression, {s['lr_train']} training labels", c["logistic"]),
+        "",
+        f"**Keep or drop:** the better model is the {s['best']} model; it "
+        + (
+            "**beats** the rule on F1, so it is **kept**."
+            if s["keep"]
+            else "**does not beat** the rule on F1, so under D17 it is **dropped and reported as "
+            "dropped**; the rule orders the review queue."
+        ),
+        "",
+        f"Sensitivity: if T39 and T47 (the two far-apart test matches that the parcel rule would "
+        f"make unsure) were left out, {z['pairs']} pairs: rule F1 {_f(z['rule']['f1'])}, Splink "
+        f"F1 {_f(z['splink']['f1'])}, logistic F1 {_f(z['logistic']['f1'])}. The test labels are "
+        "unchanged: they are yours, and changing them after scoring would bias the comparison.",
+    ]
+
+
+def _d45_lines(s: dict) -> list[str]:
+    out = []
+    for m in ("logistic", "splink"):
+        d = s["d45"][m]
+        ch = d["choice"]
+        out.append(
+            f"- {m}: {d['agreeing_test_pairs']} test pairs agree on house number and street "
+            f"({d['matches_among_them']} matches). "
+            + (
+                f"Threshold {ch['threshold']}: {ch['test_pairs_above']} pairs above it, "
+                f"{ch['true_matches']} true matches, precision {ch['precision']}."
+                if ch
+                else "No threshold reaches precision 0.95."
+            )
+        )
+    return out
+
+
 def write_card(s: dict, run_id: str) -> None:
-    r = s["rule"]
-    u, w = r["unweighted"], r["weighted"]
     lines = [
         "# Model card: store matching (Phase 2 task 5)",
         "",
-        f"Last updated by run `{run_id}`. Status: **in training**; no model is kept or dropped "
-        "yet.",
+        f"Last updated by run `{run_id}`. Status: "
+        + ("**kept**" if s["keep"] else "**dropped (D17)**: the rule baseline orders the queue")
+        + ".",
         "",
         "## Purpose",
         "",
         "Rank candidate record pairs (license rows, Overture and OSM places) by how likely they "
-        "are the same physical outlet. The model sets the review order and, under D45, "
-        "auto-accepts only high-confidence links that also agree on house number and street. "
-        "It never merges records by itself; outlet decisions stay with the user [D05, D18, D45].",
+        "are the same physical outlet. The model orders review and, under D45, auto-accepts only "
+        "high-confidence links that also agree on house number and street. It never merges "
+        "records by itself; outlet decisions stay with the user [D05, D18, D45].",
         "",
         "## Data",
         "",
         "S01 licenses (snapshot 24 Dec 2026), Overture places release 2026-12-16.0, OpenStreetMap "
-        "Massachusetts extract of 23 Dec 2026. Candidate pairs: same brand within 300 m, or on the "
-        "same street when one side has no coordinates.",
+        "Massachusetts extract of 23 Dec 2026, FY26 parcels (S12) for the far-apart rule. "
+        "Candidate pairs: same brand within 300 m, or on the same street when one side has no "
+        "coordinates.",
         "",
         "## Labels and their provenance",
         "",
-        f"- Test set (review 4): 60 pairs frozen before any label; {s['labels']['test']}. "
-        "**These labels were drafted by AI and confirmed by the user**, and entered via chat on "
-        "24 Dec 2026. Test metrics therefore measure agreement with AI-drafted, user-confirmed "
-        "labels, not with independent hand labels.",
-        f"- Training (review 5): {s['labels']['train']}. Drafted by the automated process and confirmed by the "
-        "user; any change from the draft is noted line by line.",
+        f"- Test set (review 4): 60 pairs frozen before any label; {s['labels']['test']}. **These "
+        "labels were drafted by AI and confirmed by the user**, entered via chat on 24 Dec 2026. "
+        "Test metrics measure agreement with AI-drafted, user-confirmed labels, not independent "
+        "hand labels.",
+        f"- Training (review 5, batches 1-2): {s['labels']['train']}. Drafted by the automated process and "
+        "confirmed by the user; every change from the draft is noted on its line.",
         "- Unsure labels are counted but enter no metric.",
         "- Logan rule (all reviews): match only when both records name the same gate or counter; "
         "non_match when they name different gates or terminals; unsure otherwise. License points "
-        "at Logan are shared terminal points, so distance proves nothing there: the model sees no "
-        "distance for such pairs, and Logan pairs are never auto-accepted (review 7 decides).",
+        "at Logan are shared terminal points, so distance proves nothing there; Logan pairs are "
+        "left out of training, model scoring and auto-accept (review 7 decides).",
+        "- Far-apart rule (review 5): for a pair more than 75 m apart, including same-address "
+        "pairs, match only if both points sit on the same parcel (S12) and no third same-brand "
+        "record is on it; otherwise unsure. Applied to batch 2; the frozen test labels are not "
+        "changed.",
         "",
-        "## Baseline on the frozen test set",
+        "## Validation on the frozen test set",
         "",
-        f"Rule: same brand within 75 m. {r['scored']} labeled pairs scored ({r['unsure']} unsure "
-        "left out).",
+        *_comparison_lines(s),
         "",
-        "| Measure | Unweighted | Weighted to all pairs |",
-        "| --- | ---: | ---: |",
-        f"| Precision | {_f(u['precision'])} | {_f(w['precision'])} |",
-        f"| Recall | {_f(u['recall'])} | {_f(w['recall'])} |",
-        f"| F1 | {_f(u['f1'])} (95% bootstrap {r['f1_ci95'][0]:.3f}–{r['f1_ci95'][1]:.3f}) | "
-        f"{_f(w['f1'])} |",
+        "## D45 auto-accept threshold (chosen on the test set, precision at least 0.95)",
         "",
-        "## Models",
+        *_d45_lines(s),
         "",
-        f"- Splink {s.get('splink_version')} Fellegi–Sunter, unsupervised cold start: ranks "
-        "pairs for the first batch.",
-        f"- Logistic regression: trained on {s['lr_train']} training labels "
-        f"({s['lr_train_match']} matches); used only to choose the next batch so far.",
-        "- Keep rule: beats the rule on held-out F1 (model register). Not evaluated yet: the "
-        "models are scored on the test set once training labels are complete.",
+        "The threshold is chosen and checked on the same 60 test pairs, so its precision is "
+        "optimistic; the blind audit (20 accepted, 20 rejected links) checks it independently.",
         "",
         "## Limits",
         "",
-        "- Few labels (60 test, 45 training so far); intervals are wide.",
-        "- Logan and the shared-address venues (100 Legends, 300 Longwood) need the case studies.",
+        "- Few labels (60 test, 90 training; many unsure); intervals are wide.",
+        "- Logan, 100 Legends, UMass Boston, Fenway Park and South Station need the case studies "
+        "or the locator checklist.",
         "",
         "## Intended and prohibited uses",
         "",
@@ -467,42 +547,54 @@ def write_card(s: dict, run_id: str) -> None:
 
 
 def write_labeled_report(s: dict, run_id: str, report_dir: Path) -> None:
-    r = s["rule"]
     lines = [
         "# Phase 2 task 5: matching, labeled stage",
         "",
-        f"Run `{run_id}`. Labels: test {s['labels']['test']}, training {s['labels']['train']}.",
+        f"Run `{run_id}`. Labels: test {s['labels']['test']}, training {s['labels']['train']} "
+        f"({s['n_train_lines']} training lines; the plan's target is {training.TRAIN_TARGET}, "
+        "so no new batch is built).",
         *([f"Problem lines left out: {s['problems']}"] if s["problems"] else []),
         "",
-        "## Rule baseline on the frozen test set (same brand within 75 m)",
+        "## Keep or drop against the rule baseline",
         "",
-        f"Scored {r['scored']} pairs ({r['unsure']} unsure left out). Unweighted precision "
-        f"{_f(r['unweighted']['precision'])}, recall {_f(r['unweighted']['recall'])}, F1 "
-        f"{_f(r['unweighted']['f1'])} (95% bootstrap {r['f1_ci95'][0]:.3f}–{r['f1_ci95'][1]:.3f}). "
-        f"Weighted to all candidate pairs: precision {_f(r['weighted']['precision'])}, recall "
-        f"{_f(r['weighted']['recall'])}, F1 {_f(r['weighted']['f1'])}.",
+        *_comparison_lines(s),
         "",
-        f"Logan pairs: {r['logan']}. Other pairs: {r['not_logan']}.",
+        "## D45 auto-accept threshold",
         "",
-        "| Band | Pairs | Matches (labels) | Rule matches |",
-        "| --- | ---: | ---: | ---: |",
-        *[
-            f"| {b} | {v['pairs']} | {v['matches']} | {v['rule_matches']} |"
-            for b, v in r["by_band"].items()
-        ],
-        "",
-        "## Next batch",
-        "",
-        (
-            f"Review 5 batch {s['next_batch']}: {s['next_batch_lines']} pairs chosen by the "
-            "logistic "
-            f"regression trained on {s['lr_train']} labels (probability {s['next_batch_prob']}), "
-            f"bands {s['next_batch_bands']}; no test, labeled or Logan pair."
-            if s["next_batch"]
-            else "A batch is still waiting for labels; no new batch was built."
-        ),
+        *_d45_lines(s),
     ]
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "02_matching_labeled.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )
+
+
+def log_labeled_mlflow(run_id: str, s: dict) -> None:
+    import mlflow
+
+    from coffee.tracking import ensure_experiment, use_local_store
+
+    use_local_store()
+    ensure_experiment("store_matching")
+    with mlflow.start_run(run_name=f"logistic_regression_v1-{run_id}"):
+        mlflow.log_params(
+            {
+                "model": "logistic_regression_v1",
+                "seed": SEED,
+                "train_labels": s["lr_train"],
+                "cut": training.KEEP_THRESHOLD,
+            }
+        )
+        for m in ("rule", "splink", "logistic"):
+            for k in ("precision", "recall", "f1"):
+                v = s["comparison"][m][k]
+                if v is not None:
+                    mlflow.log_metric(f"{m}_{k}", v)
+        mlflow.set_tags(
+            {
+                "run_id": run_id,
+                "keep_or_drop": "keep" if s["keep"] else "drop",
+                "best_model": s["best"],
+                "labels": "AI-drafted, user-confirmed",
+            }
+        )

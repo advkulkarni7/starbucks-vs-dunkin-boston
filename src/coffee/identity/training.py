@@ -237,3 +237,55 @@ def select_next(pairs: list[dict], size: int, cap: int) -> list[dict]:
         if len(picks) == size:
             break
     return picks
+
+
+TRAIN_TARGET = 90  # training labels the plan asks for (60 test + 90 training = 150)
+KEEP_THRESHOLD = 0.5  # classification cut for F1; never tuned on the test set
+D45_PRECISION = 0.95
+
+
+def test_frame(con, exclude: tuple[str, ...] = ()) -> list[dict]:
+    """Sure, non-Logan test pairs with every model's probability; ``exclude`` drops line IDs."""
+    rows = _rows(
+        con,
+        """
+        SELECT l.pair_id, l.line_id, l.label, l.weight, p.rule_match, p.house_number, p.street,
+               p.distance_m, s.match_probability AS splink_p, r.match_probability AS lr_p
+        FROM lbl_pair l JOIN idn_pair p USING (pair_id)
+        LEFT JOIN idn_pair_score s ON s.pair_id = l.pair_id
+             AND s.model = 'splink_fs_unsupervised_v1'
+        LEFT JOIN idn_pair_score r ON r.pair_id = l.pair_id AND r.model = 'logistic_regression_v1'
+        WHERE l.set = 'test' AND l.label <> 'unsure' AND NOT p.logan_pair
+        ORDER BY l.line_id""",
+    )
+    return [r for r in rows if r["line_id"] not in exclude]
+
+
+def compare(rows: list[dict]) -> dict:
+    y = [int(r["label"] == "match") for r in rows]
+    w = [r["weight"] for r in rows]
+    preds = {"rule": [int(r["rule_match"]) for r in rows],
+             "splink": [int((r["splink_p"] or 0) >= KEEP_THRESHOLD) for r in rows],
+             "logistic": [int((r["lr_p"] or 0) >= KEEP_THRESHOLD) for r in rows]}  # fmt: skip
+    out = {"pairs": len(rows), "matches": sum(y)}
+    for name, yhat in preds.items():
+        out[name] = {**metrics(y, yhat), "weighted_f1": metrics(y, yhat, w)["f1"],
+                     "f1_ci95": bootstrap_f1(y, yhat)}  # fmt: skip
+    return out
+
+
+def d45_threshold(rows: list[dict], key: str) -> dict:
+    """Lowest probability at which pairs that also agree on house number and street reach
+    precision >= 0.95 on the test set. Chosen on the test set, as D45 asks: optimistic."""
+    agree = [r for r in rows if r["house_number"] == "same" and r["street"] == "same"
+             and r[key] is not None]  # fmt: skip
+    best = None
+    for t in sorted({r[key] for r in agree}):
+        above = [r for r in agree if r[key] >= t]
+        tp = sum(r["label"] == "match" for r in above)
+        if above and tp / len(above) >= D45_PRECISION:
+            best = {"threshold": round(t, 4), "test_pairs_above": len(above), "true_matches": tp,
+                    "precision": round(tp / len(above), 4)}  # fmt: skip
+            break
+    return {"agreeing_test_pairs": len(agree), "matches_among_them": sum(r["label"] == "match"
+            for r in agree), "choice": best}  # fmt: skip
