@@ -1,0 +1,18 @@
+{
+  "run_id": "r20261224T115917Z",
+  "decision_corridors": 9,
+  "candidates": 3468,
+  "outlet_waterfall": 8,
+  "access_by_neighborhood": 243,
+  "coverage_curves": 240,
+  "signature_detour": 32,
+  "equal_footprint": 24,
+  "survival_curves": 66,
+  "sales_finalists": 400,
+  "growth_corridors": 20,
+  "pair_partners": 100,
+  "rank_heatmap": 1080,
+  "model_validation": 16,
+  "field_desk_review": 14,
+  "source_dates": 53
+}

@@ -21,19 +21,19 @@ Numbers in this section and their metrics:
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 52.3% | `q1_reach_dunkin_primary_set_pop_600` | pct1 | modeled | `r20261224T113307Z` |
-| 22.4% | `q1_reach_starbucks_primary_set_pop_600` | pct1 | modeled | `r20261224T113307Z` |
-| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T113307Z` |
-| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261224T113307Z` |
-| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261224T115638Z` |
-| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261224T115638Z` |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261224T115638Z` |
-| 153 | `out_licensed_total` | int | observed | `r20261224T115638Z` |
-| 106 | `out_evidence_only_total` | int | observed | `r20261224T115638Z` |
-| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261224T115638Z` |
-| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261224T115638Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261224T115638Z` |
-| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261224T115638Z` |
+| 52.3% | `q1_reach_dunkin_primary_set_pop_600` | pct1 | modeled | `r20261224T115837Z` |
+| 22.4% | `q1_reach_starbucks_primary_set_pop_600` | pct1 | modeled | `r20261224T115837Z` |
+| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
+| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
+| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261224T115917Z` |
+| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261224T115917Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261224T115917Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261224T115917Z` |
+| 106 | `out_evidence_only_total` | int | observed | `r20261224T115917Z` |
+| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261224T115917Z` |
+| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261224T115917Z` |
+| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261224T115917Z` |
+| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261224T115917Z` |
 
 <!-- case-study:end -->
 

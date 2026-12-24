@@ -18,14 +18,14 @@ Every result number above, with the metric it comes from (`report_metric`; check
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261224T115638Z` |
-| 153 | `out_licensed_total` | int | observed | `r20261224T115638Z` |
-| 65 | `out_primary_dunkin` | int | observed | `r20261224T115638Z` |
-| 24 | `out_primary_starbucks` | int | observed | `r20261224T115638Z` |
-| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T113307Z` |
-| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261224T113307Z` |
-| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261224T115638Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261224T115638Z` |
-| $1.6M | `pick_sales_p10_starbucks` | usd_m | projected | `r20261224T115638Z` |
-| $2.1M | `pick_sales_p90_starbucks` | usd_m | projected | `r20261224T115638Z` |
-| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261224T115638Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261224T115917Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261224T115917Z` |
+| 65 | `out_primary_dunkin` | int | observed | `r20261224T115917Z` |
+| 24 | `out_primary_starbucks` | int | observed | `r20261224T115917Z` |
+| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
+| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
+| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261224T115917Z` |
+| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261224T115917Z` |
+| $1.6M | `pick_sales_p10_starbucks` | usd_m | projected | `r20261224T115917Z` |
+| $2.1M | `pick_sales_p90_starbucks` | usd_m | projected | `r20261224T115917Z` |
+| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261224T115917Z` |

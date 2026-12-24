@@ -4,10 +4,10 @@ Written and approved 24 Dec 2026 by the automated process under D51 (not human-r
 
 ## 1. Gate (docs/plan.md, Phase 6)
 
-- [ ] Every public number traces to a metric ID and a SQL or Python output.
-- [ ] The public-data scrub passes: no personal fields, secrets or unlicensed content; attribution present.
-- [ ] SQL, Python and Excel agree on the cross-check numbers.
-- [ ] Resume bullets filled only with reproduced numbers.
+- [x] Every public number traces to a metric ID and a SQL or Python output.
+- [x] The public-data scrub passes: no personal fields, secrets or unlicensed content; attribution present.
+- [x] SQL, Python and Excel agree on the cross-check numbers.
+- [x] Resume bullets filled only with reproduced numbers.
 
 ## 2. Scope under D51 (D68)
 
@@ -39,3 +39,5 @@ Written and approved 24 Dec 2026 by the automated process under D51 (not human-r
 | Item | Date | Outcome |
 | --- | --- | --- |
 | Plan approval | 24 Dec 2026 | Approved by the automated process under D51 (not human-reviewed), with D68 (scope). |
+| 6A–6G | 24 Dec 2026 | Decided by the automated process, not human-reviewed (D51). 246 metric IDs with queries; 15 public extracts; 138 numbers in 6 documents traced; Excel = SQL = Python on 10 checks; public data and working tree pass the scrub; the history rewrite is tested on a throwaway clone (0 findings) and not run here. A staff email and presigned download queries were removed from committed files. Tableau workbook, publication and video not made (D68). |
+| Gate | 24 Dec 2026 | Checked and tagged `phase-6` by the automated process under D51 (not human-reviewed). `reports/06_gate_report.md`. Nothing pushed or published. |

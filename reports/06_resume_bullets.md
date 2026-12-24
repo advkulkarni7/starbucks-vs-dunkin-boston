@@ -12,17 +12,17 @@ Every result number above, with the metric it comes from (`report_metric`; check
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 153 | `out_licensed_total` | int | observed | `r20261224T115638Z` |
-| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261224T115638Z` |
-| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261224T115638Z` |
-| 74 | `ft_locations` | int | observed | `r20261224T115638Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261224T115638Z` |
-| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261224T115638Z` |
-| 1,502,511 | `pairs_enumerated` | int | modeled | `r20261224T115638Z` |
-| 1,737 | `cand_total` | int | modeled | `r20261224T115638Z` |
-| 1,164 | `cand_corridors` | int | modeled | `r20261224T115638Z` |
-| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261224T115638Z` |
-| 0 | `pair_gain_residents_dunkin` | int | modeled | `r20261224T115638Z` |
-| $5.2M | `sales_top_p10_starbucks` | usd_m | projected | `r20261224T115638Z` |
-| $9.7M | `sales_top_p90_starbucks` | usd_m | projected | `r20261224T115638Z` |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261224T115638Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261224T115917Z` |
+| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261224T115917Z` |
+| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261224T115917Z` |
+| 74 | `ft_locations` | int | observed | `r20261224T115917Z` |
+| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261224T115917Z` |
+| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261224T115917Z` |
+| 1,502,511 | `pairs_enumerated` | int | modeled | `r20261224T115917Z` |
+| 1,737 | `cand_total` | int | modeled | `r20261224T115917Z` |
+| 1,164 | `cand_corridors` | int | modeled | `r20261224T115917Z` |
+| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261224T115917Z` |
+| 0 | `pair_gain_residents_dunkin` | int | modeled | `r20261224T115917Z` |
+| $5.2M | `sales_top_p10_starbucks` | usd_m | projected | `r20261224T115917Z` |
+| $9.7M | `sales_top_p90_starbucks` | usd_m | projected | `r20261224T115917Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261224T115917Z` |

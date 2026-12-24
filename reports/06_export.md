@@ -1,6 +1,6 @@
 # Phase 6 export: extracts, documents and checks
 
-Run `r20261224T115638Z`. Built and checked by the automated process, not human-reviewed (D51).
+Run `r20261224T115917Z`. Built and checked by the automated process, not human-reviewed (D51).
 
 - Metrics registered this run: 95.
 
@@ -65,8 +65,8 @@ Restricted names checked: 8 (read from the restricted table; never printed).
 | Scope | Finding |
 | --- | --- |
 | `public_data/` (16 files) | names: 0 files; emails or phones: 0; owner-like columns: 0; attribution missing: none |
-| Working tree (467 files) | names: 0 files; emails: 0 files; secret patterns: 0 files; raw or restricted files tracked: 0 |
-| Git history (63 commits) | commits whose content holds a restricted name: 6; commit messages: 0; secret patterns: 3; personal emails in content: 4; distinct author emails: 1 |
+| Working tree (476 files) | names: 0 files; emails: 0 files; secret patterns: 0 files; raw or restricted files tracked: 0 |
+| Git history (64 commits) | commits whose content holds a restricted name: 6; commit messages: 0; secret patterns: 4; personal emails in content: 5; distinct author emails: 1 |
 
 - Public data: **pass**. Working tree: **pass**. History: **fail**.
 - History rewrite (D68): **not run**. The replacement list (10 entries) is in the gitignored `data/interim/scrub/replace_text.txt` for `git filter-repo --replace-text`; it runs on a fresh clone before a first push, when the user asks for one.

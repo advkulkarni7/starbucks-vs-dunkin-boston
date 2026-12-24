@@ -1,6 +1,6 @@
 # Phase 4A: access baseline
 
-Run `r20261224T113307Z`. Walk times are **modeled** (80 m/min on the D55 OSM graph, connectors at both ends); residents and jobs are **observed**; current residents, where shown, are **modeled** (4B). Every call is decided by the automated process, not human-reviewed (D51). Unknown weight (failed or excluded snaps) stays in every denominator: the lower bound counts it as not reached, the upper bound as reached.
+Run `r20261224T115837Z`. Walk times are **modeled** (80 m/min on the D55 OSM graph, connectors at both ends); residents and jobs are **observed**; current residents, where shown, are **modeled** (4B). Every call is decided by the automated process, not human-reviewed (D51). Unknown weight (failed or excluded snaps) stays in every denominator: the lower bound counts it as not reached, the upper bound as reached.
 
 ## Gate checks
 

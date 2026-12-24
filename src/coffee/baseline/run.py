@@ -74,6 +74,7 @@ def step_metrics(cfg, con, run_id: str) -> dict:
                                run_id=run_id, label="modeled", unit="share",
                                numerator=rr[b]["reach"], denominator=rr["total"],
                                scenario="phase4_base", universe=w,
+                               query=f"coffee.baseline.metrics.reach over od_access ({setcol}, {th} s)",
                                limitation=f"bounds {rr[b]['lower']:.0f}-{rr[b]['upper']:.0f}")  # fmt: skip
     res["q1_leader"] = mt.leader(q1[("primary_set", "pop", 600)]["Dunkin"]["share"],
                                  q1[("primary_set", "pop", 600)]["Starbucks"]["share"])  # fmt: skip
