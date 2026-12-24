@@ -1,0 +1,42 @@
+{
+  "note": "Dated desk checks for benchmark sources that are manual (N07, N08) and for the MPO count-type codes. Each entry records what was found, where, and what still needs a primary source. Figures marked secondary are not used in any model until confirmed from the primary document.",
+  "checks": [
+    {
+      "source_id": "N07",
+      "date": "2026-12-23",
+      "question": "Is a Dunkin' Item 19 publicly obtainable?",
+      "finding": "Third-party summaries of Dunkin's 2026 FDD (issued 26 Mar 2026) say Item 19 is published and report a fiscal 2025 average unit volume (gross sales) of $1,372,069 across 7,010 reporting restaurants, with traditional drive-thru and non-drive-thru restaurants reported separately.",
+      "evidence": "secondary",
+      "urls": [
+        "https://www.franchisechatter.com/2026/08/26/dunkin-franchise-review-2026-costs-fees-news-average-revenues-and-or-profits/",
+        "https://www.vettedbiz.com/resources/dunkin-franchise"
+      ],
+      "status": "likely obtainable; primary FDD not yet retrieved",
+      "next_step": "Download the current Dunkin' FDD from a public state franchise registry (Wisconsin DFI, California DFPI, Minnesota CARDS) and record Item 19 directly. Until then, no Dunkin' dollar benchmark is used."
+    },
+    {
+      "source_id": "N08",
+      "date": "2026-12-23",
+      "question": "What National Coffee Association figures are published for a purchase-rate range?",
+      "finding": "Spring 2026 National Coffee Data Trends (NCA newsroom, 14 Apr 2026): 66% of American adults drank coffee in the past day and 73% in the past week; 82% of past-day coffee drinkers had coffee prepared at home and 28% had coffee prepared away from home. Fieldwork 5-20 Jan 2026, nationally representative sample of 1,850 adults 18+. The page is marked out of date in favor of newer NCDT data; trade press reports a Fall 2026 edition (past-day coffee 66%, 38% of past-day drinkers consuming outside the home) that has not been confirmed from an NCA page.",
+      "evidence": "primary (NCA newsroom) for Spring 2026; secondary for Fall 2026",
+      "urls": [
+        "https://www.ncausa.org/Newsroom/Coffee-Tops-Americans-Beverage-Choices",
+        "https://www.ncausa.org/Newsroom/Specialty-Coffee-Consumption-Remains-at-Record-High",
+        "https://dailycoffeenews.com/2026/09/15/nca-more-americans-are-drinking-specialty-coffee-and-ordering-by-app/"
+      ],
+      "status": "published summaries available",
+      "next_step": "In Phase 5, set the occasion purchase-probability ranges [D33] from the latest NCA figures confirmed on an NCA page, with the date and URL beside each."
+    },
+    {
+      "source_id": "S27",
+      "date": "2026-12-23",
+      "question": "What do the count_type codes in bp_counts.csv mean?",
+      "finding": "Neither the file, the counts app scripts nor a web search documents the codes. Session notes in the file indicate P = pedestrians ('Pedestrian count includes joggers', 'sidewalk'), J = joggers ('Total Joggers'), S = skaters ('Total Skaters'), O = other ('other is dog walkers'), B = bicycles. C, W and A are not identified.",
+      "evidence": "inferred from session notes in the file",
+      "urls": ["https://www.ctps.org/bike-ped-counts-app"],
+      "status": "inferred, not documented",
+      "next_step": "Confirm the codebook with the Boston Region MPO ((the data contact listed at www.ctps.org)) before Phase 4."
+    }
+  ]
+}

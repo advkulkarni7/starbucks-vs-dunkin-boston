@@ -1,0 +1,69 @@
+{
+  "run_id": "r20261224T015730Z",
+  "rec": {
+    "survival": "conditional go",
+    "foot_traffic": "no-go",
+    "population": "go"
+  },
+  "ped": {
+    "boston_all_years": 16,
+    "boston_excl_2020_2021": 16,
+    "boston_since_2015": 3,
+    "boston_with_coordinates": 16,
+    "boston_any_code": 88,
+    "boston_and_neighbors": 41,
+    "latest_year": 2019
+  },
+  "checks": [
+    [
+      "inspections_have_rows",
+      true
+    ],
+    [
+      "no_personal_columns_in_inspection_staging",
+      true
+    ],
+    [
+      "survival_rollup_adds_up",
+      true
+    ]
+  ],
+  "survival": [
+    {
+      "grp": "Dunkin",
+      "licenses": 205,
+      "active": 111,
+      "inactive": 94,
+      "closure_candidates": 61,
+      "issued_on_first_history_date": 0,
+      "licenses_with_mixed_status": 0
+    },
+    {
+      "grp": "Other coffee-first lead",
+      "licenses": 257,
+      "active": 136,
+      "inactive": 121,
+      "closure_candidates": 94,
+      "issued_on_first_history_date": 0,
+      "licenses_with_mixed_status": 0
+    },
+    {
+      "grp": "Starbucks",
+      "licenses": 97,
+      "active": 45,
+      "inactive": 52,
+      "closure_candidates": 44,
+      "issued_on_first_history_date": 0,
+      "licenses_with_mixed_status": 0
+    },
+    {
+      "grp": "All leads",
+      "licenses": 559,
+      "active": 292,
+      "inactive": 267,
+      "closure_candidates": 199,
+      "issued_on_first_history_date": 0,
+      "licenses_with_mixed_status": 0
+    }
+  ]
+}

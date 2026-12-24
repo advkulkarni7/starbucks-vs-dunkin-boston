@@ -92,6 +92,18 @@ def run(args) -> int:
                                                "residents": result["residents"],
                                                "jobs": result["jobs"]})
             status = status or (4 if failed else 0)
+        elif step == "feasibility":
+            from coffee.feasibility import run_feasibility
+
+            result = run_feasibility(cfg, con, run_id, offline=args.offline)
+            failed = [n for n, ok in result["checks"] if not ok]
+            print(f"feasibility: survival {result['rec']['survival']}, foot traffic "
+                  f"{result['rec']['foot_traffic']}, population {result['rec']['population']}; "
+                  f"checks failed: {failed or 'none'} -> reports/01_ml_feasibility.md")
+            write_run_log(run_id, "feasibility", {"run_id": run_id, "rec": result["rec"],
+                                                  "ped": result["ped"], "checks": result["checks"],
+                                                  "survival": result["survival"]})
+            status = status or (4 if failed else 0)
         elif step == "vintage":
             from coffee.vintage import run_vintage
 
