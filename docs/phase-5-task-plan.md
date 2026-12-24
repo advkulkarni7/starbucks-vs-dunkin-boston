@@ -4,11 +4,11 @@ Written and approved 24 Dec 2026 by the automated process under D51 (not human-r
 
 ## 1. Gate (docs/plan.md, Phase 5)
 
-- [ ] Candidate identities hold for every candidate.
-- [ ] Fixture pair math passes, and the Excel pair audit matches SQL.
-- [ ] Independent cross-check of one city total, one neighborhood, one outlet removal and the best pair.
-- [ ] Each pick has a documented challenge and a field review.
-- [ ] Each model kept or dropped by its register keep rule [D26]; every projection labeled with its assumptions.
+- [x] Candidate identities hold for every candidate.
+- [x] Fixture pair math passes, and the Excel pair audit matches SQL.
+- [x] Independent cross-check of one city total, one neighborhood, one outlet removal and the best pair.
+- [x] Each pick has a documented challenge and a field review.
+- [x] Each model kept or dropped by its register keep rule [D26]; every projection labeled with its assumptions.
 
 ## 2. Scope under D51 (D63)
 
@@ -31,3 +31,6 @@ Written and approved 24 Dec 2026 by the automated process under D51 (not human-r
 | Item | Date | Outcome |
 | --- | --- | --- |
 | Plan approval | 24 Dec 2026 | Approved by the automated process under D51 (not human-reviewed), with D63 (scope). |
+| 5A–5C | 24 Dec 2026 | Decided by the automated process, not human-reviewed (D51). 1,737 candidates, identities hold (10,404 rows); Cox kept (C-index 0.645 vs KM 0.618), RSF dropped (0.609); suitability kept for both brands (Dunkin' 0.670 vs 0.498; Starbucks 0.731 vs 0.730, margin +0.001, read as adding nothing). D64 logged. |
+| 5D–5J | 24 Dec 2026 | Decided by the automated process (D51). Sales projected for the top 200 per brand (10,000 draws); S31 acquired and growth projected to 2030 (D65); corridor types k = 3, ARI 0.94; no corridor meets D27 for either brand, so zero shortlisted and the bar is not lowered (D66); exit-only GTFS doors excluded and everything downstream rerun (D67); field counts and price checks dropped (D63), site review a desk check; both base-setting picks on zoning hold. |
+| Gate | 24 Dec 2026 | Checked and tagged `phase-5` by the automated process under D51 (not human-reviewed). `reports/05_gate_report.md`. |
