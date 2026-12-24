@@ -146,7 +146,7 @@ Still open: **S23.** The GTFS version stays pinned at reference date 2025-10-01 
 
 ## Manual tasks still open
 
-- Confirm the MPO count-type codebook with CTPS ((the data contact listed at www.ctps.org)). P = pedestrians is inferred from session notes.
+- Confirm the MPO count-type codebook with CTPS (the data contact listed at www.ctps.org). P = pedestrians is inferred from session notes.
 - Retrieve the Dunkin’ FDD Item 19 from a public state franchise registry. Only secondary summaries were seen.
 - The S03, S04 and S06 dated checks begin in Phase 2.
 

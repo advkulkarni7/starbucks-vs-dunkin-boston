@@ -1,0 +1,34 @@
+{
+  "run_id": "r20261224T115609Z",
+  "names_checked": 8,
+  "tree": {
+    "files_scanned": 459,
+    "name_hits": {},
+    "email_hits": {},
+    "secret_hits": {},
+    "forbidden_tracked": []
+  },
+  "public_data": {
+    "files": 16,
+    "name_hits": {},
+    "email_or_phone_hits": {},
+    "owner_like_columns": {},
+    "attribution_missing": []
+  },
+  "history": {
+    "commits": 63,
+    "commits_with_names": 6,
+    "commits_with_secret_pattern": 3,
+    "commits_with_email": 4,
+    "commit_messages_with_names": 0,
+    "distinct_author_emails": 1
+  },
+  "rewrite_plan": {
+    "replacements": 10,
+    "file": "data/interim/scrub/replace_text.txt",
+    "run": false
+  },
+  "public_data_pass": true,
+  "tree_pass": true,
+  "history_pass": false
+}

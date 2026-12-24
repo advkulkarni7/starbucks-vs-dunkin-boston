@@ -1,0 +1,16 @@
+{
+  "run_id": "r20261224T115448Z",
+  "docs": {
+    "documents": 6,
+    "numbers_checked": 150,
+    "problems": [
+      "tableau/dashboard_spec.md: untraced number 8",
+      "tableau/dashboard_spec.md: untraced number 9"
+    ]
+  },
+  "extracts": {
+    "files": 15,
+    "problems": []
+  },
+  "pass": false
+}

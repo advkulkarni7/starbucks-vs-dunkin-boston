@@ -1,0 +1,111 @@
+# Tableau Public dashboard: build spec (10 views in 6 chapters)
+
+Written by the automated process, not human-reviewed (D51). **Not built and not published (D68):** Tableau is not
+installed on the build machine, building a workbook needs its GUI, and nothing is published until the
+user says so. This spec is what a builder needs: every view names its extract in `public_data/`,
+its marks, filters and tooltip, so the workbook can be assembled without new analysis. Static
+previews of four views are in `reports/figures/06_*.png`.
+
+## Design rules (docs/plan.md, Phase 6)
+
+<!-- settings -->
+- Cream background `#fbf7ee`, charcoal text `#2b2b2b`, muted text `#6b6b6b`, grid `#e4dfd2`.
+- Dunkin' = orange `#d9731f` **circles**; Starbucks = green `#0b6236` **squares**; both = purple
+  `#7048c8` with a diagonal pattern; neither = gray `#9a9a9a`; unknown = a hatch. The three hues pass
+  the dataviz validator on the cream surface (lightness band, chroma, protan separation 14.9,
+  normal-vision separation 28.8, contrast at least 3:1). Shapes and text labels carry meaning, so the
+  views still work in grayscale.
+<!-- /settings -->
+- **Tooltip on every metric:** `metric_id`, numerator, denominator, `scenario`, `source_dates` and
+  `label` (observed, modeled, projected). Where a file has no numerator or denominator, the tooltip
+  says "n/a", never 0.
+- Missing data shows as missing (empty marks, a "no data" label), never as zero.
+- Default view: 10 minutes, street entrances only (primary set), 2020 residents.
+- Only `public_data/` is a data source. Its column meanings are in `docs/data_dictionary.md` and its
+  credits in `public_data/ATTRIBUTION.md` (OpenStreetMap data stay under the ODbL).
+
+## Chapter 1. Decision
+
+**View 1, Executive decision: where should each brand scout first?**
+- Data: `decision_corridors.csv` (cards), `candidates.csv` (map points).
+- Marks: map of candidate points (brand shape and color), the near-miss corridors labeled; a
+  dot plot of top-three runs against the 63-of-90 bar (preview: `06_robustness.png`); evidence cards
+  as a text table (role, gains, survival, suitability, projected sales P10–P50–P90, zoning, field
+  notes).
+- Interaction: brand toggle; objective toggle (access, projected sales, commuter) switching the
+  card set; click a corridor to filter the cards.
+- Headline text (from `reports/06_memo.md`): no corridor is robust for either brand; both
+  base-setting picks are on zoning hold.
+
+## Chapter 2. Compare
+
+**View 2, From license to door: which outlets count?**
+- Data: `outlet_waterfall.csv`.
+- Marks: waterfall per brand (steps from license hits to qualified street entrances), plus a
+  completeness bar per step.
+- Interaction: raw against reviewed layers (step filter).
+
+**View 3, Who has the shorter walk?**
+- Data: `access_by_neighborhood.csv`, `coverage_curves.csv` (preview: `06_coverage.png`).
+- Marks: four-group stacked bars by neighborhood (Dunkin' only, Starbucks only, both, neither,
+  unknown, a 2px surface gap between segments); coverage curves (minutes 1 to 20); dumbbells of
+  Dunkin' against Starbucks share per neighborhood.
+- Interaction: 5, 10 or 15 minutes; 2020 residents, modeled current residents or jobs; venue set
+  (street only, or street plus secondary).
+
+**View 4, Does size explain the lead?**
+- Data: `equal_footprint.csv` (the `q2_lead_*`, `q2_extra_stores_*` and `q2_placement_*` metrics).
+- Marks: lead split bar (extra stores against placement); remove-one-outlet bars from the cross-check
+  (`reports/06_export.md`).
+- Interaction: weight (residents, jobs).
+
+## Chapter 3. Commute
+
+**View 5, Coffee on the way: who can stop on the way to the T?**
+- Data: `signature_detour.csv`.
+- Marks: detour curve (share of eligible residents by extra seconds allowed) per brand; the Phase 3 showcase route as an image (`reports/figures/03_*.png`).
+- Interaction: venue set; weight.
+
+## Chapter 4. Predict
+
+**View 6, Foot traffic and survival**
+- Data: `survival_curves.csv` (Kaplan-Meier by category, observed openings only). Foot-traffic
+  segments are not exported: the segment table (`rows_pred_foot_traffic` in `report_metric`) is too
+  large for the repository, so the view shows the model's validation from `model_validation.csv`
+  and links the model card; a builder can export segments for a map with the same columns.
+- Marks: step lines of survival by category; a validation table.
+- Interaction: category.
+
+**View 7, Projections: what could a site sell, and which corridors grow?**
+- Data: `sales_finalists.csv` (preview: `06_sales_ranges.png`), `growth_corridors.csv`.
+- Marks: P10–P50–P90 interval per site, Starbucks in USD and Dunkin' as an index in **separate
+  panels** (no shared axis); growth intervals per corridor.
+- Interaction: brand; the assumption ranges are listed beside the chart (from `reports/05_sales.md`),
+  not editable (the Monte Carlo is precomputed).
+
+## Chapter 5. Expand
+
+**View 8, Find the next corridor: which anchor adds the most?**
+- Data: `candidates.csv`.
+- Marks: Pareto scatter of new residents against new jobs (frontier highlighted); stacked gains;
+  corridor type as a text label.
+- Interaction: pick a candidate to see its card.
+
+**View 9, Pick two sites: which pair works best together?**
+- Data: `pair_partners.csv`.
+- Marks: for a locked first site, its best partner's union score against the naive partner's.
+- Interaction: lock the first site (a parameter over the top sites per brand in the file).
+
+## Chapter 6. Verify
+
+**View 10, Can we trust this? What would change the answer?**
+- Data: `rank_heatmap.csv`, `model_validation.csv`, `source_dates.csv`, `field_desk_review.csv`.
+- Marks: heatmap of corridor rank over the 90 runs per resident baseline; validation table; source
+  dates; desk review notes (labeled "desk check, decided by the automated process, not human-reviewed").
+- Interaction: filter failures; flip the main assumption (alpha 1 against alpha 0).
+
+## Before publishing (the user's call)
+
+1. Install Tableau Public, connect the CSVs, build the views above.
+2. Run `python -m coffee export --steps trace,scrub` again; both must pass for the files used.
+3. Publish only when the user says so (D51); then fill the last resume bullet's "published" wording.

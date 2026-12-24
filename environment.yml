@@ -28,5 +28,7 @@ dependencies:
   - scikit-survival
   # Phase 5 gate: Excel pair audit with formulas
   - openpyxl
+  # Phase 6: public-release history rewrite (run on a fresh clone only, D68)
+  - git-filter-repo
   # BLAS backend: OpenBLAS (MKL 2026.3 crashed SciPy's L-BFGS-B on this machine, 24 Dec 2026)
   - libblas=*=*openblas

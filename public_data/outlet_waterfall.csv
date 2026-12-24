@@ -1,0 +1,9 @@
+step,dunkin,starbucks,label,metric_id,scenario,source_dates
+"License hits (substring set, S01)",109,44,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"
+less: Logan counters (travel view),13,8,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"
+less: controlled campus or host,5,3,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"
+"less: unresolved (hospital, mobile, no coordinates)",4,2,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"
+less: not operating (temporarily closed or disputed),0,0,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"
+less: under boundary or shore review,0,0,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"
+less: counters inside a public host (secondary set),22,7,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"
+Qualified street outlets (primary set),65,24,observed,dim_outlet,phase2,"N01 2026-12-23; S01 2026-12-24; S02 2026-12-24; S05 Sun, 20 De"

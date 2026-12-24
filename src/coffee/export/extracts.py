@@ -1,0 +1,301 @@
+"""Phase 6B: public extracts for the dashboard, aggregated and labeled [D42, D51, D68].
+
+Only aggregated or public-geometry data leaves the warehouse: no personal or owner fields, no
+business or franchisee names, no store addresses, no bulk copies of locator listings. Every row
+carries `label` (observed, modeled, projected), `metric_id` (the report_metric family it belongs
+to), `scenario` and `source_dates`. A missing value stays empty, never zero. Built by the automated process, not
+human-reviewed (D51).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from coffee import ROOT
+
+OUT = ROOT / "public_data"
+SOURCES = {  # which sources each extract rests on
+    "decision_corridors": ["S12", "S13", "S10", "S17", "S11"],
+    "candidates": ["S12", "S13", "S10", "S17", "S11"],
+    "outlet_waterfall": ["N01", "S01", "S02", "S05"],
+    "access_by_neighborhood": ["S10", "S17", "S11", "S09", "N01"],
+    "coverage_curves": ["S10", "S17", "S11", "N01"],
+    "signature_detour": ["S10", "S11", "S23", "N01"],
+    "equal_footprint": ["S10", "S17", "S11", "N01"],
+    "survival_curves": ["N01", "S01"],
+    "sales_finalists": ["S10", "S17", "S19", "S11", "S27", "N06"],
+    "growth_corridors": ["S31", "S19", "S10"],
+    "pair_partners": ["S12", "S10", "S17", "S11"],
+    "rank_heatmap": ["S12", "S10", "S17", "S11"],
+    "model_validation": ["N01", "S10", "S27", "N03"],
+    "field_desk_review": ["S12", "S13", "S11", "S05"],
+    "source_dates": [],
+}
+DESCRIPTIONS: dict[str, dict[str, str]] = {}
+
+
+def source_dates(con) -> dict[str, str]:
+    df = con.execute("""SELECT source_id, MAX(coalesce(source_date, fetched_utc)) AS d
+                        FROM source_manifest WHERE status = 'accepted' GROUP BY 1""").df()
+    return dict(zip(df["source_id"], df["d"].astype(str), strict=True))
+
+
+def _write(name: str, df: pd.DataFrame, label, metric_id: str, scenario: str, dates: dict,
+           described: dict[str, str]) -> dict:  # fmt: skip
+    df = df.copy()
+    df["label"] = label if isinstance(label, str) else label
+    if "metric_id" not in df.columns:
+        df["metric_id"] = metric_id
+    df["scenario"] = scenario
+    df["source_dates"] = (
+        "; ".join(f"{s} {dates.get(s, 'unknown')[:10]}" for s in SOURCES[name]) or "n/a"
+    )
+    OUT.mkdir(parents=True, exist_ok=True)
+    df.to_csv(OUT / f"{name}.csv", index=False, lineterminator="\n", float_format="%.6g")
+    DESCRIPTIONS[name] = described | {
+        "label": "observed, modeled or projected (honesty rules)",
+        "metric_id": "report_metric family the row belongs to",
+        "scenario": "the scenario or setting the row was computed under",
+        "source_dates": "source IDs and their source dates (docs/plan.md, Data sources)",
+    }
+    return {"rows": int(len(df)), "columns": list(df.columns)}
+
+
+def build(con) -> dict:
+    d = source_dates(con)
+    out = {}
+    # Decision: near-miss corridors and the cards
+    card = con.execute("""SELECT brand, candidate_id, role, corridor_id, corridor_type, street,
+                                 new_residents_10min_modeled, new_jobs_10min_modeled, neither_residents_modeled,
+                                 rival_only_residents_modeled, survival_5y_modeled, suitability_pct_modeled,
+                                 net_sales_p10_projected, net_sales_p50_projected, net_sales_p90_projected, sales_unit,
+                                 field_zoning, field_barriers, field_nearby_cafes, field_availability
+                          FROM mart_candidate_card""").df()  # fmt: skip
+    rob = con.execute(
+        "SELECT brand, corridor_id, runs_2020, runs_modeled, label AS robust_label FROM opt_robust"
+    ).df()
+    card = card.merge(rob, on=["brand", "corridor_id"], how="left")
+    out["decision_corridors"] = _write("decision_corridors", card, "modeled (sales: projected)", "mart_candidate_card",
+                                       "phase5_base", d, {"role": "card role (pick, near miss, rejection)",
+                                                          "runs_2020": "top-three runs of 90, 2020 residents",
+                                                          "runs_modeled": "top-three runs of 90, modeled residents"})  # fmt: skip
+    # Candidates with gains, Pareto flag and corridor type
+    cand = con.execute("""
+        SELECT r.brand, r.candidate_id, r.corridor_id, t.corridor_type, p.street, p.status,
+               round(ST_X(ST_Transform(ST_Point(p.fx, p.fy), 'EPSG:26986', 'EPSG:4326')), 6) AS lon,
+               round(ST_Y(ST_Transform(ST_Point(p.fx, p.fy), 'EPSG:26986', 'EPSG:4326')), 6) AS lat,
+               r.score_a50, op.new_residents, op.new_jobs, op.pareto
+        FROM cand_rank r JOIN cand_point p USING (candidate_id)
+        LEFT JOIN corridor_type t ON t.corridor_id = r.corridor_id
+        LEFT JOIN opt_pareto op ON op.candidate_id = r.candidate_id AND op.brand = r.brand""").df()
+    out["candidates"] = _write("candidates", cand, "modeled", "cand_rank", "phase5_base", d,
+                               {"score_a50": "new-reach score at alpha 0.5 (10 min, primary set, 2020)",
+                                "pareto": "on the residents-jobs Pareto frontier"})  # fmt: skip
+    # From license to door
+    from coffee.qa import waterfall
+
+    wf = pd.DataFrame(waterfall(con), columns=["step", "dunkin", "starbucks"])
+    out["outlet_waterfall"] = _write("outlet_waterfall", wf, "observed", "dim_outlet", "phase2", d,
+                                     {"step": "reconciliation step", "dunkin": "Dunkin' count",
+                                      "starbucks": "Starbucks count"})  # fmt: skip
+    # Who has the shorter walk: neighborhood groups, 3 thresholds, 3 weights (primary set)
+    m = con.execute("SELECT * FROM mart_origin_access").df()
+    unk = m["state"] == "unknown"
+    rows = []
+    for th in (300, 600, 900):
+        dd = (m["t_dunkin_primary_set"] <= th) & ~unk
+        ss = (m["t_starbucks_primary_set"] <= th) & ~unk
+        grp = np.select(
+            [unk, dd & ss, dd, ss], ["unknown", "both", "dunkin_only", "starbucks_only"], "neither"
+        )
+        for w in ("pop", "pop_now", "jobs"):
+            g = (
+                m.assign(group=grp)
+                .groupby(["neighborhood", "group"])[w]
+                .sum()
+                .unstack(fill_value=0.0)
+            )
+            for hood, r in g.iterrows():
+                rows.append({"neighborhood": hood, "minutes": th // 60, "weight": w, **r.to_dict(),
+                             "total": float(r.sum())})  # fmt: skip
+    acc = pd.DataFrame(rows)
+    out["access_by_neighborhood"] = _write("access_by_neighborhood", acc, "modeled walk times; weights observed "
+                                           "(pop_now modeled)", "q1_reach", "phase4_base", d,
+                                           {"minutes": "walk limit at 80 m/min", "weight": "pop (2020), pop_now, jobs"})  # fmt: skip
+    # Coverage curves: share within t minutes, 1..20
+    rows = []
+    for w in ("pop", "pop_now", "jobs"):
+        tot = m[w].sum()
+        for t in range(1, 21):
+            for b in ("dunkin", "starbucks"):
+                for s in ("primary_set", "secondary_set"):
+                    x = m.loc[(m[f"t_{b}_{s}"] <= t * 60) & ~unk, w].sum()
+                    rows.append(
+                        {"weight": w, "minutes": t, "brand": b, "venue_set": s, "share": x / tot}
+                    )
+    out["coverage_curves"] = _write("coverage_curves", pd.DataFrame(rows), "modeled", "q1_reach", "phase4_base",
+                                    d, {"share": "share of the weight within the walk limit"})  # fmt: skip
+    # Signature question (registered metrics)
+    sig = con.execute("""SELECT metric_id, value AS share, numerator, denominator, universe AS weight, run_id
+                         FROM report_metric WHERE metric_id LIKE 'sig_detour_%'
+                         QUALIFY row_number() OVER (PARTITION BY metric_id ORDER BY run_id DESC) = 1""").df()
+    parts = sig["metric_id"].str.extract(
+        r"sig_detour_(?P<brand>[a-z]+)_(?P<venue_set>[a-z]+_set)_(?:pop|jobs)_(?P<budget_s>\d+)"
+    )
+    sig = pd.concat([parts, sig.drop(columns=["metric_id"])], axis=1)
+    out["signature_detour"] = _write("signature_detour", sig, "modeled", "sig_detour", "phase4_base", d,
+                                     {"budget_s": "extra walking seconds allowed", "share": "share of eligible weight"})  # fmt: skip
+    q2 = con.execute("""SELECT metric_id, value, denominator, unit, universe AS weight, limitation, run_id
+                        FROM report_metric WHERE metric_id LIKE 'q2_%'
+                        QUALIFY row_number() OVER (PARTITION BY metric_id ORDER BY run_id DESC) = 1""").df()
+    parts = q2["metric_id"].str.extract(
+        r"q2_(?P<part>lead|extra_stores|placement)_(?P<venue_set>[a-z]+_set)_(?:pop|jobs)_(?P<border>[a-z]+)"
+    )
+    q2 = pd.concat([parts, q2], axis=1)
+    out["equal_footprint"] = _write("equal_footprint", q2, "modeled", "q2", "phase4_base", d,
+                                    {"part": "lead, extra stores or placement (weight units)",
+                                     "border": "cross-border stores: none or fixed"})  # fmt: skip
+    # Survival curves: Kaplan-Meier by category, observed openings only (D39)
+    from lifelines import KaplanMeierFitter
+
+    # same definition as coffee.scenarios.survival.dataset: joined reading, observed openings,
+    # closure time = closed_after (conservative bound), open lives censored at the last inspection
+    h = con.execute("""SELECT category, opened, last_evidence, closed_after, event FROM fact_store_history
+                       WHERE reading = 'joined' AND opening_observed""").df()
+    snap = pd.to_datetime(
+        con.execute("SELECT MAX(result_at) FROM stg_inspection").fetchall()[0][0]
+    ).tz_localize(None)
+    end_open = pd.to_datetime(h["last_evidence"]).where(
+        h["event"].isin(["closed", "relocated"]), snap
+    )
+    end = pd.to_datetime(h["closed_after"]).where(h["event"] == "closed", end_open)
+    h["years"] = ((end - pd.to_datetime(h["opened"])).dt.days / 365.25).clip(lower=1 / 365.25)
+    h["event"] = h["event"] == "closed"
+    rows = []
+    for cat, g in h[h["years"] > 0].groupby("category"):
+        kmf = KaplanMeierFitter().fit(g["years"], g["event"])
+        for t in np.arange(0, 11, 0.5):
+            rows.append(
+                {
+                    "category": cat,
+                    "years": float(t),
+                    "survival": float(kmf.predict(t)),
+                    "stores": int(len(g)),
+                }
+            )
+    out["survival_curves"] = _write("survival_curves", pd.DataFrame(rows), "observed (Kaplan-Meier estimate)",
+                                    "surv_cindex_km", "phase5", d, {"survival": "share of store lives still open"})  # fmt: skip
+    # Projections
+    sales = con.execute("SELECT * FROM proj_sales").df()
+    out["sales_finalists"] = _write("sales_finalists", sales.drop(columns=["label"]), "projected", "sales_top",
+                                    "phase5_sales", d, {"net_p10": "projected net new, P10", "unit": "USD a year or index"})  # fmt: skip
+    gr = con.execute("SELECT * FROM proj_growth_corridor").df().drop(columns=["label"])
+    out["growth_corridors"] = _write("growth_corridors", gr, "projected", "growth_city", "phase5_growth_2030", d,
+                                     {"growth_p50": "projected residents added in the new reach by 2030"})  # fmt: skip
+    # Pick two sites: each top-50 site's best partner (union first)
+    out["pair_partners"] = _write("pair_partners", partners(con), "modeled", "pair_best", "phase5_base", d,
+                                  {"union_score": "pair score, union of new origins first"})  # fmt: skip
+    # Verify: rank heatmap over the 180 runs
+    runs = con.execute("SELECT * FROM opt_runs").df()
+    runs = runs.assign(corridor=runs["top3_corridors"].str.split("; ")).explode("corridor")
+    runs["rank"] = (
+        runs.groupby(
+            ["brand", "resident_baseline", "limit_min", "speed", "alpha", "venue_set"]
+        ).cumcount()
+        + 1
+    )
+    out["rank_heatmap"] = _write("rank_heatmap", runs.drop(columns=["top3_corridors"]), "modeled", "opt_best_runs",
+                                 "phase5_grid", d, {"rank": "rank among the run's top three corridors"})  # fmt: skip
+    mv = con.execute("""SELECT metric_id, value, label, unit, query FROM report_metric
+                        WHERE metric_id LIKE 'surv_%' OR metric_id LIKE 'suit_%' OR metric_id LIKE 'pop_mae%'
+                           OR metric_id LIKE 'match_test_f1%' OR metric_id LIKE 'corr_%'
+                        QUALIFY row_number() OVER (PARTITION BY metric_id ORDER BY run_id DESC) = 1""").df()
+    out["model_validation"] = _write("model_validation", mv.drop(columns=["label"]), mv["label"].to_numpy(), "model_register",
+                                     "validation", d, {"value": "validation figure", "query": "where it comes from"})  # fmt: skip
+    fr = con.execute("""SELECT brand, candidate_id, why_finalist, corridor_id, entrance, frontage, barriers,
+                               availability_signs, nearby_cafes, zoning, flood, status, review
+                        FROM desk_site_review""").df()
+    out["field_desk_review"] = _write("field_desk_review", fr, "desk check", "desk_site_review", "phase5_field",
+                                      d, {"review": "desk check, decided by the automated process, not human-reviewed"})  # fmt: skip
+    sd = con.execute("""SELECT source_id, label AS file_label, source_date, fetched_utc, license_note
+                        FROM source_manifest WHERE status = 'accepted'
+                        QUALIFY row_number() OVER (PARTITION BY source_id, label ORDER BY fetched_utc DESC) = 1
+                        ORDER BY 1, 2""").df()
+    out["source_dates"] = _write("source_dates", sd, "observed", "source_manifest", "all", d,
+                                 {"license_note": "the publisher's license or terms"})  # fmt: skip
+    attribution()
+    write_dictionary()
+    return out
+
+
+def attribution() -> None:
+    (OUT / "ATTRIBUTION.md").write_text(
+        """# Attribution for `public_data/`
+
+These extracts are derived from the sources below; each file's `source_dates` column names the ones it
+rests on. Built by the automated process, not human-reviewed (D51).
+
+- **OpenStreetMap** contributors: walking network, entrances and opening hours. Open Database License
+  (ODbL 1.0): derived data stay under the ODbL, with attribution.
+- **Overture Maps Foundation**: place records (CDLA Permissive 2.0, with each upstream source's credits).
+- **City of Boston** open data (Analyze Boston): food licenses, inspections, parcels and assessments; BPDA
+  (Boston Planning) open data: zoning subdistricts and the Article 80 project list.
+- **MassGIS**: colleges, hospitals and boundary layers.
+- **U.S. Census Bureau**: 2020 decennial counts, ACS 2020–2024 summary files and LEHD LODES 2024 jobs.
+- **MBTA**: GTFS stops, pathways and gate entries.
+- **Boston Region MPO** (CTPS): pedestrian counts.
+- **Massport**: the public Logan map feed (desk check, Phase 2).
+- Starbucks' benchmark revenue is derived from its public Form 10-K (N06).
+
+No store locator, menu, rating or personal data is included (D42, D52).
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def partners(con) -> pd.DataFrame:
+    from scipy.sparse import csr_matrix
+
+    from coffee.scenarios.optimize import _new_reach, pair_union
+
+    mart = con.execute("SELECT * FROM mart_origin_access").df().set_index("point_id")
+    catch = con.execute("SELECT candidate_id, origin_id, total_s FROM cand_catchment").df()
+    rk = con.execute("SELECT candidate_id, brand, score_a50 FROM cand_rank").df()
+    oi = {o: i for i, o in enumerate(mart.index)}
+    w = (
+        0.5 * mart["pop"] / mart["pop"].sum() + 0.5 * mart["jobs"] / mart["jobs"].sum()
+    ).to_numpy() * 100
+    rows = []
+    for b in ("Dunkin", "Starbucks"):
+        cid = (
+            rk[rk["brand"] == b].sort_values("score_a50", ascending=False)["candidate_id"].tolist()
+        )
+        ci = {c: j for j, c in enumerate(cid)}
+        nr = _new_reach(catch[catch["candidate_id"].isin(ci)], mart, b, "primary_set", 600.0)
+        M = csr_matrix((np.ones(len(nr)), (nr["origin_id"].map(oi), nr["candidate_id"].map(ci))),
+                       shape=(len(oi), len(cid)))  # fmt: skip
+        single, union = pair_union(M, w)
+        np.fill_diagonal(union, -np.inf)
+        for j in range(50):
+            k = int(np.argmax(union[j]))
+            rows.append({"brand": b, "first_site": cid[j], "first_score": float(single[j]), "best_partner": cid[k],
+                         "union_score": float(union[j, k]), "naive_partner": cid[1 if j == 0 else 0],
+                         "naive_union_score": float(union[j, 1 if j == 0 else 0])})  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+def write_dictionary() -> None:
+    L = ["# Data dictionary: public extracts (`public_data/`)", "",
+         "Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file is aggregated or "
+         "public-geometry data; none holds personal or owner fields, business or franchisee names, or store "
+         "addresses (D42). Every row carries `label`, `metric_id`, `scenario` and `source_dates`. A missing "
+         "value is empty, never zero. Built by the automated process, not human-reviewed (D51).", ""]  # fmt: skip
+    for name in sorted(DESCRIPTIONS):
+        df = pd.read_csv(OUT / f"{name}.csv", nrows=5)
+        L += [f"## `{name}.csv`", "", "| Column | Type | Meaning |", "| --- | --- | --- |"]
+        for c in df.columns:
+            L.append(f"| `{c}` | {df[c].dtype} | {DESCRIPTIONS[name].get(c, '')} |")
+        L.append("")
+    (ROOT / "docs" / "data_dictionary.md").write_text("\n".join(L), encoding="utf-8", newline="\n")

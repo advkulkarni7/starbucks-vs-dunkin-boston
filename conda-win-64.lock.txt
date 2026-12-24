@@ -9,6 +9,7 @@ https://conda.anaconda.org/conda-forge/noarch/font-ttf-dejavu-sans-mono-2.37-hc3
 https://conda.anaconda.org/conda-forge/noarch/font-ttf-inconsolata-3.000-hc364b38_1.conda#22c65e5acec490013666994072a1c3b9
 https://conda.anaconda.org/conda-forge/noarch/font-ttf-source-code-pro-2.038-hc364b38_1.conda#221ce5845b6d974ddfb646b20a9649a2
 https://conda.anaconda.org/conda-forge/noarch/font-ttf-ubuntu-0.83-hc364b38_5.conda#5862a30e4e5482c0dde91d3bdac744fb
+https://conda.anaconda.org/conda-forge/win-64/git-2.56.1-h57928b3_1.conda#719221101cff53945e2fbceee16a850b
 https://conda.anaconda.org/conda-forge/win-64/libexpat-2.11.0-h5461014_0.conda#43d708327c448e8cf7299a92c7fbe96e
 https://conda.anaconda.org/conda-forge/win-64/libopentelemetry-cpp-headers-1.30.0-h57928b3_2.conda#4d5e359ba868a674ab65e00e72eaefeb
 https://conda.anaconda.org/conda-forge/win-64/nlohmann_json-3.12.0-h5112557_2.conda#faf4e3f7981777629dd7cbef578834ad
@@ -99,6 +100,7 @@ https://conda.anaconda.org/conda-forge/noarch/dnspython-2.9.2-pyh5ded981_0.conda
 https://conda.anaconda.org/conda-forge/noarch/et_xmlfile-2.0.0-pyhd8ed1ab_1.conda#71bf9646cbfabf3022c8da4b6b4da737
 https://conda.anaconda.org/conda-forge/win-64/fastar-0.12.0-py312h9501e09_4.conda#3cf58ff4a0c5d24e3b7021c3532d64d1
 https://conda.anaconda.org/conda-forge/win-64/frozenlist-1.8.0-py312hfdf67e6_1.conda#115cadccbcf6b010d56503f57788f226
+https://conda.anaconda.org/conda-forge/noarch/git-filter-repo-2.47.0-pyhcf101f3_0.conda#5b264c5524cdbbc7663a83145a66895d
 https://conda.anaconda.org/conda-forge/noarch/graphql-core-3.2.13-pyh5ded981_0.conda#bbe5f0a6120b66482a47013aecf25544
 https://conda.anaconda.org/conda-forge/noarch/hpack-4.2.0-pyhd8ed1ab_0.conda#b395909221b9bd1df066e5930e18855b
 https://conda.anaconda.org/conda-forge/win-64/httptools-0.9.0-py312hcd56023_2.conda#ba7b5c676f26dbcd7c62996416aacffb

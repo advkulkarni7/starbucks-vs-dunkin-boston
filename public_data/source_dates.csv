@@ -1,0 +1,54 @@
+source_id,file_label,source_date,fetched_utc,license_note,label,metric_id,scenario,source_dates
+N01,dictionary,2026-11-14T17:26:15.617457,2026-12-24T01:39:30Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+N01,inspections,2026-12-23T15:48:15.766130,2026-12-24T01:39:29Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+N02,ma2020,"Thu, 12 Aug 2021 17:19:00 GMT",2026-12-24T04:11:01Z,U.S. Census Bureau: public domain,observed,source_manifest,all,n/a
+N03,FY11,2018-04-06T22:16:02.651463,2026-12-24T01:50:07Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+N03,FY21,2021-04-23T21:07:29.616752,2026-12-24T01:50:05Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+N03,FY26,2026-05-22T15:39:06.823803,2026-12-24T01:50:06Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+N06,sbux-20260927,"Thu, 12 Nov 2026 21:08:58 GMT",2026-12-24T01:51:58Z,SEC EDGAR public filing,observed,source_manifest,all,n/a
+S01,dictionary,2026-11-14T17:25:19.773359,2026-12-24T01:36:35Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+S01,licenses,2026-12-23T15:48:25.661110,2026-12-24T01:36:35Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+S01,portal_search_dunkin_full_text,,2026-12-24T01:53:23Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+S01,portal_search_dunkin_prefix,,2026-12-24T01:53:23Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+S01,portal_search_starbucks_full_text,,2026-12-24T01:53:23Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+S01,portal_search_starbucks_prefix,,2026-12-24T01:53:23Z,Open Data Commons PDDL (Analyze Boston),observed,source_manifest,all,n/a
+S02,places,,2026-12-24T01:51:21Z,Overture places: CDLA Permissive 2.0; keep source-specific credits (docs.overturemaps.org/attribution),observed,source_manifest,all,n/a
+S05,MassGIS_AddressPoints,"Sun, 20 Dec 2026 06:00:13 GMT",2026-12-24T01:40:17Z,"MassGIS: public, attribution required",observed,source_manifest,all,n/a
+S08,water_excluded,,2026-12-24T01:36:40Z,City of Boston open data (PDDL),observed,source_manifest,all,n/a
+S08,water_included,2024-05-01T14:01:03Z,2026-12-24T01:36:39Z,City of Boston open data (PDDL),observed,source_manifest,all,n/a
+S09,neighborhoods,2026-01-21T18:01:28Z,2026-12-24T01:36:41Z,City of Boston / BPDA open data,observed,source_manifest,all,n/a
+S10,CENSUS2020_BLK_BG_TRCT,"Tue, 24 Jan 2023 07:42:04 GMT",2026-12-24T01:40:27Z,"MassGIS (Census 2020): public, attribution required",observed,source_manifest,all,n/a
+S11,massachusetts,"Thu, 24 Dec 2026 00:47:26 GMT",2026-12-24T01:48:34Z,"OpenStreetMap contributors, ODbL 1.0; attribution required",observed,source_manifest,all,n/a
+S12,parcels_fy26,,2026-12-24T01:49:38Z,City of Boston / BPDA open data; owner names never exported,observed,source_manifest,all,n/a
+S13,zoning_subdistricts,,2026-12-24T01:50:10Z,City of Boston / BPDA open data,observed,source_manifest,all,n/a
+S16,townssurvey_shp,"Mon, 20 May 2024 19:20:35 GMT",2026-12-24T05:09:05Z,"MassGIS: public, attribution required",observed,source_manifest,all,n/a
+S17,wac_2008,"Fri, 31 Mar 2023 02:14:02 GMT",2026-12-24T10:20:05Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2009,"Fri, 31 Mar 2023 02:14:02 GMT",2026-12-24T10:20:06Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2010,"Fri, 31 Mar 2023 02:14:02 GMT",2026-12-24T10:20:06Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2011,"Fri, 31 Mar 2023 02:14:02 GMT",2026-12-24T10:20:08Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2012,"Fri, 31 Mar 2023 02:14:02 GMT",2026-12-24T10:20:10Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2013,"Fri, 31 Mar 2023 02:14:03 GMT",2026-12-24T10:20:11Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2014,"Fri, 31 Mar 2023 02:14:03 GMT",2026-12-24T10:20:13Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2015,"Fri, 31 Mar 2023 02:14:03 GMT",2026-12-24T10:20:14Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2016,"Fri, 31 Mar 2023 02:14:04 GMT",2026-12-24T10:20:16Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2017,"Fri, 31 Mar 2023 02:14:04 GMT",2026-12-24T10:20:17Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2018,"Fri, 31 Mar 2023 02:14:05 GMT",2026-12-24T10:20:19Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2019,"Fri, 31 Mar 2023 02:14:05 GMT",2026-12-24T10:20:20Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2020,"Fri, 31 Mar 2023 02:14:05 GMT",2026-12-24T10:20:22Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2021,"Wed, 01 Nov 2023 16:16:16 GMT",2026-12-24T10:20:23Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2022,"Thu, 03 Oct 2024 13:27:30 GMT",2026-12-24T10:20:25Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2023,"Wed, 03 Dec 2025 12:32:57 GMT",2026-12-24T10:20:26Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S17,wac_2024,"Wed, 14 Oct 2026 17:57:55 GMT",2026-12-24T10:20:28Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S18,ma_xwalk,"Wed, 14 Oct 2026 17:58:05 GMT",2026-12-24T01:37:55Z,U.S. Census Bureau LEHD: public domain,observed,source_manifest,all,n/a
+S19,Geos20245YR,"Thu, 22 Jan 2026 12:15:04 GMT",2026-12-24T09:50:45Z,U.S. Census Bureau: public domain,observed,source_manifest,all,n/a
+S19,acsdt5y2024-b08301,"Thu, 29 Jan 2026 12:41:16 GMT",2026-12-24T09:50:41Z,U.S. Census Bureau: public domain,observed,source_manifest,all,n/a
+S19,acsdt5y2024-b25002,"Thu, 29 Jan 2026 13:08:49 GMT",2026-12-24T09:50:43Z,U.S. Census Bureau: public domain,observed,source_manifest,all,n/a
+S19,acsdt5y2024-b25010,"Thu, 29 Jan 2026 13:09:42 GMT",2026-12-24T09:50:42Z,U.S. Census Bureau: public domain,observed,source_manifest,all,n/a
+S23,archive_index,"Tue, 22 Dec 2026 23:20:00 GMT",2026-12-24T01:38:01Z,MassDOT/MBTA developer license; attribution,observed,source_manifest,all,n/a
+S23,gtfs_feed,20250925,2026-12-24T01:38:02Z,MassDOT/MBTA developer license; attribution,observed,source_manifest,all,n/a
+S24,GSE_by_year,,2026-12-24T01:50:41Z,MassDOT/MBTA open data,observed,source_manifest,all,n/a
+S27,bp_counts,"Mon, 21 Aug 2023 18:00:20 GMT",2026-12-24T01:38:04Z,Boston Region MPO (CTPS) public data,observed,source_manifest,all,n/a
+S27,ctps_bp_count_locations_pt,"Fri, 11 Aug 2023 13:18:25 GMT",2026-12-24T01:38:05Z,Boston Region MPO (CTPS) public data,observed,source_manifest,all,n/a
+S31,article80,2026-12-04T23:02:24Z,2026-12-24T10:59:16Z,City of Boston / BPDA open data,observed,source_manifest,all,n/a
+S32,colleges,"Fri, 23 Oct 2026 05:45:05 GMT",2026-12-24T07:17:58Z,"MassGIS: public, attribution required",observed,source_manifest,all,n/a
+S34,hospitals,"Fri, 21 Aug 2026 22:13:19 GMT",2026-12-24T07:17:59Z,"MassGIS: public, attribution required",observed,source_manifest,all,n/a

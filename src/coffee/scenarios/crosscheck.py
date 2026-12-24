@@ -86,7 +86,7 @@ def pairs_to_audit(con) -> list[dict]:
     return out
 
 
-def write_xlsx(con, pairs: list[dict]) -> dict:
+def write_xlsx(con, pairs: list[dict], path=None) -> dict:
     """One sheet per pair: origins newly reached by either site, 0/1 flags, Excel formulas."""
     from openpyxl import Workbook
 
@@ -129,15 +129,15 @@ def write_xlsx(con, pairs: list[dict]) -> dict:
         ws.cell(r + 3, 1, "overlap (A + B - union)")
         ws.cell(r + 3, 2, f"=B{r}+B{r + 1}-B{r + 2}")
         cells[k] = (f"pair{k}", r + 2, n)
-    wb.save(XLSX)
+    wb.save(path or XLSX)
     return cells
 
 
-def excel_recalc(cells: dict) -> dict:
+def excel_recalc(cells: dict, path=None) -> dict:
     """Open the workbook in Excel (hidden), recalculate, save, and read the union cells."""
     ps = ROOT / "scripts" / "excel_recalc.ps1"
     spec = ";".join(f"{s}!B{r}" for s, r, _ in cells.values())
-    out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-File", str(ps), str(XLSX), spec],
+    out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-File", str(ps), str(path or XLSX), spec],
                          capture_output=True, text=True, timeout=300)  # fmt: skip
     if out.returncode != 0:
         raise RuntimeError(f"Excel recalculation failed: {out.stderr.strip()[:500]}")

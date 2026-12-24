@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -226,6 +227,16 @@ def add_metric(
     )
 
 
+PRESIGNED = re.compile(r"\?[^\s|\"']*X-Amz-[^\s|\"']*")
+
+
+def public_url(u):
+    """[D68] A URL as it may appear in committed files: a presigned query string (X-Amz-*,
+    the data host's short-lived signed link) is removed, so no host credential ID or signature
+    is published."""
+    return PRESIGNED.sub("?[presigned query removed]", u) if isinstance(u, str) else u
+
+
 def export_manifest(con: duckdb.DuckDBPyConnection, path: Path) -> int:
     """Write the manifest to CSV for the repo (paths and hashes only, no data)."""
     cur = con.execute(
@@ -238,7 +249,11 @@ def export_manifest(con: duckdb.DuckDBPyConnection, path: Path) -> int:
     with open(path, "w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh, lineterminator="\n")
         writer.writerow([d[0] for d in cur.description])
-        writer.writerows(rows)
+        cols = [d[0] for d in cur.description]
+        iu, ir = cols.index("url"), cols.index("resource")
+        writer.writerows(
+            [[public_url(v) if i in (iu, ir) else v for i, v in enumerate(r)] for r in rows]
+        )
     return len(rows)
 
 

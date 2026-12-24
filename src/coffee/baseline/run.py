@@ -123,6 +123,23 @@ def step_metrics(cfg, con, run_id: str) -> dict:
     # detour leader per neighborhood (2-minute budget, primary set)
     det = _detour_by_hood(o, od, ot, dt, doors, ent_station)
     q3 = q3.merge(det, on="neighborhood", how="left")
+    # register the signature and Q2 numbers so public outputs trace to a metric ID (Phase 6)
+    for s_, sg in sig.items():
+        for w in ("pop", "jobs"):
+            base = sg[w]["eligible_weight"]
+            for b in mt.BRANDS:
+                for bu, share in sg[w][b].items():
+                    add_metric(con, f"sig_detour_{b.lower()}_{s_}_{w}_{bu}", share, run_id=run_id,
+                               label="modeled", unit="share", numerator=share * base if share == share else None,
+                               denominator=base, scenario="phase4_base", universe=w,
+                               query="coffee.baseline.metrics.signature (extra walk via the brand door to the "
+                                     "origin's nearest rapid-transit entrance)")  # fmt: skip
+    for (s_, w, ext), e in q2.items():
+        for part in ("lead", "extra_stores", "placement"):
+            add_metric(con, f"q2_{part}_{s_}_{w}_{ext}", e[part], run_id=run_id, label="modeled",
+                       unit=w, denominator=float(o[w].sum()), scenario="phase4_base", universe=w,
+                       query="coffee.baseline.metrics.equal_footprint (1,000 seeded draws)",
+                       limitation=f"larger {e['larger']}, k = {e['k']}")  # fmt: skip
     # diagnostics
     diag = diagnostics(con, o, od, doors, t0)
     # mart

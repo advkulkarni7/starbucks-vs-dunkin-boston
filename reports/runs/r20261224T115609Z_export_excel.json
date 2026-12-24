@@ -1,0 +1,77 @@
+{
+  "run_id": "r20261224T115609Z",
+  "checks": [
+    {
+      "check": "pair Dunkin best (unconstrained)",
+      "excel": 3.4026147053370654,
+      "sql": 3.4026147053370654,
+      "python": 3.4026147053370623,
+      "agree": true
+    },
+    {
+      "check": "pair Dunkin best (distinct_corridors)",
+      "excel": 3.4026147053370654,
+      "sql": 3.4026147053370654,
+      "python": 3.4026147053370623,
+      "agree": true
+    },
+    {
+      "check": "pair Dunkin naive top two",
+      "excel": 3.4026147053370654,
+      "sql": 3.4026147053370654,
+      "python": 3.4026147053370623,
+      "agree": true
+    },
+    {
+      "check": "pair Starbucks best (unconstrained)",
+      "excel": 4.352865316793202,
+      "sql": 4.352865316793203,
+      "python": 4.352865316793201,
+      "agree": true
+    },
+    {
+      "check": "pair Starbucks best (distinct_corridors)",
+      "excel": 4.352865316793202,
+      "sql": 4.352865316793203,
+      "python": 4.352865316793201,
+      "agree": true
+    },
+    {
+      "check": "pair Starbucks naive top two",
+      "excel": 2.4997544186342333,
+      "sql": 2.4997544186342338,
+      "python": 2.499754418634231,
+      "agree": true
+    },
+    {
+      "check": "city share",
+      "excel": 0.5227648461400711,
+      "sql": 0.5227648461400711,
+      "python": 0.5227648461400702,
+      "agree": true
+    },
+    {
+      "check": "city residents reached",
+      "excel": 353204.5,
+      "sql": 353204.5,
+      "python": 353204.5,
+      "agree": true
+    },
+    {
+      "check": "Dorchester share",
+      "excel": 0.3180653453512456,
+      "sql": 0.3180653453512456,
+      "python": 0.3180653453512456,
+      "agree": true
+    },
+    {
+      "check": "residents lost without outlet removal:",
+      "excel": 0.0,
+      "sql": 12998.0,
+      "python": 12998.0,
+      "agree": false
+    }
+  ],
+  "all_agree": false,
+  "workbook": "06_crosscheck.xlsx"
+}

@@ -1,0 +1,17 @@
+{
+  "run_id": "r20261224T114402Z",
+  "docs": {
+    "documents": 5,
+    "numbers_checked": 119,
+    "problems": [
+      "docs/technical_appendix.md: untraced number 26986",
+      "docs/technical_appendix.md: untraced number 4326",
+      "docs/technical_appendix.md: untraced number 6"
+    ]
+  },
+  "extracts": {
+    "files": 14,
+    "problems": []
+  },
+  "pass": false
+}

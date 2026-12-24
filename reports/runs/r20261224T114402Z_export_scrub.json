@@ -1,0 +1,45 @@
+{
+  "run_id": "r20261224T114402Z",
+  "names_checked": 8,
+  "tree": {
+    "files_scanned": 425,
+    "name_hits": {},
+    "email_hits": {
+      "config/benchmark_checks.json": 1,
+      "reports/01_gate_report.md": 1,
+      "reports/01_ml_feasibility.md": 1
+    },
+    "secret_hits": {
+      "reports/01_license_audit.md": 1,
+      "reports/source_manifest.csv": 7
+    },
+    "forbidden_tracked": [
+      "data/interim/.gitkeep",
+      "data/marts/.gitkeep",
+      "data/raw/.gitkeep"
+    ]
+  },
+  "public_data": {
+    "files": 15,
+    "name_hits": {},
+    "email_or_phone_hits": {},
+    "owner_like_columns": {},
+    "attribution_missing": []
+  },
+  "history": {
+    "commits": 63,
+    "commits_with_names": 6,
+    "commits_with_secret_pattern": 3,
+    "commit_messages_with_names": 0,
+    "distinct_author_emails": 1,
+    "oldest_clean_needed": []
+  },
+  "rewrite_plan": {
+    "replacements": 8,
+    "file": "data/interim/scrub/replace_text.txt",
+    "run": false
+  },
+  "public_data_pass": true,
+  "tree_pass": false,
+  "history_pass": false
+}

@@ -13,10 +13,7 @@ import sys
 from coffee import __version__
 from coffee.inventory import STEPS as INVENTORY_STEPS
 
-LATER = {
-    "project": 5,
-    "export": 6,
-}
+LATER: dict[str, int] = {}  # every planned command is built ("project" became "scenarios", Phase 5)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -85,6 +82,12 @@ def build_parser() -> argparse.ArgumentParser:
     scen.add_argument("--config", default="config/boston.json", help="path to boston.json")
     scen.add_argument("--steps", default="all", help="comma list of Phase 5 steps (default all)")
 
+    exp = sub.add_parser(
+        "export", help="Phase 6: metrics, public extracts, documents, trace and scrub checks"
+    )
+    exp.add_argument("--config", default="config/boston.json", help="path to boston.json")
+    exp.add_argument("--steps", default="all", help="comma list of Phase 6 steps (default all)")
+
     for name, phase in LATER.items():
         cmd = sub.add_parser(name, help=f"built in Phase {phase}")
         cmd.add_argument("rest", nargs=argparse.REMAINDER)
@@ -99,6 +102,10 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.command == "export":
+        from coffee.export.run import main as run_export
+
+        return run_export(args)
     if args.command == "scenarios":
         from coffee.scenarios.run import main as run_scenarios
 

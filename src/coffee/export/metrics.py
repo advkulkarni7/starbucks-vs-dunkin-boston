@@ -1,0 +1,212 @@
+"""Phase 6A: register the headline Phase 2 to Phase 5 numbers in `report_metric` [D51, D68].
+
+Each metric names its query: SQL over the warehouse, or the run log and key of the Python step
+that computed it. Labels follow the honesty rules: observed counts, modeled outputs, projected
+scenarios. Registered by the automated process, not human-reviewed (D51).
+"""
+
+from __future__ import annotations
+
+import json
+
+from coffee import ROOT
+
+RUNS = ROOT / "reports" / "runs"
+
+
+def latest_log(step: str) -> tuple[str, dict]:
+    """The newest successful run log for a step (file name, payload)."""
+    for path in sorted(RUNS.glob(f"*_{step}.json"), reverse=True):
+        d = json.loads(path.read_text(encoding="utf-8"))
+        if d.get("status") != "failed":
+            return path.name, d
+    raise FileNotFoundError(f"no successful run log for {step}")
+
+
+def _dig(d, keys: str):
+    for k in keys.split("."):
+        d = d[int(k)] if isinstance(d, list) else d[k]
+    return d
+
+
+SQL = [  # (metric_id, label, unit, scenario, universe, sql)
+    ("out_licensed_total", "observed", "outlets", "phase2", "all",
+     "SELECT COUNT(*) FROM dim_outlet WHERE license_id IS NOT NULL"),
+    ("out_evidence_only_total", "observed", "outlets", "phase2", "all",
+     "SELECT COUNT(*) FROM dim_outlet WHERE license_id IS NULL"),
+    ("out_primary_dunkin", "observed", "outlets", "phase2", "Dunkin",
+     "SELECT COUNT(*) FROM dim_outlet WHERE eligible_primary AND brand = 'Dunkin'"),
+    ("out_primary_starbucks", "observed", "outlets", "phase2", "Starbucks",
+     "SELECT COUNT(*) FROM dim_outlet WHERE eligible_primary AND brand = 'Starbucks'"),
+    ("out_included_total", "observed", "outlets", "phase2", "all",
+     "SELECT COUNT(*) FROM dim_outlet WHERE eligible_secondary"),
+    ("inv_records_dispositioned", "observed", "records", "phase2", "all",
+     "SELECT COUNT(*) FROM idn_disposition"),
+    ("cand_total", "modeled", "candidates", "phase5", "all", "SELECT COUNT(*) FROM cand_point"),
+    ("cand_corridors", "modeled", "corridors", "phase5", "all",
+     "SELECT COUNT(DISTINCT corridor_id) FROM cand_point"),
+    ("opt_robust_dunkin", "modeled", "corridors", "phase5", "Dunkin",
+     "SELECT COUNT(*) FROM opt_robust WHERE brand = 'Dunkin' AND label = 'robust'"),
+    ("opt_robust_starbucks", "modeled", "corridors", "phase5", "Starbucks",
+     "SELECT COUNT(*) FROM opt_robust WHERE brand = 'Starbucks' AND label = 'robust'"),
+    ("opt_best_runs_2020_dunkin", "modeled", "runs of 90", "phase5", "Dunkin",
+     "SELECT MAX(runs_2020) FROM opt_robust WHERE brand = 'Dunkin'"),
+    ("opt_best_runs_modeled_dunkin", "modeled", "runs of 90", "phase5", "Dunkin",
+     "SELECT MAX(runs_modeled) FROM opt_robust WHERE brand = 'Dunkin'"),
+    ("opt_best_runs_2020_starbucks", "modeled", "runs of 90", "phase5", "Starbucks",
+     "SELECT MAX(runs_2020) FROM opt_robust WHERE brand = 'Starbucks'"),
+    ("opt_best_runs_modeled_starbucks", "modeled", "runs of 90", "phase5", "Starbucks",
+     "SELECT MAX(runs_modeled) FROM opt_robust WHERE brand = 'Starbucks'"),
+]  # fmt: skip
+
+TABLES = ("dim_outlet", "idn_disposition", "net_point", "od_access", "od_transit", "mart_origin_access",
+          "pred_population", "pred_foot_traffic", "cand_point", "cand_gain", "pred_survival", "pred_suitability",
+          "proj_sales", "proj_growth", "opt_runs", "mart_candidate_card")  # fmt: skip
+
+PICK_SQL = (
+    """SELECT {col} FROM mart_candidate_card WHERE brand = '{b}' AND role = 'base-setting pick'"""
+)
+
+LOGS = [  # (metric_id, label, unit, scenario, universe, step, key)
+    ("surv_cindex_cox", "modeled", "C-index", "phase5", "all", "scenarios_survival", "scores.cox.c_index"),
+    ("surv_cindex_km", "modeled", "C-index", "phase5", "all", "scenarios_survival", "scores.km.c_index"),
+    ("surv_cindex_rsf", "modeled", "C-index", "phase5", "all", "scenarios_survival", "scores.rsf.c_index"),
+    ("surv_events", "observed", "closures", "phase5", "all", "scenarios_survival", "events"),
+    ("surv_observed_openings", "observed", "stores", "phase5", "all", "scenarios_survival", "observed_openings"),
+    ("suit_auc_dunkin", "modeled", "AUC", "phase5", "Dunkin", "scenarios_suitability", "Dunkin.auc_model"),
+    ("suit_auc_base_dunkin", "modeled", "AUC", "phase5", "Dunkin", "scenarios_suitability", "Dunkin.auc_baseline"),
+    ("suit_auc_starbucks", "modeled", "AUC", "phase5", "Starbucks", "scenarios_suitability", "Starbucks.auc_model"),
+    ("suit_auc_base_starbucks", "modeled", "AUC", "phase5", "Starbucks", "scenarios_suitability",
+     "Starbucks.auc_baseline"),
+    ("pop_mae_model", "modeled", "residents per block", "phase4", "all", "models_population", "model.mae"),
+    ("pop_mae_baseline_a", "modeled", "residents per block", "phase4", "all", "models_population",
+     "baseline_a.mae"),
+    ("pair_best_dunkin", "modeled", "score", "phase5", "Dunkin", "scenarios_optimize",
+     "Dunkin.best_pair_access.unconstrained.score"),
+    ("pair_naive_dunkin", "modeled", "score", "phase5", "Dunkin", "scenarios_optimize", "Dunkin.baselines.naive_top_two"),
+    ("pair_best_starbucks", "modeled", "score", "phase5", "Starbucks", "scenarios_optimize",
+     "Starbucks.best_pair_access.unconstrained.score"),
+    ("pair_naive_starbucks", "modeled", "score", "phase5", "Starbucks", "scenarios_optimize",
+     "Starbucks.baselines.naive_top_two"),
+    ("pairs_enumerated", "modeled", "pairs per brand", "phase5", "all", "scenarios_optimize", "Dunkin.pairs_enumerated"),
+    ("pick_top_runs_dunkin", "modeled", "runs of 180", "phase5", "Dunkin", "scenarios_optimize",
+     "Dunkin.pick_is_top_in_runs"),
+    ("pick_top_runs_starbucks", "modeled", "runs of 180", "phase5", "Starbucks", "scenarios_optimize",
+     "Starbucks.pick_is_top_in_runs"),
+    ("early_people_dunkin", "modeled", "residents", "phase5_hours_desk", "Dunkin", "scenarios_hours",
+     "earlier_opening.Dunkin.best_earlier_opening.people"),
+    ("early_new_store_people_dunkin", "modeled", "residents", "phase5_hours_desk", "Dunkin", "scenarios_hours",
+     "earlier_opening.Dunkin.new_store_people_same_hour"),
+    ("early_people_starbucks", "modeled", "residents", "phase5_hours_desk", "Starbucks", "scenarios_hours",
+     "earlier_opening.Starbucks.best_earlier_opening.people"),
+    ("early_new_store_people_starbucks", "modeled", "residents", "phase5_hours_desk", "Starbucks", "scenarios_hours",
+     "earlier_opening.Starbucks.new_store_people_same_hour"),
+    ("hours_parsed", "observed", "outlets", "phase5_hours_desk", "all", "scenarios_hours", "parsed"),
+    ("hours_in_scope", "observed", "outlets", "phase5_hours_desk", "all", "scenarios_hours", "outlets"),
+    ("longwood_0630_with", "modeled", "residents", "phase5_hours_desk", "Longwood", "scenarios_hours",
+     "longwood_0630.with_institutional"),
+    ("longwood_0630_without", "modeled", "residents", "phase5_hours_desk", "Longwood", "scenarios_hours",
+     "longwood_0630.without_institutional"),
+    ("corr_k", "modeled", "types", "phase5", "all", "scenarios_corridors", "k"),
+    ("ft_spearman_ltwo", "modeled", "Spearman", "phase4", "all", "models_foot_traffic", "cv.model.spearman"),
+    ("ft_spearman_ltwo_baseline", "modeled", "Spearman", "phase4", "all", "models_foot_traffic", "cv.baseline.spearman"),
+    ("ft_spearman_boston", "modeled", "Spearman", "phase4", "Boston", "models_foot_traffic",
+     "boston_test.model.spearman"),
+    ("ft_locations", "observed", "count locations", "phase4", "all", "models_foot_traffic", "locations"),
+    ("jobs_top_block_allston", "observed", "jobs", "phase5", "O-250250008071004", "scenarios_assemble",
+     "Starbucks.jobs_concentration.set_aside.1.jobs"),
+    ("sales_top_site_one_block_share", "observed", "share", "phase5", "all", "scenarios_assemble",
+     "Starbucks.jobs_concentration.top_sales_site.largest_block_share"),
+    ("growth_city_p10", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p10"),
+    ("growth_city_p50", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p50"),
+    ("growth_city_p90", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p90"),
+    ("corr_ari", "modeled", "ARI", "phase5", "all", "scenarios_corridors", "stability_ari_median"),
+]  # fmt: skip
+
+
+def register(con, run_id: str) -> dict:
+    from coffee.governance import add_metric
+
+    n = 0
+    for mid, label, unit, scen, uni, sql in SQL:
+        v = con.execute(sql).fetchall()[0][0]
+        add_metric(con, mid, None if v is None else float(v), run_id=run_id, label=label, unit=unit,
+                   scenario=scen, universe=uni, query=" ".join(sql.split()))  # fmt: skip
+        n += 1
+    for t in TABLES:
+        sql = f"SELECT COUNT(*) FROM {t}"
+        add_metric(con, f"rows_{t}", float(con.execute(sql).fetchall()[0][0]), run_id=run_id, label="observed",
+                   unit="rows", scenario="phase6_export", universe=t, query=sql)  # fmt: skip
+        n += 1
+    for b in ("Dunkin", "Starbucks"):
+        for col, mid, unit, label in (
+            ("new_residents_10min_modeled", "pick_new_residents", "residents", "modeled"),
+            ("new_jobs_10min_modeled", "pick_new_jobs", "jobs", "modeled"),
+            ("neither_residents_modeled", "pick_neither_residents", "residents", "modeled"),
+            ("net_sales_p10_projected", "pick_sales_p10", "USD a year" if b == "Starbucks" else "index", "projected"),
+            ("net_sales_p50_projected", "pick_sales_p50", "USD a year" if b == "Starbucks" else "index", "projected"),
+            ("net_sales_p90_projected", "pick_sales_p90", "USD a year" if b == "Starbucks" else "index", "projected"),
+        ):  # fmt: skip
+            sql = PICK_SQL.format(col=col, b=b)
+            v = con.execute(sql).fetchall()[0][0]
+            add_metric(con, f"{mid}_{b.lower()}", None if v is None else float(v), run_id=run_id, label=label,
+                       unit=unit, scenario="phase5_base", universe=b, query=" ".join(sql.split()))  # fmt: skip
+            n += 1
+    # the pair comparison in residents (union of 2020 residents newly within 10 minutes)
+    for b in ("Dunkin", "Starbucks"):
+        _, opt = latest_log("scenarios_optimize")
+        best = opt[b]["best_pair_access"]["unconstrained"]["pair"]
+        naive = con.execute(f"""SELECT candidate_id FROM cand_rank WHERE brand = '{b}'
+                                ORDER BY score_a50 DESC LIMIT 2""").df()["candidate_id"].tolist()  # fmt: skip
+        for tag, pair in (("best", best), ("naive", naive)):
+            sql = f"""SELECT SUM(m.pop) FROM mart_origin_access m WHERE m.point_id IN (
+                        SELECT origin_id FROM cand_catchment WHERE total_s <= 600
+                          AND candidate_id IN ('{pair[0]}', '{pair[1]}'))
+                        AND NOT (coalesce(m.t_{b.lower()}_primary_set, 1e18) <= 600)"""
+            v = con.execute(sql).fetchall()[0][0]
+            add_metric(con, f"pair_{tag}_residents_{b.lower()}", float(v or 0), run_id=run_id, label="modeled",
+                       unit="residents", scenario="phase5_base", universe=b, query=" ".join(sql.split()))  # fmt: skip
+            n += 1
+    for b in ("dunkin", "starbucks"):
+        v = con.execute(f"""SELECT MAX(value) FILTER (WHERE metric_id = 'pair_best_residents_{b}')
+                                 - MAX(value) FILTER (WHERE metric_id = 'pair_naive_residents_{b}')
+                            FROM report_metric WHERE run_id = ?""", [run_id]).fetchall()[0][0]  # fmt: skip
+        add_metric(con, f"pair_gain_residents_{b}", float(v), run_id=run_id, label="modeled", unit="residents",
+                   scenario="phase5_base", universe=b,
+                   query="pair_best_residents minus pair_naive_residents (same run)")  # fmt: skip
+        n += 1
+    for mid, label, unit, scen, uni, step, key in LOGS:
+        name, d = latest_log(step)
+        v = _dig(d, key)
+        add_metric(con, mid, None if v is None else float(v), run_id=run_id, label=label, unit=unit,
+                   scenario=scen, universe=uni, query=f"run log reports/runs/{name}: {key}")  # fmt: skip
+        n += 1
+    # counts that the documents would otherwise spell out in words
+    oname, opt = latest_log("scenarios_optimize")
+    aname, asm = latest_log("scenarios_assemble")
+    for b in ("Dunkin", "Starbucks"):
+        add_metric(con, f"reversal_changes_{b.lower()}", float(len(opt[b]["reversal_single_changes"])),
+                   run_id=run_id, label="modeled", unit="single setting changes", scenario="phase5_grid", universe=b,
+                   query=f"run log reports/runs/{oname}: len({b}.reversal_single_changes)")  # fmt: skip
+        sa = asm[b]["jobs_concentration"]["set_aside"]
+        add_metric(con, f"jobs_set_aside_pick_changes_{b.lower()}", float(sum(x["pick_changes"] for x in sa)),
+                   run_id=run_id, label="modeled", unit=f"of {len(sa)} blocks", scenario="phase5_diagnostic",
+                   universe=b, query=f"run log reports/runs/{aname}: sum({b}.jobs_concentration.set_aside.pick_changes)")  # fmt: skip
+        n += 2
+    # the top projected-sales site (both brands share the candidate set)
+    for b in ("Dunkin", "Starbucks"):
+        for q in ("p10", "p50", "p90"):
+            sql = f"""SELECT net_{q} FROM proj_sales WHERE brand = '{b}' ORDER BY net_p50 DESC LIMIT 1"""
+            v = con.execute(sql).fetchall()[0][0]
+            add_metric(con, f"sales_top_{q}_{b.lower()}", float(v), run_id=run_id, label="projected",
+                       unit="USD a year" if b == "Starbucks" else "index", scenario="phase5_sales",
+                       universe=b, query=" ".join(sql.split()))  # fmt: skip
+            n += 1
+    return {"metrics_registered": n}
+
+
+def latest_values(con) -> dict[str, dict]:
+    """The newest row per metric ID (scenario, geography and universe kept with it)."""
+    df = con.execute("""SELECT * FROM report_metric
+                        QUALIFY row_number() OVER (PARTITION BY metric_id ORDER BY run_id DESC) = 1""").df()
+    return {r["metric_id"]: r for r in df.to_dict("records")}

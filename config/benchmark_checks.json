@@ -51,7 +51,7 @@
       "evidence": "inferred from session notes in the file",
       "urls": ["https://www.ctps.org/bike-ped-counts-app"],
       "status": "inferred, not documented",
-      "next_step": "Confirm the codebook with the Boston Region MPO ((the data contact listed at www.ctps.org)) before Phase 4."
+      "next_step": "Confirm the codebook with the Boston Region MPO (the data contact listed at www.ctps.org) before Phase 4."
     }
   ]
 }

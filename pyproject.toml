@@ -26,6 +26,7 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 "src/coffee/baseline/*.py" = ["E501"]
 "src/coffee/models/*.py" = ["E501"]
 "src/coffee/scenarios/*.py" = ["E501"]
+"src/coffee/export/*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

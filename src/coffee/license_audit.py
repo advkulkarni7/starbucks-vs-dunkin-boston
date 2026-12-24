@@ -21,6 +21,7 @@ from coffee.governance import (
     add_metric,
     latest_accepted,
     now_utc,
+    public_url,
 )
 from coffee.sqlrun import run_sql_file
 
@@ -340,7 +341,7 @@ def write_report(a: dict, path: Path, run_id: str) -> None:
         "",
         "| Field | Value |",
         "| --- | --- |",
-        f"| Source | {lic['url']} |",
+        f"| Source | {public_url(lic['url'])} |",
         f"| CKAN resource | `{lic['resource']}` (resolved at run time) |",
         f"| Resource last modified | {lic['source_date']} |",
         f"| Retrieved (UTC) | {lic['fetched_utc']} |",
