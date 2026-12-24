@@ -120,6 +120,12 @@ def _logan(cfg, con, run_id, args):
     return run_logan(cfg, con, run_id, args)
 
 
+def _resolve(cfg, con, run_id, args):
+    from coffee.identity.resolve import run_resolve
+
+    return run_resolve(cfg, con, run_id, args)
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
 BUILT: dict[str, Callable] = {
     "normalize": _normalize,
@@ -130,6 +136,7 @@ BUILT: dict[str, Callable] = {
     "parcels": _parcels,
     "decisions": _decisions,
     "logan": _logan,
+    "resolve": _resolve,
     "match": _match,
 }
 
