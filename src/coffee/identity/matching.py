@@ -279,6 +279,7 @@ def run_match(
             query="coffee.identity.training",
         )
     log_labeled_mlflow(run_id, summary)
+    summary["history"] = record_evaluation(run_id, summary, field)
     for k, v in (
         ("precision", rule["unweighted"]["precision"]),
         ("recall", rule["unweighted"]["recall"]),
@@ -454,8 +455,9 @@ def _comparison_lines(s: dict) -> list[str]:
             "dropped**; the rule orders the review queue."
         ),
         "",
-        f"Sensitivity: if T39 and T47 (the two far-apart test matches that the parcel rule would "
-        f"make unsure) were left out, {z['pairs']} pairs: rule F1 {_f(z['rule']['f1'])}, Splink "
+        f"Sensitivity: if T39 and T47 (the two far-apart test matches, which D47 reads as unsure: "
+        f"different parcels) were left out, {z['pairs']} pairs: rule F1 {_f(z['rule']['f1'])}, "
+        "Splink "
         f"F1 {_f(z['splink']['f1'])}, logistic F1 {_f(z['logistic']['f1'])}. The test labels are "
         "unchanged: they are yours, and changing them after scoring would bias the comparison.",
     ]
@@ -514,14 +516,17 @@ def write_card(s: dict, run_id: str) -> None:
         "non_match when they name different gates or terminals; unsure otherwise. License points "
         "at Logan are shared terminal points, so distance proves nothing there; Logan pairs are "
         "left out of training, model scoring and auto-accept (review 7 decides).",
-        "- Far-apart rule (review 5): for a pair more than 75 m apart, including same-address "
-        "pairs, match only if both points sit on the same parcel (S12) and no third same-brand "
-        "record is on it; otherwise unsure. Applied to batch 2; the frozen test labels are not "
-        "changed.",
+        "- Far-apart rule, corrected (D47): a point on no parcel takes the nearest parcel "
+        "within 30 m; a second counter is signaled only by two or more same-brand licenses on "
+        "the parcel. Same brand on the same parcel with no such signal: match, even far apart or "
+        "with different house numbers; with the signal, or on different parcels: unsure. "
+        "Applied to batch 2 (12 labels changed); the frozen test labels are not changed.",
         "",
         "## Validation on the frozen test set",
         "",
         *_comparison_lines(s),
+        "",
+        *_history_lines(s),
         "",
         "## D45 auto-accept threshold (chosen on the test set, precision at least 0.95)",
         "",
@@ -558,6 +563,8 @@ def write_labeled_report(s: dict, run_id: str, report_dir: Path) -> None:
         "## Keep or drop against the rule baseline",
         "",
         *_comparison_lines(s),
+        "",
+        *_history_lines(s),
         "",
         "## D45 auto-accept threshold",
         "",
@@ -598,3 +605,71 @@ def log_labeled_mlflow(run_id: str, s: dict) -> None:
                 "labels": "AI-drafted, user-confirmed",
             }
         )
+
+
+EVALS = ROOT / "models" / "matching" / "evaluations.json"
+
+
+def record_evaluation(run_id: str, s: dict, field: Path) -> list[dict]:
+    """Append this evaluation to models/matching/evaluations.json (earlier results are kept)."""
+    import datetime as dt
+
+    hist = json.loads(EVALS.read_text(encoding="utf-8")) if EVALS.exists() else []
+    if any(h["run_id"] == run_id for h in hist):
+        return hist
+    notes = " ".join(
+        (r.get("notes") or "") for p in field.glob("review5_batch*.csv") for r in training._read(p)
+    )
+    rule = "D47 (corrected far-apart rule)" if "D47" in notes else "review 5 parcel rule"
+    c = s["comparison"]
+    hist.append(
+        {
+            "run_id": run_id,
+            "date": dt.date.today().isoformat(),
+            "test_pairs": c["pairs"],
+            "labeling_rule": rule,
+            "train_labels": s["lr_train"],
+            "f1": {
+                m: round(c[m]["f1"], 3) if c[m]["f1"] is not None else None
+                for m in ("rule", "splink", "logistic")
+            },
+            "best": s["best"],
+            "keep": s["keep"],
+            "note": (
+                "Second evaluation, after a correction to the labeling rule (D47: batch 2 "
+                "relabeled; test labels unchanged)."
+                if len(hist) == 1
+                else ""
+            ),
+        }
+    )
+    EVALS.write_text(json.dumps(hist, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return hist
+
+
+def _history_lines(s: dict) -> list[str]:
+    hist = s.get("history") or []
+    if not hist:
+        return []
+    lines = [
+        "## Evaluation history (every evaluation is kept)",
+        "",
+        "| Run | Labeling rule | Training labels | Test pairs | Rule F1 | Splink F1 | "
+        "Logistic F1 | Result |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
+    ]
+    for h in hist:
+        f = h["f1"]
+        lines.append(
+            f"| {h['run_id']} | {h['labeling_rule']} | {h['train_labels']} | "
+            f"{h['test_pairs']} | {f['rule']} | {f['splink']} | {f['logistic']} | "
+            f"{'kept' if h['keep'] else 'dropped'} ({h['best']}) |"
+        )
+    if len(hist) > 1:
+        lines += [
+            "",
+            "The second evaluation followed a correction to the labeling rule (D47): "
+            "batch 2 was relabeled and the model retrained once; the frozen test labels "
+            "did not change. The first result stays above for comparison.",
+        ]
+    return lines

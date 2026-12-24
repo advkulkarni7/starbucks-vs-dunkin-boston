@@ -1,0 +1,13 @@
+{
+  "run_id": "r20261224T071112Z",
+  "counts": {
+    "labeled_non_match": 69,
+    "review_6": 194,
+    "auto_reject": 417,
+    "auto_accept": 195,
+    "labeled_match": 55,
+    "review_7": 108,
+    "labeled_unsure": 26
+  },
+  "review6_lines": 194
+}

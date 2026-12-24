@@ -1,6 +1,6 @@
 # Model card: store matching (Phase 2 task 5)
 
-Last updated by run `r20261224T065645Z`. Status: **dropped (D17)**: the rule baseline orders the queue.
+Last updated by run `r20261224T070918Z`. Status: **kept**.
 
 ## Purpose
 
@@ -13,10 +13,10 @@ S01 licenses (snapshot 24 Dec 2026), Overture places release 2026-12-16.0, OpenS
 ## Labels and their provenance
 
 - Test set (review 4): 60 pairs frozen before any label; {'match': 22, 'non_match': 30, 'unsure': 8}. **These labels were drafted by AI and confirmed by the user**, entered via chat on 24 Dec 2026. Test metrics measure agreement with AI-drafted, user-confirmed labels, not independent hand labels.
-- Training (review 5, batches 1-2): {'unsure': 30, 'match': 21, 'non_match': 39}. Drafted by the automated process and confirmed by the user; every change from the draft is noted on its line.
+- Training (review 5, batches 1-2): {'unsure': 18, 'match': 33, 'non_match': 39}. Drafted by the automated process and confirmed by the user; every change from the draft is noted on its line.
 - Unsure labels are counted but enter no metric.
 - Logan rule (all reviews): match only when both records name the same gate or counter; non_match when they name different gates or terminals; unsure otherwise. License points at Logan are shared terminal points, so distance proves nothing there; Logan pairs are left out of training, model scoring and auto-accept (review 7 decides).
-- Far-apart rule (review 5): for a pair more than 75 m apart, including same-address pairs, match only if both points sit on the same parcel (S12) and no third same-brand record is on it; otherwise unsure. Applied to batch 2; the frozen test labels are not changed.
+- Far-apart rule, corrected (D47): a point on no parcel takes the nearest parcel within 30 m; a second counter is signaled only by two or more same-brand licenses on the parcel. Same brand on the same parcel with no such signal: match, even far apart or with different house numbers; with the signal, or on different parcels: unsure. Applied to batch 2 (12 labels changed); the frozen test labels are not changed.
 
 ## Validation on the frozen test set
 
@@ -26,15 +26,27 @@ Test pairs scored: 40 (sure labels, Logan pairs left out: the Logan rule decides
 | --- | ---: | ---: | ---: | ---: |
 | Rule: same brand within 75 m (baseline) | 1.000 | 0.909 | 0.952 (0.865–1.000) | 0.960 |
 | Splink Fellegi–Sunter, unsupervised | 0.633 | 0.864 | 0.731 (0.578–0.852) | 0.683 |
-| Logistic regression, 57 training labels | 1.000 | 0.909 | 0.952 (0.865–1.000) | 0.960 |
+| Logistic regression, 69 training labels | 0.955 | 0.955 | 0.955 (0.875–1.000) | 0.961 |
 
-**Keep or drop:** the better model is the logistic model; it **does not beat** the rule on F1, so under D17 it is **dropped and reported as dropped**; the rule orders the review queue.
+**Keep or drop:** the better model is the logistic model; it **beats** the rule on F1, so it is **kept**.
 
-Sensitivity: if T39 and T47 (the two far-apart test matches that the parcel rule would make unsure) were left out, 38 pairs: rule F1 1.000, Splink F1 0.708, logistic F1 1.000. The test labels are unchanged: they are yours, and changing them after scoring would bias the comparison.
+Sensitivity: if T39 and T47 (the two far-apart test matches, which D47 reads as unsure: different parcels) were left out, 38 pairs: rule F1 1.000, Splink F1 0.708, logistic F1 0.976. The test labels are unchanged: they are yours, and changing them after scoring would bias the comparison.
+
+## Evaluation history (every evaluation is kept)
+
+| Run | Labeling rule | Training labels | Test pairs | Rule F1 | Splink F1 | Logistic F1 | Result |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| r20261224T065645Z | review 5 parcel rule (later corrected by D47) | 57 | 40 | 0.952 | 0.731 | 0.952 | dropped (logistic) |
+| r20261224T070918Z | D47 (corrected far-apart rule) | 69 | 40 | 0.952 | 0.731 | 0.955 | kept (logistic) |
+
+The second evaluation followed a correction to the labeling rule (D47): batch 2 was relabeled and the model retrained once; the frozen test labels did not change. The first result stays above for comparison.
+
+Margin: the kept model and the rule differ on two test pairs. The model catches T39 (a real match 145 m apart) and wrongly matches T48 (283 vs 300 Longwood, two counters). In 4,000 paired resamples (seed 20261223) the model's F1 is higher in 53% of them, tied in 12% and lower in 35%: no clear advantage. Under D46 the kept model only orders the uncertain band; links are accepted and rejected by rule.
+
 
 ## D45 auto-accept threshold (chosen on the test set, precision at least 0.95)
 
-- logistic: 12 test pairs agree on house number and street (12 matches). Threshold 0.4312: 12 pairs above it, 12 true matches, precision 1.0.
+- logistic: 12 test pairs agree on house number and street (12 matches). Threshold 0.9007: 12 pairs above it, 12 true matches, precision 1.0.
 - splink: 12 test pairs agree on house number and street (12 matches). Threshold 0.9996: 12 pairs above it, 12 true matches, precision 1.0.
 
 The threshold is chosen and checked on the same 60 test pairs, so its precision is optimistic; the blind audit (20 accepted, 20 rejected links) checks it independently.

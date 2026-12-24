@@ -1,0 +1,32 @@
+[
+  {
+    "run_id": "r20261224T065645Z",
+    "date": "2026-12-24",
+    "test_pairs": 40,
+    "labeling_rule": "review 5 parcel rule (later corrected by D47)",
+    "train_labels": 57,
+    "f1": {
+      "rule": 0.952,
+      "splink": 0.731,
+      "logistic": 0.952
+    },
+    "best": "logistic",
+    "keep": false,
+    "note": "First evaluation. The logistic regression ties the rule (same predictions): dropped under D17."
+  },
+  {
+    "run_id": "r20261224T070918Z",
+    "date": "2026-12-24",
+    "test_pairs": 40,
+    "labeling_rule": "D47 (corrected far-apart rule)",
+    "train_labels": 69,
+    "f1": {
+      "rule": 0.952,
+      "splink": 0.731,
+      "logistic": 0.955
+    },
+    "best": "logistic",
+    "keep": true,
+    "note": "Second evaluation, after a correction to the labeling rule (D47: batch 2 relabeled; test labels unchanged)."
+  }
+]

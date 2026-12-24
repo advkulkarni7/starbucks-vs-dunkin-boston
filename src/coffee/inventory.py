@@ -16,7 +16,9 @@ STEPS: dict[str, int] = {
     "locators": 3,
     "geography": 4,
     "pairs": 5,
+    "parcels": 5,
     "match": 5,
+    "decisions": 6,
     "resolve": 6,
     "cases": 7,
     "entrances": 8,
@@ -62,6 +64,28 @@ def _match(cfg, con, run_id, args):
     return run_match(cfg, con, run_id, args)
 
 
+def _parcels(cfg, con, run_id, args):
+    from coffee.identity.parcels import run_parcels
+
+    return run_parcels(cfg, con, run_id, args)
+
+
+def _decisions(cfg, con, run_id, args):
+    from coffee.identity import decisions
+
+    out = decisions.run_decisions(cfg, con, run_id, args)
+    order = {
+        r[0]: r[1]
+        for r in con.execute(
+            "SELECT pair_id, match_probability FROM idn_pair_score "
+            "WHERE model = 'logistic_regression_v1'"
+        ).fetchall()
+    }
+    n = decisions.write_review6(con, decisions.ROOT_FIELD / "review6_uncertain_band.csv", order)
+    print(f"decisions: review 6 file: {n} lines -> field/review6_uncertain_band.csv")
+    return {**out, "review6_lines": n}
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
 BUILT: dict[str, Callable] = {
     "normalize": _normalize,
@@ -69,6 +93,8 @@ BUILT: dict[str, Callable] = {
     "locators": _locators,
     "geography": _geography,
     "pairs": _pairs,
+    "parcels": _parcels,
+    "decisions": _decisions,
     "match": _match,
 }
 
