@@ -81,9 +81,23 @@ def _decisions(cfg, con, run_id, args):
             "WHERE model = 'logistic_regression_v1'"
         ).fetchall()
     }
-    n = decisions.write_review6(con, decisions.ROOT_FIELD / "review6_uncertain_band.csv", order)
+    review6 = decisions.ROOT_FIELD / "review6_uncertain_band.csv"
+    n = decisions.write_review6(con, review6, order)
     print(f"decisions: review 6 file: {n} lines -> field/review6_uncertain_band.csv")
-    return {**out, "review6_lines": n}
+    out = {**out, "review6_lines": n}
+    if n == 0:  # review 6 carries the user's labels: queue D48 lines, build the blind audit
+        queue = decisions.ROOT_FIELD / "short_locator_queue.csv"
+        out["short_locator_queue_lines"] = decisions.write_locator_queue(con, review6, queue)
+        audit = decisions.build_blind_audit(
+            con,
+            decisions.ROOT_FIELD / "review11_blind_audit.csv",
+            decisions.ROOT / "data" / "interim" / "review" / "review11_blind_audit_key.csv",
+        )
+        out["blind_audit"] = {k: audit.get(k) for k in ("lines", "key_sha256")}
+        if audit["lines"]:
+            report = decisions.ROOT / "reports" / "02_review6.md"
+            decisions.write_review6_report(con, review6, queue, audit, report)
+    return out
 
 
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload

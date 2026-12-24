@@ -36,6 +36,19 @@ def run_parcels(cfg, con, run_id: str, args=None) -> dict:
         )
         raise RuntimeError(f"S12 read {n} of {s12['row_count']} features")
     build_record_parcels(con)
+    import zipfile
+
+    srcs = {}
+    for sid in ("S32", "S34"):
+        row = latest_accepted(con, sid, {"S32": "colleges", "S34": "hospitals"}[sid])
+        if row is None:
+            srcs[sid] = None
+            continue
+        shp = next(
+            n for n in zipfile.ZipFile(ROOT / row["path"]).namelist() if n.lower().endswith(".shp")
+        )
+        srcs[sid] = f"/vsizip/{(ROOT / row['path']).as_posix()}/{shp}"
+    build_campus_parcels(con, srcs["S32"], srcs["S34"])
     out = {
         r["how"] or "none": r["n"]
         for r in _rows(con, "SELECT how, COUNT(*) AS n FROM geo_record_parcel GROUP BY 1")
@@ -106,3 +119,38 @@ def d47(con, a_id: str, b_id: str) -> tuple[str, str]:
         "match",
         f"D47: same parcel ({a['full_address']}), {licenses} same-brand license on it{via}",
     )
+
+
+CAMPUS_HA = 2.0  # D48: a parcel larger than 2 ha counts as a venue parcel
+
+
+def build_campus_parcels(con, colleges_src: str | None, hospitals_src: str | None) -> None:
+    """[D48] Parcels that are a college or hospital (a S32 or S34 point lies on them, EPSG:26986)
+    or larger than 2 ha. One row per qualifying parcel with every reason that applies."""
+    parts = [
+        f"""SELECT gis_id, 'larger than {CAMPUS_HA:g} ha (' ||
+                        round(ST_Area(geom) / 1e4, 1) || ' ha)' AS reason
+                 FROM (SELECT gis_id, any_value(geom) AS geom FROM geo_parcel GROUP BY 1)
+                 WHERE ST_Area(geom) > {CAMPUS_HA * 1e4}"""
+    ]
+    if colleges_src:
+        parts.append(f"""SELECT p.gis_id, 'college: ' || c.COLLEGE AS reason
+                         FROM ST_Read('{colleges_src}') c
+                         JOIN geo_parcel p ON ST_Intersects(p.geom, c.geom)""")
+    if hospitals_src:
+        parts.append(f"""SELECT p.gis_id, 'hospital: ' || h.FACILITY_N AS reason
+                         FROM ST_Read('{hospitals_src}') h
+                         JOIN geo_parcel p ON ST_Intersects(p.geom, h.geom)""")
+    con.execute(f"""
+        CREATE OR REPLACE TABLE geo_campus_parcel AS
+        SELECT gis_id, string_agg(DISTINCT reason, '; ' ORDER BY reason) AS reasons
+        FROM ({" UNION ALL ".join(parts)}) GROUP BY 1""")
+
+
+def campus_reason(con, gis_id: str | None) -> str | None:
+    if gis_id is None:
+        return None
+    rows = con.execute(
+        "SELECT reasons FROM geo_campus_parcel WHERE gis_id = ?", [gis_id]
+    ).fetchall()
+    return rows[0][0] if rows else None

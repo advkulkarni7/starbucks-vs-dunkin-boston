@@ -296,17 +296,17 @@
       "license_note": "City of Boston / BPDA open data", "confirmed": "2026-12-23"
     },
     {
-      "id": "S32", "name": "MassGIS colleges and universities", "tier": "optional", "phases": [4, 5],
+      "id": "S32", "name": "MassGIS colleges and universities", "tier": "optional", "phases": [2, 4, 5],
       "vintage": "Metadata date", "used_for": "Features, campus checks",
-      "phase1": "later", "disables": "College proximity feature and campus checks",
+      "phase1": "download", "disables": "College proximity feature and campus checks",
       "access": {"method": "http", "files": [
         {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/colleges.zip", "name": "colleges.zip", "expect": "zip"}]},
       "license_note": "MassGIS: public, attribution required", "confirmed": "2026-12-23"
     },
     {
-      "id": "S34", "name": "MassGIS hospitals", "tier": "optional", "phases": [4, 5],
+      "id": "S34", "name": "MassGIS hospitals", "tier": "optional", "phases": [2, 4, 5],
       "vintage": "Metadata date", "used_for": "Features, Longwood case",
-      "phase1": "later", "disables": "Hospital proximity feature and the Longwood host list",
+      "phase1": "download", "disables": "Hospital proximity feature and the Longwood host list",
       "access": {"method": "http", "files": [
         {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/hospitals.zip", "name": "hospitals.zip", "expect": "zip"}]},
       "license_note": "MassGIS: public, attribution required", "confirmed": "2026-12-23"

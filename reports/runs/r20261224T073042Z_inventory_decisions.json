@@ -1,0 +1,18 @@
+{
+  "run_id": "r20261224T073042Z",
+  "counts": {
+    "labeled_non_match": 69,
+    "review_6": 194,
+    "auto_reject": 417,
+    "auto_accept": 195,
+    "labeled_match": 55,
+    "review_7": 108,
+    "labeled_unsure": 26
+  },
+  "review6_lines": 0,
+  "short_locator_queue_lines": 12,
+  "blind_audit": {
+    "lines": 40,
+    "key_sha256": "884f1b0dafb880c9310a5a6f39715ef7932deb305c6e104d66a4d79379fdd787"
+  }
+}

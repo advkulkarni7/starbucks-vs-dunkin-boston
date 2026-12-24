@@ -19,9 +19,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from coffee import ROOT
+from coffee import ROOT, SEED
 from coffee.identity import parcels as d47mod
 from coffee.identity.license_parse import franchisee_labels
+from coffee.identity.normalize import norm_text
 from coffee.identity.pairs import LABEL_COLS, _rows, _side
 
 GATE = re.compile(r"\bgate\s*([a-e])\s?(\d{1,2})\b|\b([a-e])(\d{1,2})\b", re.I)
@@ -116,6 +117,190 @@ def draft(con, a_id: str, b_id: str, pair: dict) -> tuple[str, str]:
     return "unsure", why + "; addresses differ or are missing"
 
 
+NEAR_M = 75  # D48: the test set found no false match within 75 m
+
+DIRECTIONS = {"e": "east", "w": "west", "n": "north", "s": "south"}
+STREET_TYPES = frozenset(
+    [
+        "st",
+        "street",
+        "ave",
+        "av",
+        "avenue",
+        "blvd",
+        "boulevard",
+        "rd",
+        "road",
+        "sq",
+        "square",
+        "pl",
+        "place",
+        "plz",
+        "plaza",
+        "pkwy",
+        "parkway",
+        "hwy",
+        "highway",
+        "ter",
+        "terrace",
+        "dr",
+        "drive",
+        "way",
+        "ct",
+        "ln",
+        "lane",
+        "row",
+        "cir",
+        "circle",
+    ]
+)
+BRAND_WORDS = re.compile(
+    r"\b(dunkin|donuts?|donut|starbucks|coffee|company|co|cafe|franchisee|dba|llc|inc|corp|at|the)"
+    r"\b|\d+"
+)
+
+
+def street_words(core: str | None) -> list[str]:
+    """The street name for a loose comparison: directions spelled out (E = East) and the words
+    after the first street type dropped, which are a store or host name
+    ('court st steaming kettle' -> ['court'])."""
+    out: list[str] = []
+    for t in (core or "").split():
+        if t in STREET_TYPES and out:
+            break
+        out.append(DIRECTIONS.get(t, t))
+    return out
+
+
+def loose_same_address(a: dict, b: dict) -> str | None:
+    """[D48, D49] Whether two records give the same street address once spelling is evened out:
+    the same house number and the same street words, or the same words with a direction given
+    on one side only (749 Broadway = 749 E Broadway). Returns how they agree, or None."""
+    if not a.get("house_number") or a.get("house_number") != b.get("house_number"):
+        return None
+    wa, wb = street_words(a.get("street_core")), street_words(b.get("street_core"))
+    if wa and wa == wb:
+        return "same street address once spelling is evened out"
+    dirs = set(DIRECTIONS.values())
+    ca, cb = [t for t in wa if t not in dirs], [t for t in wb if t not in dirs]
+    if ca and ca == cb:
+        return "same street address, a direction given on one side only"
+    return None
+
+
+def counter_name(name: str | None) -> str:
+    """What a record's name says beyond the brand: a counter or place name ('city place'), or ''."""
+    return " ".join(BRAND_WORDS.sub(" ", norm_text(name or "")).split())
+
+
+class Band:
+    """Parcel, license and neighbor lookups the D48 recheck needs, read once."""
+
+    def __init__(self, con):
+        self.con = con
+        self.parcel = dict(
+            con.execute("SELECT record_id, gis_id FROM geo_record_parcel").fetchall()
+        )
+        self.licenses: dict[tuple[str, str], set[str]] = {}
+        for rid, gis, brand in con.execute(
+            "SELECT record_id, gis_id, brand FROM geo_record_parcel "
+            "WHERE source_id = 'S01' AND gis_id IS NOT NULL"
+        ).fetchall():
+            self.licenses.setdefault((gis, brand), set()).add(rid)
+
+    def license_tie(self, r: dict) -> set[str]:
+        """The same-brand license(s) a record stands for: itself if it is one, else those on
+        its parcel."""
+        if r["source_id"] == "S01":
+            return {r["record_id"]}
+        return self.licenses.get((self.parcel.get(r["record_id"]), r["brand"]), set())
+
+    def others_nearby(self, a: dict, b: dict) -> int:
+        """Same-brand records other than the pair within 75 m of either point."""
+        return self.con.execute(
+            f"""
+            SELECT COUNT(DISTINCT y.record_id) FROM idn_record x, idn_record y
+            WHERE x.record_id IN (?, ?) AND y.brand = ? AND y.record_id NOT IN (?, ?)
+              AND x.lon IS NOT NULL AND y.lon IS NOT NULL
+              AND ST_DWithin(ST_Transform(ST_Point(x.lon, x.lat), 'EPSG:4326', 'EPSG:26986'),
+                             ST_Transform(ST_Point(y.lon, y.lat), 'EPSG:4326', 'EPSG:26986'),
+                             {NEAR_M})""",
+            [a["record_id"], b["record_id"], a["brand"], a["record_id"], b["record_id"]],
+        ).fetchall()[0][0]
+
+
+def two_store_evidence(band: Band, a: dict, b: dict) -> str | None:
+    """[D48] Explicit evidence that two close records are two stores: differently named
+    counters, or each record standing for its own same-brand license. A shared street address
+    rules out the license reading (one address, one store)."""
+    ca, cb = counter_name(a.get("name")), counter_name(b.get("name"))
+    if ca and cb and ca not in cb and cb not in ca:
+        return f"differently named counters ('{ca}' vs '{cb}')"
+    if loose_same_address(a, b):
+        return None
+    ta, tb = band.license_tie(a), band.license_tie(b)
+    if len(ta) == 1 and len(tb) == 1 and ta != tb:
+        return "two same-brand licenses, one for each record"
+    return None
+
+
+def recheck(band: Band, pair: dict, a: dict, b: dict, lab: str, why: str) -> tuple[str, str]:
+    """[D48, D49] Second pass over a D47 draft.
+
+    - A draft match more than 75 m apart on a campus or venue parcel becomes unsure and goes to
+      the short locator checklist.
+    - A draft non_match within 75 m stays non_match only with explicit evidence of two stores;
+      otherwise match when no other same-brand record is within 75 m, else unsure.
+    - A draft non_match beyond 75 m whose records give the same street address once spelling is
+      evened out becomes unsure (D49: different parcels make same-address pairs unsure).
+    """
+    d = pair["distance_m"]
+    if d is None:
+        return lab, why
+    if lab == "match" and d > NEAR_M:
+        ga, gb = band.parcel.get(a["record_id"]), band.parcel.get(b["record_id"])
+        reason = d47mod.campus_reason(band.con, ga) if ga and ga == gb else None
+        if reason:
+            return "unsure", (
+                f"D48: {round(d)} m apart on a campus or venue parcel ({reason}); "
+                "to the short locator checklist"
+            )
+    if lab == "non_match" and d <= NEAR_M:
+        ev = two_store_evidence(band, a, b)
+        if ev:
+            return "non_match", f"{why}; D48 recheck: {ev}"
+        n = band.others_nearby(a, b)
+        if n == 0:
+            return "match", (
+                f"D48 recheck: {round(d)} m apart, no evidence of two stores, no other "
+                "same-brand record within 75 m"
+            )
+        return "unsure", (
+            f"D48 recheck: {round(d)} m apart, no evidence of two stores, {n} other same-brand "
+            "record(s) within 75 m"
+        )
+    if lab == "non_match":
+        same = loose_same_address(a, b)
+        if same and "different parcels" in why:
+            return "unsure", f"{why.split('; ')[0]}; D49: {same}"
+    return lab, why
+
+
+def _band_records(con) -> dict[str, dict]:
+    return {
+        r["record_id"]: r
+        for r in _rows(
+            con,
+            """
+        SELECT r.*, coalesce(n.name_raw, e.name) AS name FROM idn_record r
+        LEFT JOIN obs_license l ON l.observation_id = r.record_id
+        LEFT JOIN stg_license_norm n ON n.snapshot_id = l.snapshot_id
+             AND n.row_number = l.row_number AND n.brand = l.brand
+        LEFT JOIN ev_brand_place e ON e.observation_id = r.record_id""",
+        )
+    }
+
+
 def write_review6(con, path: Path, order: dict[str, float] | None = None) -> int:
     """Build field/review6_uncertain_band.csv with draft columns; never overwrite labels."""
     if path.exists():
@@ -130,22 +315,13 @@ def write_review6(con, path: Path, order: dict[str, float] | None = None) -> int
     )
     order = order or {}
     band.sort(key=lambda p: (-(order.get(p["pair_id"]) or 0), p["distance_m"] or 0, p["pair_id"]))
-    recs = {
-        r["record_id"]: r
-        for r in _rows(
-            con,
-            """
-        SELECT r.*, coalesce(n.name_raw, e.name) AS name FROM idn_record r
-        LEFT JOIN obs_license l ON l.observation_id = r.record_id
-        LEFT JOIN stg_license_norm n ON n.snapshot_id = l.snapshot_id
-             AND n.row_number = l.row_number AND n.brand = l.brand
-        LEFT JOIN ev_brand_place e ON e.observation_id = r.record_id""",
-        )
-    }
+    recs = _band_records(con)
+    lookups = Band(con)
     labels = franchisee_labels(con)
     rows = []
     for i, p in enumerate(band, 1):
         lab, why = draft(con, p["a_id"], p["b_id"], p)
+        lab, why = recheck(lookups, p, recs[p["a_id"]], recs[p["b_id"]], lab, why)
         a, b = _side(recs[p["a_id"]], labels), _side(recs[p["b_id"]], labels)
         rows.append(
             {
@@ -178,3 +354,369 @@ def run_decisions(cfg, con, run_id: str, args=None) -> dict:
 
 
 ROOT_FIELD = ROOT / "field"
+
+
+def _read_csv(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _write_csv(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def confirm_review6(con, path: Path, confirmed_on: str) -> list[dict]:
+    """Write the labels of review 6 once the user has confirmed the drafts with exceptions that
+    are rules (D48, D49). Each line's label is its draft after ``recheck``; the draft columns keep
+    what the user saw. A line the recheck changed says so in its notes: D48 changes are the
+    user's own exceptions; a D49 spelling change was made after the confirmation and says it is
+    not yet checked by the user. Lines that already carry a label are kept. Returns the changes."""
+    rows = _read_csv(path)
+    pairs = {p["pair_id"]: p for p in _rows(con, "SELECT * FROM idn_pair")}
+    recs = _band_records(con)
+    lookups = Band(con)
+    base = f"drafted by the automated process, confirmed by the user {confirmed_on}"
+    changes = []
+    for r in rows:
+        if (r.get("label") or "").strip():
+            continue
+        p = pairs[r["pair_id"]]
+        lab, why = recheck(
+            lookups, p, recs[p["a_id"]], recs[p["b_id"]], r["draft_label"], r["draft_reason"]
+        )
+        note = base
+        if lab != r["draft_label"]:
+            if "D49:" in why:
+                note += (
+                    f"; changed from the draft ({r['draft_label']}) by the automated process after the "
+                    f"confirmation: {why.split('D49: ')[1]} (D49); not yet checked by the user"
+                )
+            else:
+                note += f"; changed from the draft ({r['draft_label']}) by the D48 exception: {why}"
+            changes.append(
+                {"review_id": r["review_id"], "from": r["draft_label"], "to": lab, "why": why}
+            )
+        elif why != r["draft_reason"]:
+            note += f"; {why.split('; ')[-1]}"  # the D48 recheck kept the draft, with its evidence
+        r.update({"label": lab, "labeled_date": confirmed_on, "notes": note})
+    _write_csv(path, rows)
+    return changes
+
+
+def parcel_address(con, gis_id: str | None, keep: int = 3) -> str:
+    """A parcel's addresses for a report: the shortest few (unit rows of a condo parcel are
+    longer), then how many more."""
+    if gis_id is None:
+        return ""
+    addrs = [a for (a,) in con.execute(
+        "SELECT DISTINCT trim(full_address) AS a FROM geo_parcel WHERE gis_id = ? "
+        "AND full_address IS NOT NULL ORDER BY length(a), a", [gis_id]).fetchall()]  # fmt: skip
+    more = f" (+{len(addrs) - keep} more)" if len(addrs) > keep else ""
+    return " / ".join(sorted(addrs[:keep])) + more
+
+
+def write_locator_queue(con, review6: Path, target: Path) -> int:
+    """[D45, D48] Queue the review 6 lines D48 made unsure (pairs far apart on a campus or venue
+    parcel) for the short post-matching locator checklist. One line per pair, with the parcel
+    and why it qualifies. The checklist itself is built after matching."""
+    lines = [r for r in _read_csv(review6) if (r.get("notes") or "").find("D48: ") >= 0
+             and r["label"] == "unsure" and "campus or venue parcel" in r["notes"]]  # fmt: skip
+    if not lines:
+        return 0
+    parcel = dict(con.execute("SELECT record_id, gis_id FROM geo_record_parcel").fetchall())
+    out = []
+    for i, r in enumerate(lines, 1):
+        gis = parcel.get(r["a_record_id"])
+        addr = parcel_address(con, gis)
+        out.append(
+            {
+                "queue_id": f"SL-{i:03d}",
+                "from_review": "review 6",
+                "review_id": r["review_id"],
+                "pair_id": r["pair_id"],
+                "brand": r["brand"],
+                "distance_m": r["distance_m"],
+                "parcel_gis_id": gis,
+                "parcel_address": addr,
+                "parcel_qualifies_as": d47mod.campus_reason(con, gis),
+                "a_name": r["a_name"],
+                "a_address": r["a_address"],
+                "a_point": r["a_point"],
+                "b_name": r["b_name"],
+                "b_address": r["b_address"],
+                "b_point": r["b_point"],
+                "question": "How many stores of this brand does the locator list on this "
+                "parcel, and which record is which?",
+                "status": "queued for the short locator checklist (built after matching)",
+            }
+        )
+    _write_csv(target, out)
+    return len(out)
+
+
+def venue(pair: dict, parcel: dict, campus: set[str]) -> str:
+    """The audit's venue stratum: Logan, a campus or venue parcel (D48), or street."""
+    if pair["logan_pair"]:
+        return "logan"
+    if parcel.get(pair["a_id"]) in campus or parcel.get(pair["b_id"]) in campus:
+        return "campus_venue"
+    return "street"
+
+
+def allocate(sizes: dict[str, int], n: int) -> dict[str, int]:
+    """Split n draws across strata in proportion to size, at least one from each non-empty
+    stratum, never more than a stratum holds (largest remainder)."""
+    live = {k: v for k, v in sizes.items() if v > 0}
+    n = min(n, sum(live.values()))
+    order = sorted(live, key=lambda k: (-live[k], k))
+    if n < len(live):  # fewer draws than strata: the largest strata get one each
+        return dict.fromkeys(order[:n], 1)
+    take = dict.fromkeys(live, 1)
+    left = n - len(live)
+    while left > 0:
+        room = [k for k in order if live[k] > take[k]]
+        weight = sum(live[k] for k in room)
+        quota = {k: left * live[k] / weight for k in room}
+        whole = {k: min(int(quota[k]), live[k] - take[k]) for k in room}
+        if sum(whole.values()) == 0:  # one more draw to the largest remainder
+            k = max(room, key=lambda k: (quota[k], live[k], k))
+            whole = {k: 1}
+        for k, v in whole.items():
+            take[k] += v
+            left -= v
+    return take
+
+
+def split_evenly(sizes: dict[str, int], n: int) -> dict[str, int]:
+    """n draws split evenly across groups (brands), a group short of its share giving the rest
+    to the larger groups."""
+    take = dict.fromkeys(sizes, 0)
+    left = min(n, sum(sizes.values()))
+    while left > 0:
+        for k in sorted(sizes, key=lambda k: (take[k], -sizes[k], k)):
+            if take[k] < sizes[k]:
+                take[k] += 1
+                left -= 1
+                break
+    return take
+
+
+def build_blind_audit(con, path: Path, key_path: Path, per_decision: int = 20) -> dict:
+    """[D45, D46] Review 11: a blind audit of the rule's links. ``per_decision`` auto-accepted and
+    as many auto-rejected pairs, drawn with the project seed, split evenly by brand and then by
+    venue (Logan, campus or venue parcel, street) in proportion to size, at least one per
+    non-empty venue. Pairs in the frozen test set are left out (already labeled). The field file
+    shows the evidence only, in shuffled order: no decision, draft or pair id. The answer key
+    goes to ``key_path`` (gitignored); its SHA-256 is returned so the report can pin it."""
+    import hashlib
+    import random
+
+    if path.exists() and any((r.get("label") or "").strip() for r in _read_csv(path)):
+        print(f"decisions: {path} has labels; it is kept as is")
+        return {"lines": 0}
+    rng = random.Random(SEED)
+    parcel = dict(con.execute("SELECT record_id, gis_id FROM geo_record_parcel").fetchall())
+    campus = {g for (g,) in con.execute("SELECT gis_id FROM geo_campus_parcel").fetchall()}
+    pairs = _rows(
+        con,
+        """SELECT p.*, d.decision FROM idn_pair p JOIN idn_decision d USING (pair_id)
+           WHERE d.decision IN ('auto_accept', 'auto_reject') AND NOT p.in_test_set
+           ORDER BY p.pair_id""",
+    )
+    picked, strata = [], {}
+    for decision in ("auto_accept", "auto_reject"):
+        pool = [p for p in pairs if p["decision"] == decision]
+        brands = sorted({p["brand"] for p in pool})
+        even = split_evenly({b: sum(p["brand"] == b for p in pool) for b in brands}, per_decision)
+        for b in brands:
+            sub = [p for p in pool if p["brand"] == b]
+            groups: dict[str, list[dict]] = {}
+            for p in sub:
+                groups.setdefault(venue(p, parcel, campus), []).append(p)
+            take = allocate({v: len(g) for v, g in groups.items()}, even[b])
+            for v in sorted(take):
+                draw = rng.sample(groups[v], take[v])
+                picked += [(decision, v, p) for p in draw]
+                strata[f"{decision}/{b}/{v}"] = {"drawn": take[v], "pool": len(groups[v])}
+    rng.shuffle(picked)
+    recs = _band_records(con)
+    labels = franchisee_labels(con)
+    rows, key = [], []
+    for i, (decision, v, p) in enumerate(picked, 1):
+        a, b = _side(recs[p["a_id"]], labels), _side(recs[p["b_id"]], labels)
+        side = {f"a_{k}": a[k] for k in ("source", "name", "address", "detail", "point")}
+        side |= {f"b_{k}": b[k] for k in ("source", "name", "address", "detail", "point")}
+        dist = "" if p["distance_m"] is None else round(p["distance_m"])
+        rows.append(
+            {"audit_id": f"BA-{i:02d}", "brand": p["brand"], "distance_m": dist, **side}
+            | {c: "" for c in LABEL_COLS}
+        )
+        key.append({"audit_id": f"BA-{i:02d}", "pair_id": p["pair_id"], "decision": decision,
+                    "venue": v, "brand": p["brand"]})  # fmt: skip
+    _write_csv(path, rows)
+    _write_csv(key_path, key)
+    digest = hashlib.sha256(key_path.read_bytes()).hexdigest()
+    return {"lines": len(rows), "strata": strata, "key_sha256": digest}
+
+
+def _md_table(head: list[str], rows: list[list]) -> list[str]:
+    out = ["| " + " | ".join(head) + " |", "| " + " | ".join("---" for _ in head) + " |"]
+    out += ["| " + " | ".join(str(x).replace("|", "/") for x in r) + " |" for r in rows]
+    return out
+
+
+def write_review6_report(con, review6: Path, queue: Path, audit: dict, target: Path) -> None:
+    """reports/02_review6.md: review 6 as written (counts, every change from the drafts, the
+    D48 parcels), the short-checklist queue and the blind audit's strata and key hash."""
+    from collections import Counter
+
+    rows = _read_csv(review6)
+    labels = Counter(r["label"] for r in rows)
+    drafts = Counter(r["draft_label"] for r in rows)
+    changed = [r for r in rows if r["label"] != r["draft_label"]]
+    campus = [r for r in changed if "campus or venue parcel" in r["notes"]]
+    near = [r for r in rows if r["draft_label"] == "non_match" and "D48 recheck" in r["notes"]]
+    d49 = [r for r in changed if "(D49)" in r["notes"]]
+    qualifying = _rows(
+        con,
+        """SELECT c.gis_id, c.reasons,
+                  COUNT(*) FILTER (WHERE g.brand = 'Dunkin') AS dunkin,
+                  COUNT(*) FILTER (WHERE g.brand = 'Starbucks') AS starbucks
+           FROM geo_campus_parcel c JOIN geo_record_parcel g USING (gis_id)
+           GROUP BY ALL ORDER BY dunkin + starbucks DESC, c.gis_id""",
+    )
+    n_campus = con.execute("SELECT COUNT(*) FROM geo_campus_parcel").fetchall()[0][0]
+    far_match = [r for r in rows if r["draft_label"] == "match" and r["distance_m"]
+                 and int(r["distance_m"]) > NEAR_M and r["label"] == "match"]  # fmt: skip
+    lines = [
+        "# Review 6: the uncertain band, as written",
+        "",
+        f"`field/review6_uncertain_band.csv`, {len(rows)} lines. Labels drafted by the automated process, "
+        "confirmed by the user on 24 Dec 2026 with the D48 exceptions; the draft columns keep "
+        "what the user saw. D46: these labels decide the links in the band; the kept model only "
+        "ordered the lines.",
+        "",
+        *_md_table(
+            ["Label", "Drafts", "Written"],
+            [[k, drafts.get(k, 0), labels.get(k, 0)] for k in ("match", "non_match", "unsure")]
+            + [["total", sum(drafts.values()), sum(labels.values())]],
+        ),
+        "",
+        f"## D48: far apart on a campus or venue parcel ({len(campus)} lines, match to unsure)",
+        "",
+        "A parcel qualifies when an S32 college or S34 hospital point lies on it or it is "
+        f"larger than {d47mod.CAMPUS_HA:g} ha: {n_campus} Boston parcels do. The lines below go "
+        "to the short locator checklist (`field/short_locator_queue.csv`).",
+        "",
+        *_md_table(
+            ["Line", "Brand", "Metres", "Record A", "Record B", "Why it is unsure"],
+            [
+                [
+                    r["review_id"],
+                    r["brand"],
+                    r["distance_m"],
+                    r["a_address"],
+                    r["b_address"],
+                    r["notes"].split("D48: ")[1].split("; to the")[0],
+                ]
+                for r in campus
+            ],
+        ),  # fmt: skip
+        "",
+        f"Draft matches more than 75 m apart whose parcel does not qualify stay match "
+        f"({len(far_match)}):",
+        "",
+        *_md_table(
+            ["Line", "Metres", "Record A", "Record B", "Draft reason"],
+            [
+                [r["review_id"], r["distance_m"], r["a_address"], r["b_address"], r["draft_reason"]]
+                for r in far_match
+            ],
+        ),  # fmt: skip
+        "",
+        f"## D48: non_match drafts within 75 m ({len(near)} lines rechecked)",
+        "",
+        "A non_match this close stays only with explicit evidence of two stores (differently "
+        "named counters, or each record standing for its own same-brand license; a shared street "
+        "address rules out the license reading). Without it: match if no other same-brand record "
+        "is within 75 m, otherwise unsure. Distances are measured unrounded: a line shown as 75 m "
+        "may be just over.",
+        "",
+        *_md_table(
+            ["Line", "Metres", "Record A", "Record B", "Written", "Evidence"],
+            [
+                [
+                    r["review_id"],
+                    r["distance_m"],
+                    r["a_address"],
+                    r["b_address"],
+                    r["label"],
+                    r["notes"].split("D48 recheck: ")[1],
+                ]
+                for r in near
+            ],
+        ),  # fmt: skip
+        "",
+        f"## D49: same street address once spelling is evened out ({len(d49)} lines)",
+        "",
+        "The drafts compared addresses by their parsed house number and street, which read "
+        "'749 E Broadway' and '749 East Broadway', or '750 Washington' and '750 Washington St NE "
+        "Medical Ctr', as different. Evened out (directions spelled out, a store or host name "
+        "after the street type dropped, a direction on one side only ignored), these pairs share "
+        "an address on two parcels, which D49 makes unsure. Lines within 75 m were already "
+        "settled by the D48 recheck; the lines below are beyond it. **Changed by the automated process after the "
+        "confirmation; not yet checked by the user.**",
+        "",
+        *_md_table(
+            ["Line", "Metres", "Record A", "Record B", "Draft", "Written"],
+            [
+                [
+                    r["review_id"],
+                    r["distance_m"],
+                    r["a_address"],
+                    r["b_address"],
+                    r["draft_label"],
+                    r["label"],
+                ]
+                for r in d49
+            ],
+        ),  # fmt: skip
+        "",
+        f"## Parcels that qualify under D48 and carry brand records ({len(qualifying)})",
+        "",
+        *_md_table(
+            ["Parcel", "Address", "Qualifies as", "Dunkin' records", "Starbucks records"],
+            [
+                [
+                    q["gis_id"],
+                    parcel_address(con, q["gis_id"]),
+                    q["reasons"],
+                    q["dunkin"],
+                    q["starbucks"],
+                ]
+                for q in qualifying
+            ],
+        ),  # fmt: skip
+        "",
+        "## Review 11: blind audit, built",
+        "",
+        f"`field/review11_blind_audit.csv`, {audit['lines']} lines: 20 auto-accepted and 20 "
+        "auto-rejected links (D46), 10 per brand on each side, split by venue in proportion to "
+        "size with at least one per venue, drawn with seed 20261223 and shuffled. Frozen test "
+        "pairs are left out. The file shows the evidence only: no decision, draft or pair id. "
+        "Distance is evidence and stays visible, so it hints at the side of the rule; the audit "
+        "is blind to the decision, not to the evidence. The answer key is "
+        "`data/interim/review/review11_blind_audit_key.csv` (gitignored), "
+        f"SHA-256 `{audit['key_sha256']}`.",
+        "",
+        *_md_table(
+            ["Decision / brand / venue", "Drawn", "Pool"],
+            [[k, v["drawn"], v["pool"]] for k, v in sorted(audit["strata"].items())],
+        ),
+        "",
+    ]
+    target.write_text("\n".join(lines), encoding="utf-8")
