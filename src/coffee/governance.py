@@ -298,3 +298,17 @@ def untraced_metrics(con: duckdb.DuckDBPyConnection, runs_dir: Path) -> list[tup
         ).fetchall()
         if r[0] not in logged
     ]
+
+
+def resolve_exception(con: duckdb.DuckDBPyConnection, issue_id: str, resolution: str) -> None:
+    """Close an open exception with its resolution (the row and its date stay)."""
+    n = con.execute(
+        "SELECT COUNT(*) FROM audit_exceptions WHERE issue_id = ? AND "
+        "(resolution IS NULL OR resolution = '')",
+        [issue_id],
+    ).fetchall()[0][0]
+    if n != 1:
+        raise ValueError(f"{issue_id} is not an open exception")
+    con.execute(
+        "UPDATE audit_exceptions SET resolution = ? WHERE issue_id = ?", [resolution, issue_id]
+    )

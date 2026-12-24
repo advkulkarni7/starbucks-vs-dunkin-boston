@@ -12,12 +12,12 @@ Status: **approved 23 Dec 2026**, with decisions D39–D41 added to the plan at 
 
 Turn license rows into verified outlets with public entrances, build the competitor layer and the store-history table, and measure matching accuracy.
 
-Gate (docs/plan.md, Phase 2):
+Gate (docs/plan.md, Phase 2), ticked 24 Dec 2026 by the automated process under D51 (not human-reviewed):
 
-- [ ] Every included outlet has a decision and a plausible public entrance.
-- [ ] Matching precision, recall and F1 reported on held-out labeled pairs, against the rule baseline.
-- [ ] Store-history coverage recorded and the survival go or no-go confirmed: at least 50 real closures after the store-life rules. [D34]
-- [ ] Every source record has a disposition in the waterfall.
+- [x] Every included outlet has a decision and a plausible public entrance.
+- [x] Matching precision, recall and F1 reported on held-out labeled pairs, against the rule baseline.
+- [x] Store-history coverage recorded and the survival go or no-go confirmed: at least 50 real closures after the store-life rules. [D34]
+- [x] Every source record has a disposition in the waterfall.
 
 Questions it answers: Logan (counter count), North Station/West End, Longwood (access status) and H1 (records to outlets).
 
@@ -284,3 +284,4 @@ Every review answer becomes a dated row in `config/overrides/license_parse.csv` 
 | 3, 7 (desk checks) | 24 Dec 2026 | Decided by the automated process, not human-reviewed (D51). Store locators were not checked: the Starbucks terms bar automated access, and the Dunkin' terms could not be read. Public host and venue pages were used instead (Massport map feed, TD Garden, Boston Children's, Longwood Galleria, BIDMC, Northeastern, UMass Boston, Wentworth, Prudential Center, Marriott Copley Place, BU, MassArt, CityPlace listings). The short checklist (`field/short_locator_checklist.csv`, 12 lines): 7 match (Prudential, 110 Huntington, UMass Boston), 2 non_match (Northeastern's two Starbucks), 3 unsure (Northeastern's two Dunkin'). 22 per-outlet calls are in `config/overrides/outlet_calls.csv`. Case notes: `reports/02_case_logan.md`, `02_case_north_station.md`, `02_case_longwood.md`. |
 | 9 (competitors) | 24 Dec 2026 | Decided by the automated process, not human-reviewed (D51). The first coffee-first mapping (any Overture cafe) agreed with only 10 of 17 audited inclusions (17 of 18 exclusions). It was revised (D53), and a fresh 20+20 sample then gave 16 of 18 and 14 of 16 (6 unsure); no further tuning. Active coffee-first places: 283 in Boston, 211 within 4 km outside. `reports/02_competitors.md`. |
 | 10 (store history) | 24 Dec 2026 | Decided by the automated process, not human-reviewed (D51). 563 coffee-first licenses by name → 487 lives (split reading) and 464 (joined). D54: the 2022 bulk 'HE_NotReq' stamps are not evidence of operation. Real closures among lives with an observed opening: split 100, joined 87; the lower count, 87, is at least 50, so **go**. Brand closures are few (Dunkin' 13, Starbucks 10); the survival model rests mostly on other coffee-first stores. `reports/02_store_history.md`. |
+| 12 (gate) | 24 Dec 2026 | Gate checked and tagged `phase-2` by the automated process under D51 (not human-reviewed): every included outlet (118) has a decision and a plausible entrance; matching P/R/F1 reported against the rule; survival go (87 real closures, lower reading); 884 of 884 records have a disposition. Open items for the user are listed in `reports/02_gate_report.md`. |

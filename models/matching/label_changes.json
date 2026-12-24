@@ -17,5 +17,10 @@
     "date": "2026-12-24",
     "text": "D50 address parser (directional prefixes spelled out; venue or store words after the street type dropped). The street feature changed from different to same on 47 candidate pairs and address overlap on 60; the stored model scores (idn_pair_score) and the evaluation above were computed on the features as they stood before D50.",
     "no_retrain": "Same reason: the model only ordered review 6, which is labeled. A later retrain would use the D50 features and count as a new evaluation."
+  },
+  {
+    "date": "2026-12-24",
+    "text": "D51: from this date every review, label and adjudication call is decided by the automated process, not human-reviewed. Labels before D51 (reviews 4-6) were drafted by the automated process and confirmed by the user and keep that provenance. Later calls are review 7 (108 Logan pairs), the short locator checklist (12 pairs) and the blind audit of 20 accepted and 20 rejected links, which agrees with the D46 rule on 40 of 40 (95% interval 91-100%). That figure is agreement with automated labels, not accuracy against human ground truth, and the labeler and the rule's author are the same system.",
+    "no_retrain": "These labels decide links directly (D46); none is a training label, so the evaluation above is unchanged."
   }
 ]
