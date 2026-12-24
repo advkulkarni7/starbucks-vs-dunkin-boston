@@ -108,6 +108,14 @@ def run(args) -> int:
     run_id = new_run_id()
     print(f"inventory {run_id}: steps {', '.join(steps) or 'none'}")
     for step in steps:
-        payload = BUILT[step](cfg, con, run_id, args)
+        try:
+            payload = BUILT[step](cfg, con, run_id, args)
+        except Exception as exc:  # a failed step still leaves a run log for its metric rows
+            write_run_log(
+                run_id,
+                f"inventory_{step}",
+                {"run_id": run_id, "status": "failed", "error": repr(exc)},
+            )
+            raise
         write_run_log(run_id, f"inventory_{step}", {"run_id": run_id, **payload})
     return 0
