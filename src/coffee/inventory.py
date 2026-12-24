@@ -144,6 +144,12 @@ def _competitors(cfg, con, run_id, args):
     return run_competitors(cfg, con, run_id, args)
 
 
+def _history(cfg, con, run_id, args):
+    from coffee.history import run_history
+
+    return run_history(cfg, con, run_id, args)
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
 BUILT: dict[str, Callable] = {
     "normalize": _normalize,
@@ -158,6 +164,7 @@ BUILT: dict[str, Callable] = {
     "cases": _cases,
     "entrances": _entrances,
     "competitors": _competitors,
+    "history": _history,
     "match": _match,
 }
 

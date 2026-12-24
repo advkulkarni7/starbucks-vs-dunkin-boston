@@ -1,0 +1,44 @@
+{
+  "run_id": "r20261224T084314Z",
+  "snapshot": "2026-12-22",
+  "licenses": 563,
+  "licenses_by_category": {
+    "other_coffee_first": 260,
+    "Dunkin": 205,
+    "Starbucks": 98
+  },
+  "split": {
+    "lives": 483,
+    "events": {
+      "closed": 139,
+      "censored": 289,
+      "contradicted": 41,
+      "relocated": 14
+    },
+    "opening_observed": 349,
+    "real_closures_observed_opening": 99,
+    "by_category": {
+      "Dunkin": 11,
+      "Starbucks": 11,
+      "other_coffee_first": 77
+    }
+  },
+  "joined": {
+    "lives": 451,
+    "events": {
+      "closed": 117,
+      "censored": 281,
+      "contradicted": 40,
+      "relocated": 13
+    },
+    "opening_observed": 317,
+    "real_closures_observed_opening": 79,
+    "by_category": {
+      "Dunkin": 11,
+      "Starbucks": 11,
+      "other_coffee_first": 57
+    }
+  },
+  "go": true,
+  "go_count": 79
+}
