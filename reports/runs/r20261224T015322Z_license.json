@@ -1,0 +1,267 @@
+{
+  "run_id": "r20261224T015322Z",
+  "checks": [
+    [
+      "stg_row_count_matches_source",
+      true
+    ],
+    [
+      "stg_key_unique",
+      true
+    ],
+    [
+      "pairs_plus_missing_equal_matches",
+      true
+    ],
+    [
+      "both_equals_sum_of_brands",
+      true
+    ],
+    [
+      "logan_subsets",
+      true
+    ],
+    [
+      "no_phone_column_in_staging",
+      true
+    ]
+  ],
+  "summary": {
+    "Dunkin": {
+      "brand": "Dunkin",
+      "matched_rows": 109,
+      "missing_both": 15,
+      "missing_either": 15,
+      "pairs_present": 94,
+      "malformed": 0,
+      "out_of_area": 0,
+      "distinct_addresses": 104,
+      "logan_rows": 11,
+      "logan_missing_both": 5
+    },
+    "Starbucks": {
+      "brand": "Starbucks",
+      "matched_rows": 44,
+      "missing_both": 5,
+      "missing_either": 5,
+      "pairs_present": 39,
+      "malformed": 0,
+      "out_of_area": 0,
+      "distinct_addresses": 39,
+      "logan_rows": 7,
+      "logan_missing_both": 2
+    },
+    "Both": {
+      "brand": "Both",
+      "matched_rows": 153,
+      "missing_both": 20,
+      "missing_either": 20,
+      "pairs_present": 133,
+      "malformed": 0,
+      "out_of_area": 0,
+      "distinct_addresses": null,
+      "logan_rows": 18,
+      "logan_missing_both": 7
+    }
+  },
+  "rows": [
+    {
+      "measure": "Business-name matches",
+      "brand": "Dunkin",
+      "observed": 109,
+      "ref_2026_12_23": 107,
+      "class_2026_12_23": "scope: portal prefix search semantics",
+      "ref_earlier": 109,
+      "class_earlier": "reproduced",
+      "portal_full_text": 105,
+      "portal_prefix": 107
+    },
+    {
+      "measure": "Business-name matches",
+      "brand": "Starbucks",
+      "observed": 44,
+      "ref_2026_12_23": 42,
+      "class_2026_12_23": "scope: portal full-text search semantics",
+      "ref_earlier": 44,
+      "class_earlier": "reproduced",
+      "portal_full_text": 42,
+      "portal_prefix": 42
+    },
+    {
+      "measure": "Business-name matches",
+      "brand": "Both",
+      "observed": 153,
+      "ref_2026_12_23": 149,
+      "class_2026_12_23": "scope: portal prefix search semantics",
+      "ref_earlier": 153,
+      "class_earlier": "reproduced",
+      "portal_full_text": 147,
+      "portal_prefix": 149
+    },
+    {
+      "measure": "Missing both coordinates",
+      "brand": "Dunkin",
+      "observed": 15,
+      "ref_2026_12_23": 15,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 14,
+      "portal_prefix": 15
+    },
+    {
+      "measure": "Missing both coordinates",
+      "brand": "Starbucks",
+      "observed": 5,
+      "ref_2026_12_23": 3,
+      "class_2026_12_23": "scope: portal full-text search semantics",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 3,
+      "portal_prefix": 3
+    },
+    {
+      "measure": "Missing both coordinates",
+      "brand": "Both",
+      "observed": 20,
+      "ref_2026_12_23": 18,
+      "class_2026_12_23": "scope: portal prefix search semantics",
+      "ref_earlier": 20,
+      "class_earlier": "reproduced",
+      "portal_full_text": 17,
+      "portal_prefix": 18
+    },
+    {
+      "measure": "Coordinate pairs present",
+      "brand": "Dunkin",
+      "observed": 94,
+      "ref_2026_12_23": 92,
+      "class_2026_12_23": "scope: portal prefix search semantics",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 91,
+      "portal_prefix": 92
+    },
+    {
+      "measure": "Coordinate pairs present",
+      "brand": "Starbucks",
+      "observed": 39,
+      "ref_2026_12_23": 39,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 39,
+      "portal_prefix": 39
+    },
+    {
+      "measure": "Coordinate pairs present",
+      "brand": "Both",
+      "observed": 133,
+      "ref_2026_12_23": 131,
+      "class_2026_12_23": "scope: portal prefix search semantics",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 130,
+      "portal_prefix": 131
+    },
+    {
+      "measure": "Distinct address strings within brand",
+      "brand": "Dunkin",
+      "observed": 104,
+      "ref_2026_12_23": 102,
+      "class_2026_12_23": "scope: portal prefix search semantics",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 101,
+      "portal_prefix": 102
+    },
+    {
+      "measure": "Distinct address strings within brand",
+      "brand": "Starbucks",
+      "observed": 39,
+      "ref_2026_12_23": 37,
+      "class_2026_12_23": "scope: portal full-text search semantics",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 37,
+      "portal_prefix": 37
+    },
+    {
+      "measure": "Distinct address strings within brand",
+      "brand": "Both",
+      "observed": null,
+      "ref_2026_12_23": null,
+      "class_2026_12_23": "no reference",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": null,
+      "portal_prefix": null
+    },
+    {
+      "measure": "Address contains Terminal or Logan Airport",
+      "brand": "Dunkin",
+      "observed": 11,
+      "ref_2026_12_23": 11,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 10,
+      "portal_prefix": 11
+    },
+    {
+      "measure": "Address contains Terminal or Logan Airport",
+      "brand": "Starbucks",
+      "observed": 7,
+      "ref_2026_12_23": 7,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 7,
+      "portal_prefix": 7
+    },
+    {
+      "measure": "Address contains Terminal or Logan Airport",
+      "brand": "Both",
+      "observed": 18,
+      "ref_2026_12_23": 18,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 17,
+      "portal_prefix": 18
+    },
+    {
+      "measure": "Those rows also missing coordinates",
+      "brand": "Dunkin",
+      "observed": 5,
+      "ref_2026_12_23": 5,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 4,
+      "portal_prefix": 5
+    },
+    {
+      "measure": "Those rows also missing coordinates",
+      "brand": "Starbucks",
+      "observed": 2,
+      "ref_2026_12_23": 2,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 2,
+      "portal_prefix": 2
+    },
+    {
+      "measure": "Those rows also missing coordinates",
+      "brand": "Both",
+      "observed": 7,
+      "ref_2026_12_23": 7,
+      "class_2026_12_23": "reproduced",
+      "ref_earlier": null,
+      "class_earlier": "no reference",
+      "portal_full_text": 6,
+      "portal_prefix": 7
+    }
+  ]
+}
