@@ -1,6 +1,6 @@
 # Phase 1 controls: residents and jobs
 
-Run `r20261224T015451Z`. Every number here is **observed** in the published files.
+Run `r20261224T035412Z`. Every number here is **observed** in the published files.
 
 ## Resident control (S10, 2020 Census blocks from MassGIS)
 
@@ -24,8 +24,9 @@ Input: `data/raw/S10/r20261224T013847Z/CENSUS2020_BLK_BG_TRCT.zip`, layer `CENSU
 | Boston by LODES county subdivision (2502507000) | 653,942 | |
 | Other Massachusetts (excluded from Boston) | 2,678,178 | |
 | Unresolved (work block not in the crosswalk) | 0 | |
-| Boston by MassGIS town (the origin universe) | 653,873 | 3,845 |
+| Boston by MassGIS town | 653,873 | 3,845 |
 | … of which in zero-resident Boston blocks | 226,201 | 400 |
+| Boston origin points (MassGIS town plus crosswalk-only blocks) | **653,942** | 6,077 |
 | Work blocks not in the MassGIS block layer | 69 jobs | |
 
 Reconciliation: 3,332,120 = 653,942 + 2,678,178 + 0 (holds).
@@ -38,9 +39,29 @@ The LODES crosswalk lists 107,278 Massachusetts blocks; the MassGIS layer has 10
 
 | Assigned by | Blocks | 2020 residents | 2024 jobs | Absent from the MassGIS layer |
 | --- | ---: | ---: | ---: | ---: |
-| LODES subdivision only | 102 | 0 | 69 | 102 |
+| LODES subdivision only | 102 | not in S10 | 69 | 102 |
 
-The origin universe uses the MassGIS town assignment, the same one that reproduces the resident control. Jobs in blocks that only the crosswalk calls Boston are listed above and stay out of the Boston job weight.
+Residents in blocks absent from the MassGIS layer are not observed there; the MassGIS Boston blocks alone already sum to the 675,647 control.
+
+## Origin points (Phase 1 seed of dim\_origin)
+
+Every block that either source assigns to Boston gets one origin point. MassGIS blocks use their internal point; blocks the crosswalk assigns to Boston that are absent from the MassGIS layer use the crosswalk's internal-point coordinates, so no job weight is dropped. Phase 4 adds the weights and snapping.
+
+| Point source | Blocks | 2020 residents | 2024 jobs | Blocks with jobs |
+| --- | ---: | ---: | ---: | ---: |
+| S10 internal point | 5,975 | 675,647 | 653,873 | 3,691 |
+| S18 crosswalk internal point | 102 | not in S10 | 69 | 1 |
+| **Total** | **6,077** | 675,647 | **653,942** | |
+
+Boston job weight: 653,942 jobs = 653,873 in MassGIS town blocks + 69 in crosswalk-only blocks. The crosswalk's own Boston total is 653,942 (the same). The 102 crosswalk-only blocks hold 69 jobs (LODES lists only blocks with jobs, so a block with no WAC row has zero primary jobs):
+
+| GEOID20 | 2024 jobs | Crosswalk point (lat, lon) |
+| --- | ---: | --- |
+| 250250606042013 | 69 | 42.35134, -71.05130 |
+
+Point check: where both sources give a point (5,975 Boston blocks), the crosswalk point is within 1 m of the MassGIS internal point for 4,560 blocks and within 50 m for 5,563; median 0.0 m, 95th percentile 69.1 m, maximum 922 m. The crosswalk points are therefore close to, but not always the same as, the MassGIS internal points.
+
+Inside the S08 water-included polygon [D37]: S10 internal point: 5,924 of 5,975; S18 crosswalk internal point: 5 of 102. That polygon takes in inland water and islands but not the harbor, so harbor and pier blocks fall outside it. Origins are assigned to Boston by block, not by polygon; Phase 3 snaps every point and flags long snaps.
 
 ## Massachusetts WAC file schema (first-milestone acceptance)
 
@@ -61,3 +82,8 @@ The origin universe uses the MassGIS town assignment, the same one that reproduc
 - wac_keys_unique: passed
 - join_kept_every_wac_block: passed
 - jobs_partition_reconciles: passed
+- origin_keys_unique: passed
+- every_origin_has_a_point: passed
+- xwalk_boston_blocks_not_in_another_town: passed
+- no_boston_job_weight_dropped: passed
+- origin_residents_match_control: passed

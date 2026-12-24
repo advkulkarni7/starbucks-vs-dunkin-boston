@@ -1,6 +1,6 @@
 # Phase 1 gate report: Setup and source proof
 
-Prepared 24 Dec 2026 (UTC) under the plan’s session pattern. Phase 1 stops here. Phase 2 does not start until you tick the gate and tag `phase-1`.
+Prepared 24 Dec 2026 (UTC) under the plan’s session pattern. **Approved on 23 Dec 2026 (Boston time)** with decisions D34–D38. The fixes requested at approval were made before tagging `phase-1`; see “Changes at approval” below.
 
 ## Gate checklist
 
@@ -10,7 +10,7 @@ Prepared 24 Dec 2026 (UTC) under the plan’s session pattern. Phase 1 stops her
 | 675,647 residents reproduced, or the revision documented | **Met** | Boston’s 5,975 blocks (MassGIS TOWN) sum to exactly 675,647. `reports/01_controls.md` |
 | Job totals reconcile | **Met** | See note 2 below the table. |
 | Every core source loaded, or flagged with what it disables | **Met** | See note 3 below the table. |
-| Go or no-go recorded for the survival, foot-traffic and population models | **Your call** | Recommended: survival conditional go, foot traffic no-go, population go. `reports/01_ml_feasibility.md` |
+| Go or no-go recorded for the survival, foot-traffic and population models | **Met** | Your calls: survival conditional go [D34], foot traffic no-go on Boston labels with the regional route next [D35], population go [D36]. `reports/01_ml_feasibility.md` |
 | Fixture tests pass | **Met** | Python and SQL both reproduce every Appendix row; the known wrong answers (280 and 490) cannot occur. `tests/test_fixture_unions.py` |
 
 1. **License counts.**
@@ -21,7 +21,7 @@ Prepared 24 Dec 2026 (UTC) under the plan’s session pattern. Phase 1 stops her
      - 102 / 37 distinct addresses;
      - Logan 11 / 7 / 18 rows, with 5 / 2 / 7 missing coordinates.
    - The gap is four slash-joined names that the portal’s word search misses. Classified as scope (search semantics). Details in `reports/01_license_audit.md`.
-2. **Job totals.** LODES 2024 has 3,332,120 Massachusetts jobs: 653,942 in Boston (crosswalk), 2,678,178 elsewhere in Massachusetts and 0 unresolved. Boston by MassGIS town is 653,873. The 69-job difference sits in 102 blocks that appear only in the crosswalk, with no residents.
+2. **Job totals.** LODES 2024 has 3,332,120 Massachusetts jobs: 653,942 in Boston (crosswalk), 2,678,178 elsewhere in Massachusetts and 0 unresolved. Boston by MassGIS town is 653,873. The 69-job difference sits in 102 Boston blocks that are in the crosswalk but absent from the MassGIS layer; all 69 jobs are in one of them, block 250250606042013. Those blocks now get origin points from the crosswalk’s internal-point coordinates, so the Boston job weight keeps all 653,942 jobs in 6,077 origin points. Their 2020 residents are not observed in S10, so they are stored as unknown, not zero; the 5,975 MassGIS blocks already sum to the control.
 3. **Core sources.** All 12 downloadable core sources loaded. The other three core sources are manual, dated checks (S03 and S04 locators, S06 Massport maps). Until those checks are done, outlet verification, posted hours and the Logan security-side check stay open; they are Phase 2 and Phase 5 work. `reports/01_vintage_matrix.md`
 
 ## Commands run
@@ -46,7 +46,9 @@ Pipeline runs. Each writes `reports/runs/<run_id>_<step>.json`.
 | r20261224T015159Z, r20261224T015322Z | `python -m coffee audit --steps license,controls,vintage` | Reports written. The second run regenerated them with LF line endings. |
 | r20261224T015451Z | `python -m coffee audit --steps controls` | Column label fix. |
 | r20261224T015730Z | `python -m coffee audit --steps feasibility` | Online: ACS years probed. |
-| r20261224T015750Z to r20261224T015901Z | `python -m coffee audit --steps feasibility --offline` | Wording and bug fixes; the final feasibility note. |
+| r20261224T015750Z to r20261224T015901Z | `python -m coffee audit --steps feasibility --offline` | Wording and bug fixes; the feasibility note at the gate. |
+| r20261224T035121Z | `python -m coffee audit --steps feasibility --offline` | After approval: the 10-K line check [D38]. |
+| r20261224T035412Z | `python -m coffee audit --steps controls --offline` | After approval: origin points for the 102 crosswalk-only blocks. |
 
 Checks:
 
@@ -95,15 +97,16 @@ Staging in `data/marts/coffee.duckdb`:
 | stg_lodes_xwalk | 107,278 |
 | stg_ped_count | 8,228 |
 | stg_ped_location | 271 |
+| origin_block_point | 6,077 |
 
 On disk: data/raw is 1.9 GB and data/marts 288 MB, both gitignored.
 
 ## Test results
 
-- `python -m pytest`: **70 passed** offline. This covers scaffold, config, fixture, acquisition, license audit, controls, vintage and feasibility.
+- `python -m pytest`: **72 passed** offline (70 at the gate, plus two origin-point tests added at approval). This covers scaffold, config, fixture, acquisition, license audit, controls, vintage and feasibility.
 - `python -m pytest -m network`: **5 passed** against live endpoints (CKAN, ArcGIS, Overture, LODES, MassGIS).
 - `ruff check .`: clean.
-- SQL reconciliation checks: `01_sources.sql` 6 of 6, `04_origins.sql` 8 of 8, `01_sources_labels.sql` 3 of 3.
+- SQL reconciliation checks: `01_sources.sql` 6 of 6, `04_origins.sql` 13 of 13, `01_sources_labels.sql` 3 of 3.
 
 ## Exceptions (audit_exceptions)
 
@@ -119,26 +122,32 @@ There are no open errors.
 2. `data/raw/<source>/<run_id>/` (immutable, SHA-256 in `source_manifest`)
 3. Staging (`stg_*`)
 4. Audit and control tables (`audit_license_*`, `control_*`, `feas_*`), via `sql/01_sources.sql`, `sql/04_origins.sql` and `sql/01_sources_labels.sql`
-5. Reports in `reports/01_*.md` and the numbers in `report_metric`: 68 rows, 25 metric IDs, each with its query, run and label
+5. Reports in `reports/01_*.md` and the numbers in `report_metric`: 102 rows, 29 metric IDs, each with its query, run and label
 
-## Open decisions for you
+## Decisions at the gate
 
-1. **Go or no-go.**
-   - Survival: conditional go. Confirm after Phase 2 builds store lives.
-   - Foot traffic: no-go. 16 Boston locations against a threshold of 40, with the activity-index fallback.
-   - Population: go.
-   - If you accept the foot-traffic no-go, D06 cannot be met as written. A new decision row would record dropping the model under D17 and using the activity index.
-2. **D24.** With the no-go, the year rule only affects validation of the fallback index. No count falls in 2020–2021, so either option gives the same data.
-3. **Primary license count.** Keep the playbook substring rule (109 / 44) as the record count, with the portal search kept as a diagnostic.
-4. **S08.** The playbook’s boundary service no longer exists. I used the water-included municipal polygon for city membership and kept water-excluded as an alternate.
-5. **S23.** The GTFS version is pinned at reference date 2025-10-01 (Fall 2025, version D).
-6. **S19.** Keyless ACS summary files replace the Census API. If you want the API, a key in `.env` stays out of Git.
+The open decisions in this report were settled on 23 Dec 2026:
+
+1. **Go or no-go.** Survival: conditional go, with store-life rules and at least 50 real closures [D34]. Foot traffic: Boston labels fail; Phase 4 checks the regional MPO route first, then the index fallback [D35]. Population: go, with a harmonized FY11 backtest [D36].
+2. **D24.** Count year is a feature [D35].
+3. **Primary license count.** Phase 2 starts from the substring set (109 / 44), with the portal search as a cross-check.
+4. **S08.** The Boston\_Outline polygon decides membership; the water-excluded polygon is for display [D37]. “Water included” is the publisher’s name: the polygon covers 126.7 km², takes in inland water and islands but not the harbor, and holds 5 of the 102 crosswalk-only block points. Origins are assigned by block, so this does not affect them.
+5. **S19 and MassGIS.** Keyless ACS summary files and the MassGIS public bucket [D37].
+6. **Benchmarks.** Starbucks $2.41M per North America company-operated coffeehouse, derived; the 10-K line is confirmed as company-operated coffeehouse revenue, 91.2% of the $28,897.8M segment total. Dunkin’ is unverified until the document is obtained. The NCA prior is about 18% of adults per day [D38].
+
+Still open: **S23.** The GTFS version stays pinned at reference date 2025-10-01 (Fall 2025, version D) unless you choose another.
+
+## Changes at approval
+
+- Decisions D34–D38 logged in `docs/plan.md` and the local working notes, with tagged edits and a live-endpoint column in the Data sources table [D37].
+- 102 crosswalk-only Boston blocks given origin points (`origin_block_point`, `sql/04_origins.sql`), with five new SQL checks. The label reads “absent from the MassGIS layer”.
+- 10-K parser reads the segment total, so the line check is reproducible.
+- `ruff format` applied once, as its own commit.
 
 ## Manual tasks still open
 
 - Confirm the MPO count-type codebook with CTPS ((the data contact listed at www.ctps.org)). P = pedestrians is inferred from session notes.
 - Retrieve the Dunkin’ FDD Item 19 from a public state franchise registry. Only secondary summaries were seen.
-- Install QGIS before Phase 2 [D30].
 - The S03, S04 and S06 dated checks begin in Phase 2.
 
-After your review: `git tag phase-1`.
+Tagged `phase-1` after the changes above.

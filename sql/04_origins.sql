@@ -1,6 +1,7 @@
--- 04_origins.sql, Phase 1 part: the 2020 block spine, the resident control and the job control.
--- Phase 4 extends this file with weighted origins. Parameters: {{blocks_src}}, {{xwalk_path}},
--- {{wac_path}}, {{wac_year}}, {{boston_town}}, {{boston_mcd}}, {{boston_pop_control}}.
+-- 04_origins.sql, Phase 1 part: the 2020 block spine, the resident control, the job control and
+-- one origin point per Boston block. Phase 4 extends this file with weighted origins.
+-- Parameters: {{blocks_src}}, {{xwalk_path}}, {{wac_path}}, {{wac_year}}, {{boston_town}},
+-- {{boston_mcd}}, {{boston_pop_control}}.
 -- IDs stay 15-character strings. Zero-resident blocks are kept (they can hold jobs).
 
 CREATE OR REPLACE TABLE stg_block2020 AS
@@ -56,16 +57,45 @@ SELECT
 FROM control_jobs_joined;
 
 -- Blocks where the MassGIS town and the LODES county subdivision disagree about Boston.
+-- in_s10 asks whether the block is anywhere in the MassGIS layer, under any town. pop20 stays
+-- NULL for blocks absent from the layer: their residents are not observed there.
+-- jobs: LODES lists only blocks with jobs, so a block with no WAC row has zero primary jobs.
 CREATE OR REPLACE TABLE control_boston_assignment AS
 SELECT
     coalesce(b.geoid20, x.geoid20) AS geoid20,
-    b.town, x.ctycsubname, b.pop20, b.awater_m2, b.aland_m2,
+    coalesce(b.town, s.town) AS town, x.ctycsubname, s.pop20, s.awater_m2, s.aland_m2,
     coalesce(w.c000, 0) AS jobs,
-    b.geoid20 IS NOT NULL AS in_s10
+    s.geoid20 IS NOT NULL AS in_s10
 FROM (SELECT * FROM stg_block2020 WHERE town = '{{boston_town}}') b
 FULL OUTER JOIN (SELECT * FROM stg_lodes_xwalk WHERE ctycsub = '{{boston_mcd}}') x USING (geoid20)
+LEFT JOIN stg_block2020 s ON s.geoid20 = coalesce(b.geoid20, x.geoid20)
 LEFT JOIN stg_lodes_wac w ON w.geoid20 = coalesce(b.geoid20, x.geoid20)
 WHERE b.geoid20 IS NULL OR x.geoid20 IS NULL;
+
+-- One origin point per Boston 2020 block: the Phase 1 seed of dim_origin (Phase 4 adds weights).
+-- Blocks in the MassGIS layer with TOWN = BOSTON use the MassGIS internal point. Blocks the LODES
+-- crosswalk assigns to Boston that are absent from the MassGIS layer use the crosswalk's
+-- internal-point coordinates, so no job weight is dropped. pop20 and housing20 stay NULL for
+-- those blocks (not observed in S10). lon, lat: NAD83 degrees as published (EPSG:4269);
+-- geom: EPSG:26986.
+CREATE OR REPLACE TABLE origin_block_point AS
+WITH pts AS (
+    SELECT geoid20, 'S10 internal point' AS point_source, TRUE AS in_s10,
+           intpt_lon AS lon, intpt_lat AS lat, pop20, housing20
+    FROM stg_block2020 WHERE town = '{{boston_town}}'
+    UNION ALL
+    SELECT x.geoid20, 'S18 crosswalk internal point', FALSE, x.lon, x.lat,
+           CAST(NULL AS BIGINT), CAST(NULL AS BIGINT)
+    FROM stg_lodes_xwalk x
+    WHERE x.ctycsub = '{{boston_mcd}}'
+      AND NOT EXISTS (SELECT 1 FROM stg_block2020 s WHERE s.geoid20 = x.geoid20)
+)
+SELECT p.geoid20, p.point_source, p.in_s10, p.lon, p.lat,
+       ST_Transform(ST_Point(p.lon, p.lat), 'EPSG:4269', 'EPSG:26986') AS geom,
+       p.pop20, p.housing20,
+       coalesce(w.c000, 0) AS jobs, {{wac_year}} AS jobs_year, w.geoid20 IS NOT NULL AS in_wac
+FROM pts p
+LEFT JOIN stg_lodes_wac w USING (geoid20);
 
 -- @check boston_pop20_matches_control
 SELECT pop20, control_pop20 FROM control_residents WHERE pop20 <> control_pop20;
@@ -91,3 +121,25 @@ WHERE (SELECT COUNT(*) FROM control_jobs_joined) <> (SELECT COUNT(*) FROM stg_lo
 
 -- @check jobs_partition_reconciles
 SELECT * FROM control_jobs WHERE ma_total <> boston_xwalk + other_ma + unresolved;
+
+-- @check origin_keys_unique
+SELECT geoid20, COUNT(*) FROM origin_block_point GROUP BY 1 HAVING COUNT(*) > 1 LIMIT 5;
+
+-- @check every_origin_has_a_point
+SELECT geoid20 FROM origin_block_point
+WHERE lon IS NULL OR lat IS NULL OR geom IS NULL OR ST_IsEmpty(geom) LIMIT 5;
+
+-- A crosswalk Boston block that MassGIS places in another town needs adjudication, not a guess.
+-- @check xwalk_boston_blocks_not_in_another_town
+SELECT x.geoid20, s.town FROM stg_lodes_xwalk x JOIN stg_block2020 s USING (geoid20)
+WHERE x.ctycsub = '{{boston_mcd}}' AND s.town <> '{{boston_town}}' LIMIT 5;
+
+-- @check no_boston_job_weight_dropped
+SELECT w.geoid20 FROM stg_lodes_wac w
+LEFT JOIN stg_lodes_xwalk x USING (geoid20)
+LEFT JOIN stg_block2020 s USING (geoid20)
+WHERE (x.ctycsub = '{{boston_mcd}}' OR s.town = '{{boston_town}}')
+  AND NOT EXISTS (SELECT 1 FROM origin_block_point o WHERE o.geoid20 = w.geoid20) LIMIT 5;
+
+-- @check origin_residents_match_control
+SELECT SUM(pop20) FROM origin_block_point HAVING SUM(pop20) <> {{boston_pop_control}};

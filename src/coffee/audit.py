@@ -86,11 +86,13 @@ def run(args) -> int:
             failed = [n for n, ok in result["checks"] if not ok]
             print(f"controls: Boston POP20 {result['residents']['pop20']:,} "
                   f"(control {result['residents']['control_pop20']:,}); MA jobs "
-                  f"{result['jobs']['ma_total']:,}, Boston jobs {result['jobs']['boston_s10']:,}; "
-                  f"checks failed: {failed or 'none'} -> reports/01_controls.md")
+                  f"{result['jobs']['ma_total']:,}, Boston origin jobs "
+                  f"{result['origin_total']['jobs']:,} in {result['origin_total']['blocks']:,} "
+                  f"blocks; checks failed: {failed or 'none'} -> reports/01_controls.md")
             write_run_log(run_id, "controls", {"run_id": run_id, "checks": result["checks"],
                                                "residents": result["residents"],
-                                               "jobs": result["jobs"]})
+                                               "jobs": result["jobs"],
+                                               "origins": result["origin_total"]})
             status = status or (4 if failed else 0)
         elif step == "feasibility":
             from coffee.feasibility import run_feasibility
