@@ -15,6 +15,7 @@ from coffee.identity.aliases import load_aliases
 from coffee.identity.license_parse import build_license_norm, record_key, register_udfs
 from coffee.identity.normalize import (
     mark_repeated_franchisees,
+    mask_entities,
     mask_franchisee,
     norm_address,
     norm_text,
@@ -305,3 +306,16 @@ def test_the_review_override_file_holds_no_franchisee_text():
     text = (ROOT / "config" / "overrides" / "license_parse.csv").read_text(encoding="utf-8")
     rows = [r for r in text.splitlines()[1:] if ",franchisee," in r]
     assert rows and all(",resolve_unclassified,franchisee,," in r for r in rows)  # no label text
+
+
+@pytest.mark.parametrize(
+    "raw,masked",
+    [
+        ("Acme Retail Llc Dba Dunkin Donuts", "[franchisee] dba Dunkin Donuts"),
+        ("Dunkin' (Acme Holdings, Inc.)", "Dunkin' ([franchisee])"),
+        ("Starbucks Coffee Company", "Starbucks Coffee Company"),  # the brand itself stays
+        ("Dunkin'", "Dunkin'"),
+    ],
+)
+def test_mask_entities_in_place_names(raw, masked):
+    assert mask_entities(raw) == masked

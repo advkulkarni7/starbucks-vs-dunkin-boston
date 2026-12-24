@@ -356,3 +356,21 @@ def mask_franchisee(raw: str, franchisee: str | None) -> str:
     words = franchisee.split()
     pattern = r"[\W_]*".join(re.escape(w) for w in words)
     return re.sub(rf"(?i)\b{pattern}\b\.?", "[franchisee]", raw)  # the rest stays as written
+
+
+ENTITY_DBA = re.compile(r"(?i)^.*?\b(?:d\s*/\s*b\s*/\s*a|dba)\b\.?\s*")
+ENTITY = re.compile(
+    r"(?i)(?:\b[\w&'.-]+\s+){0,4}[\w&'.-]+\s*,?\s+(?:l\.?l\.?c|inc|corp|corporation|ltd)\b\.?"
+)
+
+
+def mask_entities(text: str) -> str:
+    """[D42] Mask a legal entity named in a place name: "X Retail LLC dba Dunkin" and similar.
+
+    Overture and OSM names sometimes carry the operating company. Anything before "dba", and
+    any run of words ending in LLC, Inc, Corp or Ltd, becomes [franchisee].
+    """
+    if not text:
+        return text
+    out = ENTITY_DBA.sub("[franchisee] dba ", text)
+    return ENTITY.sub("[franchisee]", out)

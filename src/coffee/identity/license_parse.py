@@ -23,6 +23,7 @@ from coffee.identity.aliases import load_aliases
 from coffee.identity.normalize import (
     address_key,
     mark_repeated_franchisees,
+    mask_entities,
     mask_franchisee,
     norm_address,
     norm_text,
@@ -49,10 +50,15 @@ def _sql_norm_text(text: str | None) -> str | None:
     return None if text is None else norm_text(text)  # NULL stays NULL in SQL, never ''
 
 
+def _street_key(address: str | None) -> str | None:
+    return norm_address(address)["street_key"]
+
+
 def register_udfs(con) -> None:
     """norm_text(VARCHAR) and address_key(VARCHAR, VARCHAR) for SQL: the Python rules."""
     for name, fn, args in (("norm_text", _sql_norm_text, ["VARCHAR"]),
-                           ("address_key", address_key, ["VARCHAR", "VARCHAR"])):  # fmt: skip
+                           ("address_key", address_key, ["VARCHAR", "VARCHAR"]),
+                           ("street_key", _street_key, ["VARCHAR"])):  # fmt: skip
         with contextlib.suppress(Exception):  # not registered yet
             con.remove_function(name)
         con.create_function(name, fn, args, "VARCHAR", null_handling="special")
@@ -200,7 +206,7 @@ def mask_all(text: str, labels: list[str]) -> str:
     """Mask every known franchisee label in a piece of report text [D42]."""
     for label in labels:
         text = mask_franchisee(text, label)
-    return text
+    return mask_entities(text)
 
 
 def run_normalize(cfg, con, run_id: str, args=None, *, report_dir: Path | None = None,
