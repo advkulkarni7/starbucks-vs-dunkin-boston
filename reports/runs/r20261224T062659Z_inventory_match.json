@@ -1,0 +1,103 @@
+{
+  "run_id": "r20261224T062659Z",
+  "summary": {
+    "labels": {
+      "test": {
+        "match": 22,
+        "non_match": 30,
+        "unsure": 8
+      },
+      "train": {
+        "unsure": 3,
+        "match": 10,
+        "non_match": 32
+      }
+    },
+    "problems": [],
+    "rule": {
+      "labeled": 60,
+      "unsure": 8,
+      "scored": 52,
+      "unweighted": {
+        "tp": 20.0,
+        "fp": 0,
+        "fn": 2.0,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "f1": 0.9523809523809523
+      },
+      "weighted": {
+        "tp": 336.9996,
+        "fp": 0,
+        "fn": 28.1666,
+        "precision": 1.0,
+        "recall": 0.9228663551007732,
+        "f1": 0.9598861123683323
+      },
+      "f1_ci95": [
+        0.88,
+        1.0
+      ],
+      "logan": {
+        "pairs": 12,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "not_logan": {
+        "pairs": 40,
+        "tp": 20.0,
+        "fp": 0,
+        "fn": 2.0,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "f1": 0.9523809523809523
+      },
+      "by_band": {
+        "0-25 m": {
+          "pairs": 12,
+          "matches": 12,
+          "rule_matches": 12
+        },
+        "150-300 m": {
+          "pairs": 9,
+          "matches": 0,
+          "rule_matches": 0
+        },
+        "25-75 m": {
+          "pairs": 8,
+          "matches": 8,
+          "rule_matches": 8
+        },
+        "75-150 m": {
+          "pairs": 11,
+          "matches": 2,
+          "rule_matches": 0
+        },
+        "no distance": {
+          "pairs": 12,
+          "matches": 0,
+          "rule_matches": 0
+        }
+      }
+    },
+    "lr_train": 39,
+    "lr_train_match": 10,
+    "next_batch": 2,
+    "next_batch_lines": 45,
+    "next_batch_bands": {
+      "75-150 m": 15,
+      "25-75 m": 15,
+      "150-300 m": 7,
+      "0-25 m": 8
+    },
+    "next_batch_prob": [
+      0.187,
+      0.834
+    ],
+    "splink_version": "5.0.0"
+  }
+}

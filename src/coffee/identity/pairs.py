@@ -49,7 +49,7 @@ def build_records(con) -> list[dict]:
         SELECT l.observation_id AS record_id, 'S01' AS source_id, l.brand, l.name_norm,
                n.name_raw AS name, l.address_raw AS address, l.zip5 AS zip, l.gate, l.terminal,
                l.store_number, l.host, l.operator, l.is_logan, g.membership, g.lon, g.lat,
-               g.coord_method
+               g.coord_method, g.at_logan
         FROM obs_license l JOIN geo_observation g USING (observation_id)
         JOIN stg_license_norm n ON n.snapshot_id = l.snapshot_id
              AND n.row_number = l.row_number AND n.brand = l.brand""",
@@ -61,7 +61,7 @@ def build_records(con) -> list[dict]:
                coalesce(o.name_norm, s.name_norm) AS name_norm, p.name,
                p.address, coalesce(o.postcode, s.addr_postcode) AS zip, NULL AS gate,
                NULL AS terminal, NULL AS store_number, NULL AS host, NULL AS operator,
-               false AS is_logan, g.membership, g.lon, g.lat, g.coord_method
+               false AS is_logan, g.membership, g.lon, g.lat, g.coord_method, g.at_logan
         FROM ev_brand_place p JOIN geo_observation g USING (observation_id)
         LEFT JOIN obs_overture o ON o.observation_id = p.observation_id
         LEFT JOIN obs_osm s ON s.observation_id = p.observation_id""",
@@ -153,6 +153,10 @@ def build_pairs(con, records: list[dict]) -> list[dict]:
                 **f,
                 "band": band(c["dist"]),
                 "rule_match": c["dist"] is not None and c["dist"] <= RULE_M,
+                # Logan rule: license points there are shared terminal points, so distance
+                # proves nothing; the model sees no distance for a pair with such a point.
+                "logan_pair": bool(a["at_logan"] or b["at_logan"]),
+                "distance_model_m": None if (a["is_logan"] or b["is_logan"]) else f["distance_m"],
             }
         )
     return sorted(pairs, key=lambda p: p["pair_id"])
@@ -251,6 +255,7 @@ def run_pairs(
         "host",
         "operator",
         "is_logan",
+        "at_logan",
         "membership",
         "coord_method",
         "lon",

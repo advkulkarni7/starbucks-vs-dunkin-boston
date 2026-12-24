@@ -34,11 +34,13 @@ def run_geography(cfg, con, run_id: str, args=None, *, report_dir: Path | None =
     s08 = latest_accepted(con, "S08", "water_included")
     s16 = latest_accepted(con, "S16", "townssurvey_shp")
     s09 = latest_accepted(con, "S09", "neighborhoods")
+    s11 = latest_accepted(con, "S11", "massachusetts")
     if s08 is None or s09 is None:
         raise RuntimeError("geography needs accepted S08 and S09; run audit --steps acquire")
     if s16 is None:
         raise RuntimeError("geography needs S16 for D44; run audit --steps acquire --sources S16")
     shore_m = cfg.setting("city_boundary")["shore_review_m"]
+    build_logan_zone(con, (ROOT / s11["path"]).as_posix())
     checks = run_sql_file(
         con,
         SQL,
@@ -236,3 +238,25 @@ def write_report(con, s: dict, checks, run_id: str, report_dir: Path) -> None:
     (report_dir / "02_geography.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )
+
+
+def build_logan_zone(con, pbf: str) -> None:
+    """Logan airport zone from the OSM aerodrome outline for BOS (a closed way), EPSG:26986.
+
+    Review rule: at Logan, records match only when both name the same gate or counter, and
+    license points are shared terminal points, so distance proves nothing there.
+    (c) OpenStreetMap contributors, ODbL.
+    """
+    con.execute(f"""
+        CREATE OR REPLACE TABLE geo_logan AS
+        WITH w AS (
+            SELECT id, unnest(refs) AS ref, generate_subscripts(refs, 1) AS seq
+            FROM ST_ReadOSM('{pbf}')
+            WHERE kind = 'way' AND tags['aeroway'] = 'aerodrome' AND tags['iata'] = 'BOS'
+        ), n AS (
+            SELECT id, lat, lon FROM ST_ReadOSM('{pbf}')
+            WHERE kind = 'node' AND id IN (SELECT ref FROM w)
+        )
+        SELECT ST_Transform(ST_MakePolygon(ST_MakeLine(list(ST_Point(n.lon, n.lat)
+                            ORDER BY w.seq))), 'EPSG:4326', 'EPSG:26986') AS geom
+        FROM w JOIN n ON n.id = w.ref""")

@@ -84,6 +84,10 @@ def setup(tmp_path):
         ('S02:s16only', 'S02', 'Starbucks', NULL, {m(-71.047, 42.35)}),
         ('S02:edge', 'S02', 'Dunkin', NULL, {m(-71.075, 42.36)})
         ) t(observation_id, source_id, brand, street_key, geom)""")
+    con.execute(
+        "CREATE TABLE geo_logan AS SELECT ST_Transform(ST_MakeEnvelope(-71.02, 42.36, -71.01, "
+        "42.365), 'EPSG:4326', 'EPSG:26986') AS geom"
+    )
     checks = run_sql_file(
         con,
         SQL,

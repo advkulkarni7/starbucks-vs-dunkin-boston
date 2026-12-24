@@ -116,7 +116,7 @@ def select_batch(scored: list[dict], size: int = BATCH_SIZE, cap: int = BAND_CAP
     return picks
 
 
-def write_batch(con, picks: list[dict], path: Path) -> int:
+def write_batch(con, picks: list[dict], path: Path, prefix: str = "B1") -> int:
     """Write the review 5 batch; a file that already has labels is never overwritten."""
     if path.exists():
         with path.open(encoding="utf-8-sig", newline="") as f:
@@ -147,7 +147,7 @@ def write_batch(con, picks: list[dict], path: Path) -> int:
             sides.append(_side(r, labels))
         rows.append(
             {
-                "batch_id": f"B1-{i:02d}",
+                "batch_id": f"{prefix}-{i:02d}",
                 "pair_id": p["pair_id"],
                 "brand": full["brand"],
                 "distance_m": "" if full["distance_m"] is None else round(full["distance_m"]),
@@ -185,27 +185,91 @@ def run_match(
     con.register("_s", frame)
     con.execute("CREATE OR REPLACE TABLE idn_pair_score AS SELECT * FROM _s")
     con.unregister("_s")
-    picks = select_batch(scored)
-    leaked = [p["pair_id"] for p in picks if p["pair_id"] in test_ids]
-    if leaked:
-        raise RuntimeError(f"test pairs in the training batch: {leaked}")
-    n = write_batch(con, picks, (field_dir or ROOT / "field") / "review5_batch1.csv")
-    summary = summarize(scored, picks)
-    summary["splink_version"] = scored_raw.attrs.get("splink_version")
-    log_mlflow(run_id, summary)
-    add_metric(
-        con,
-        "inv_match_unscored_pairs",
-        summary["unscored"],
-        run_id=run_id,
-        unit="pairs",
-        universe="candidate pairs",
-        query="coffee.identity.matching",
+    field = field_dir or ROOT / "field"
+    from coffee.identity import training
+
+    labels, problems = training.load_labels(con, field)
+    if not labels:
+        picks = select_batch(scored)
+        leaked = [p["pair_id"] for p in picks if p["pair_id"] in test_ids]
+        if leaked:
+            raise RuntimeError(f"test pairs in the training batch: {leaked}")
+        n = write_batch(con, picks, field / "review5_batch1.csv")
+        summary = summarize(scored, picks)
+        summary["splink_version"] = scored_raw.attrs.get("splink_version")
+        log_mlflow(run_id, summary)
+        write_report(summary, picks, run_id, report_dir or ROOT / "reports")
+        print(f"match: cold start; review 5 batch 1: {n} pairs -> field/review5_batch1.csv")
+        return {"summary": summary}
+    rule = training.score_rule_on_test(con)
+    model, lr_pairs = training.fit_lr(con)
+    frame = pd.DataFrame(
+        [
+            {
+                "pair_id": p["pair_id"],
+                "model": "logistic_regression_v1",
+                "match_weight": None,
+                "match_probability": p["lr_probability"],
+            }
+            for p in lr_pairs
+        ]
     )
-    write_report(summary, picks, run_id, report_dir or ROOT / "reports")
+    con.register("_lr", frame)
+    con.execute("DELETE FROM idn_pair_score WHERE model = 'logistic_regression_v1'")
+    con.execute("INSERT INTO idn_pair_score SELECT * FROM _lr")
+    con.unregister("_lr")
+    batches = sorted(field.glob("review5_batch*.csv"))
+    last = batches[-1] if batches else None
+    pending = last is not None and not any(
+        (r.get("label") or "").strip() for r in training._read(last)
+    )
+    nxt, picks, n = None, [], 0
+    if not pending:
+        nxt = len(batches) + 1
+        picks = training.select_next(lr_pairs, BATCH_SIZE, BAND_CAP)
+        leaked = [p["pair_id"] for p in picks if p["pair_id"] in test_ids]
+        if leaked:
+            raise RuntimeError(f"test pairs in the training batch: {leaked}")
+        n = write_batch(con, picks, field / f"review5_batch{nxt}.csv", prefix=f"B{nxt}")
+    summary = {
+        "labels": _label_counts(labels),
+        "problems": problems,
+        "rule": rule,
+        "lr_train": model.n_train_,
+        "lr_train_match": model.n_train_match_,
+        "next_batch": nxt,
+        "next_batch_lines": n,
+        "next_batch_bands": dict(__import__("collections").Counter(p["band"] for p in picks)),
+        "next_batch_prob": (
+            round(min(p["lr_probability"] for p in picks), 3),
+            round(max(p["lr_probability"] for p in picks), 3),
+        )
+        if picks
+        else None,
+        "splink_version": scored_raw.attrs.get("splink_version"),
+    }
+    for k, v in (
+        ("precision", rule["unweighted"]["precision"]),
+        ("recall", rule["unweighted"]["recall"]),
+        ("f1", rule["unweighted"]["f1"]),
+        ("f1_weighted", rule["weighted"]["f1"]),
+    ):
+        add_metric(
+            con,
+            f"match_rule_{k}",
+            v,
+            run_id=run_id,
+            unit="share",
+            label="observed",
+            universe="frozen test set, unsure excluded",
+            query="coffee.identity.training",
+        )
+    write_card(summary, run_id)
+    write_labeled_report(summary, run_id, report_dir or ROOT / "reports")
     print(
-        f"match: {MODEL} scored {summary['scored']} of {summary['pairs']} candidate pairs; "
-        f"review 5 batch 1: {n} pairs -> field/review5_batch1.csv"
+        f"match: rule on the test set: precision {_f(rule['unweighted']['precision'])}, "
+        f"recall {_f(rule['unweighted']['recall'])}, F1 {_f(rule['unweighted']['f1'])}; "
+        + (f"review 5 batch {nxt}: {n} pairs" if nxt else "a batch is still unlabeled")
     )
     return {"summary": summary}
 
@@ -314,5 +378,131 @@ def write_report(s: dict, picks: list[dict], run_id: str, report_dir: Path) -> N
     ]
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "02_matching.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
+def _f(x) -> str:
+    return "n/a" if x is None else f"{x:.3f}"
+
+
+def _label_counts(labels: list[dict]) -> dict:
+    from collections import Counter
+
+    return {
+        k: dict(Counter(lb["label"] for lb in labels if lb["set"] == k)) for k in ("test", "train")
+    }
+
+
+def write_card(s: dict, run_id: str) -> None:
+    r = s["rule"]
+    u, w = r["unweighted"], r["weighted"]
+    lines = [
+        "# Model card: store matching (Phase 2 task 5)",
+        "",
+        f"Last updated by run `{run_id}`. Status: **in training**; no model is kept or dropped "
+        "yet.",
+        "",
+        "## Purpose",
+        "",
+        "Rank candidate record pairs (license rows, Overture and OSM places) by how likely they "
+        "are the same physical outlet. The model sets the review order and, under D45, "
+        "auto-accepts only high-confidence links that also agree on house number and street. "
+        "It never merges records by itself; outlet decisions stay with the user [D05, D18, D45].",
+        "",
+        "## Data",
+        "",
+        "S01 licenses (snapshot 24 Dec 2026), Overture places release 2026-12-16.0, OpenStreetMap "
+        "Massachusetts extract of 23 Dec 2026. Candidate pairs: same brand within 300 m, or on the "
+        "same street when one side has no coordinates.",
+        "",
+        "## Labels and their provenance",
+        "",
+        f"- Test set (review 4): 60 pairs frozen before any label; {s['labels']['test']}. "
+        "**These labels were drafted by AI and confirmed by the user**, and entered via chat on "
+        "24 Dec 2026. Test metrics therefore measure agreement with AI-drafted, user-confirmed "
+        "labels, not with independent hand labels.",
+        f"- Training (review 5): {s['labels']['train']}. Drafted by the automated process and confirmed by the "
+        "user; any change from the draft is noted line by line.",
+        "- Unsure labels are counted but enter no metric.",
+        "- Logan rule (all reviews): match only when both records name the same gate or counter; "
+        "non_match when they name different gates or terminals; unsure otherwise. License points "
+        "at Logan are shared terminal points, so distance proves nothing there: the model sees no "
+        "distance for such pairs, and Logan pairs are never auto-accepted (review 7 decides).",
+        "",
+        "## Baseline on the frozen test set",
+        "",
+        f"Rule: same brand within 75 m. {r['scored']} labeled pairs scored ({r['unsure']} unsure "
+        "left out).",
+        "",
+        "| Measure | Unweighted | Weighted to all pairs |",
+        "| --- | ---: | ---: |",
+        f"| Precision | {_f(u['precision'])} | {_f(w['precision'])} |",
+        f"| Recall | {_f(u['recall'])} | {_f(w['recall'])} |",
+        f"| F1 | {_f(u['f1'])} (95% bootstrap {r['f1_ci95'][0]:.3f}–{r['f1_ci95'][1]:.3f}) | "
+        f"{_f(w['f1'])} |",
+        "",
+        "## Models",
+        "",
+        f"- Splink {s.get('splink_version')} Fellegi–Sunter, unsupervised cold start: ranks "
+        "pairs for the first batch.",
+        f"- Logistic regression: trained on {s['lr_train']} training labels "
+        f"({s['lr_train_match']} matches); used only to choose the next batch so far.",
+        "- Keep rule: beats the rule on held-out F1 (model register). Not evaluated yet: the "
+        "models are scored on the test set once training labels are complete.",
+        "",
+        "## Limits",
+        "",
+        "- Few labels (60 test, 45 training so far); intervals are wide.",
+        "- Logan and the shared-address venues (100 Legends, 300 Longwood) need the case studies.",
+        "",
+        "## Intended and prohibited uses",
+        "",
+        "Intended: ordering review and auto-accepting only clear links (D45). Prohibited: claims "
+        "about sales, customer counts, market share or a chain’s intent.",
+    ]
+    path = ROOT / "models" / "matching" / "model_card.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def write_labeled_report(s: dict, run_id: str, report_dir: Path) -> None:
+    r = s["rule"]
+    lines = [
+        "# Phase 2 task 5: matching, labeled stage",
+        "",
+        f"Run `{run_id}`. Labels: test {s['labels']['test']}, training {s['labels']['train']}.",
+        *([f"Problem lines left out: {s['problems']}"] if s["problems"] else []),
+        "",
+        "## Rule baseline on the frozen test set (same brand within 75 m)",
+        "",
+        f"Scored {r['scored']} pairs ({r['unsure']} unsure left out). Unweighted precision "
+        f"{_f(r['unweighted']['precision'])}, recall {_f(r['unweighted']['recall'])}, F1 "
+        f"{_f(r['unweighted']['f1'])} (95% bootstrap {r['f1_ci95'][0]:.3f}–{r['f1_ci95'][1]:.3f}). "
+        f"Weighted to all candidate pairs: precision {_f(r['weighted']['precision'])}, recall "
+        f"{_f(r['weighted']['recall'])}, F1 {_f(r['weighted']['f1'])}.",
+        "",
+        f"Logan pairs: {r['logan']}. Other pairs: {r['not_logan']}.",
+        "",
+        "| Band | Pairs | Matches (labels) | Rule matches |",
+        "| --- | ---: | ---: | ---: |",
+        *[
+            f"| {b} | {v['pairs']} | {v['matches']} | {v['rule_matches']} |"
+            for b, v in r["by_band"].items()
+        ],
+        "",
+        "## Next batch",
+        "",
+        (
+            f"Review 5 batch {s['next_batch']}: {s['next_batch_lines']} pairs chosen by the "
+            "logistic "
+            f"regression trained on {s['lr_train']} labels (probability {s['next_batch_prob']}), "
+            f"bands {s['next_batch_bands']}; no test, labeled or Logan pair."
+            if s["next_batch"]
+            else "A batch is still waiting for labels; no new batch was built."
+        ),
+    ]
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "02_matching_labeled.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )

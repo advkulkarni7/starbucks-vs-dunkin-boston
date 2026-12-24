@@ -12,6 +12,9 @@
 -- Parameters: {{boundary_path}}, {{towns_src}}, {{neighborhoods_path}}, {{neighborhoods_expected}},
 -- {{shore_m}}, {{max_spread_m}}.
 
+-- geo_logan (the Logan airport zone, EPSG:26986) is built before this file by
+-- coffee.identity.geography.build_logan_zone from the OSM aerodrome outline for BOS.
+
 CREATE OR REPLACE TABLE geo_boundary AS
 SELECT ST_Transform(ST_Union_Agg(geom), 'EPSG:4326', 'EPSG:26986') AS geom
 FROM ST_Read('{{boundary_path}}', allowed_drivers = ['GeoJSONSeq']);
@@ -90,6 +93,8 @@ SELECT observation_id, source_id, brand, kind, coord_method, coord_candidates, g
        CASE WHEN geom IS NOT NULL THEN ST_Y(ST_Transform(geom, 'EPSG:26986', 'EPSG:4326')) END
          AS lat,
        in_s08, round(dist_s08_m, 1) AS dist_s08_m, towns,
+       coalesce(observation_id IN (SELECT observation_id FROM obs_license WHERE is_logan), false)
+         OR coalesce(ST_Intersects(geom, (SELECT geom FROM geo_logan)), false) AS at_logan,
        CASE WHEN geom IS NULL THEN 'unlocated'
             WHEN in_s08 THEN 'boston'
             WHEN towns IS NOT NULL AND towns <> 'BOSTON' THEN 'cross_border'
@@ -107,6 +112,13 @@ SELECT observation_id, source_id, brand, kind, coord_method, coord_candidates, g
             WHEN contains(neighborhoods, ',') THEN 'tie'
             ELSE 'one' END AS neighborhood_flag
 FROM t;
+
+-- @check logan_zone_built
+SELECT COUNT(*) FROM geo_logan HAVING COUNT(*) <> 1 OR bool_or(NOT ST_IsValid(geom));
+
+-- @check every_logan_license_row_is_at_logan
+SELECT g.observation_id FROM geo_observation g JOIN obs_license l USING (observation_id)
+WHERE l.is_logan AND NOT g.at_logan LIMIT 5;
 
 -- @check neighborhoods_fully_read
 SELECT COUNT(*) FROM geo_neighborhood HAVING COUNT(*) <> {{neighborhoods_expected}};

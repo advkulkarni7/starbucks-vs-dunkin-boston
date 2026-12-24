@@ -1,6 +1,6 @@
 # Phase 2 task 4: coordinates and city membership
 
-Run `r20261224T051458Z`. Membership follows D37, D41 and D44: inside the S08 water-included polygon is Boston; outside it, a point inside another MassGIS town (S16) is a cross-border store (context set), a point inside S16’s Boston but not S08 goes to boundary review, and a point inside no town within 100 m goes to shore review. Nothing is excluded automatically.
+Run `r20261224T063303Z`. Membership follows D37, D41 and D44: inside the S08 water-included polygon is Boston; outside it, a point inside another MassGIS town (S16) is a cross-border store (context set), a point inside S16’s Boston but not S08 goes to boundary review, and a point inside no town within 100 m goes to shore review. Nothing is excluded automatically.
 
 ## Membership
 
@@ -105,6 +105,8 @@ Address points are matched on house number and street (the license gives a stree
 
 ## Reconciliation checks (sql/03\_geography.sql)
 
+- logan_zone_built: passed
+- every_logan_license_row_is_at_logan: passed
 - neighborhoods_fully_read: passed
 - one_geography_row_per_observation: passed
 - every_observation_is_placed: passed

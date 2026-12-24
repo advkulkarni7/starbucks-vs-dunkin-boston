@@ -1,0 +1,94 @@
+{
+  "run_id": "r20261224T063303Z",
+  "summary": {
+    "license_states": {
+      "boston": 145,
+      "unlocated": 8
+    },
+    "evidence_states": {
+      "boston": 378,
+      "boundary_review": 1,
+      "cross_border": 352
+    },
+    "recovered": 12,
+    "coord_methods": [
+      {
+        "coord_method": "address_point",
+        "n": 6
+      },
+      {
+        "coord_method": "address_point_other_zip",
+        "n": 6
+      },
+      {
+        "coord_method": "license",
+        "n": 133
+      },
+      {
+        "coord_method": "logan_case_study",
+        "n": 7
+      },
+      {
+        "coord_method": "unresolved",
+        "n": 1
+      }
+    ],
+    "town_conflicts": 0,
+    "neighborhood_flags": [
+      {
+        "kind": "evidence",
+        "neighborhood_flag": "one",
+        "n": 378
+      },
+      {
+        "kind": "license",
+        "neighborhood_flag": "one",
+        "n": 145
+      }
+    ],
+    "outlines": {
+      "s08_km2": 126.68,
+      "s16_km2": 129.52,
+      "s08_only_km2": 1.44,
+      "s16_only_km2": 4.28
+    }
+  },
+  "checks": [
+    [
+      "logan_zone_built",
+      true
+    ],
+    [
+      "every_logan_license_row_is_at_logan",
+      true
+    ],
+    [
+      "neighborhoods_fully_read",
+      true
+    ],
+    [
+      "one_geography_row_per_observation",
+      true
+    ],
+    [
+      "every_observation_is_placed",
+      true
+    ],
+    [
+      "license_coordinates_never_overwritten",
+      true
+    ],
+    [
+      "logan_rows_never_placed_from_address_points",
+      true
+    ],
+    [
+      "cross_border_names_another_town",
+      true
+    ],
+    [
+      "recovered_points_inside_their_candidates",
+      true
+    ]
+  ]
+}

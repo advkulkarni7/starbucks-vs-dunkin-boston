@@ -1,6 +1,6 @@
 # Phase 2 task 5: candidate pairs and the frozen test set
 
-Run `r20261224T053846Z`. Records: {'S01': 153, 'S02': 428, 'S11': 303} (532 in scope: Boston, under review or unplaced; cross-border records only appear as the other side of a pair). Candidate pairs: **1064**, same brand within 300 m or on the same street when one side has no coordinates. The rule baseline (same brand within 75 m) calls 367 of them matches.
+Run `r20261224T062435Z`. Records: {'S01': 153, 'S02': 428, 'S11': 303} (532 in scope: Boston, under review or unplaced; cross-border records only appear as the other side of a pair). Candidate pairs: **1064**, same brand within 300 m or on the same street when one side has no coordinates. The rule baseline (same brand within 75 m) calls 367 of them matches.
 
 | Distance band | Pairs | In the test set |
 | --- | ---: | ---: |
