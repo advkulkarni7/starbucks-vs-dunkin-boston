@@ -1,6 +1,6 @@
 # Phase 2 task plan: Store inventory, matching model and store history
 
-Status: **draft, awaiting your approval.** No Phase 2 pipeline code is written until you approve it. Phase 1 passed its gate on 23 Dec 2026 and is tagged `phase-1` (commit 9a17bfb), with decisions D34–D38.
+Status: **approved 23 Dec 2026**, with decisions D39–D41 added to the plan at approval. Phase 1 passed its gate on 23 Dec 2026 and is tagged `phase-1` (commit 9a17bfb), with decisions D34–D38. I pause at each review in section 6 and say exactly what to check; QGIS reviews wait for your QGIS version.
 
 ## 1. What I read
 
@@ -46,7 +46,7 @@ Questions it answers: Logan (counter count), North Station/West End, Longwood (a
 - N01 inspections: 913,193 rows covering 11,459 licenses, of which 559 are coffee-first leads (Dunkin’ 205, Starbucks 97, other 257).
 - S08 and S09 boundaries, and origin\_block\_point.
 
-## 4. Findings that refine D34: your call before task 9
+## 4. Findings that refined D34, and the decisions taken
 
 Phase 2 groundwork checked the D34 store-life inputs against N01. Two of D34’s premises don’t match the data:
 
@@ -59,22 +59,19 @@ Phase 2 groundwork checked the D34 store-life inputs against N01. Two of D34’s
    - 542 of 559 coffee-lead licenses were inspected before their issue date, 229 of them by a year or more.
    - The February 2012 re-licensing wave accounts for 201 of 559 coffee-lead licenses; 187 of those were inspected before 2012.
    - Treating the issue date as the opening would make stores look younger than they are.
-3. **The 118 licenses with no issue date are across all licenses.** Only 3 are coffee-first leads. They are excluded and counted, as D34 says.
+3. **The 118 licenses with no issue date are across all licenses.** Only 3 are coffee-first leads.
 
-**Proposed D39** (it refines D34 and needs your approval):
-- Opening evidence is the earlier of the issue date and the first inspection.
-- The history start stays 2007-01-01 [D34], because that is where the records begin.
-- A store whose earliest evidence falls before 2008-01-01 is treated as already open at the history start. It gets delayed entry from 2007-01-01, with its opening unobserved [D21].
-  - The first 12 months cover the 90th-percentile gap between inspections of coffee leads: 304 days, median 144.
-  - This rule applies to 141 coffee-lead licenses. Windows of 6 and 18 months run as sensitivities.
+**Decided at approval:**
 
-**“The same business”** needs a definition without owner names:
-- **(a) Default.** The same brand for chains, or the same normalized business name for independents, at the same `address_key`.
-  - Name changes at one address within 12 months are flagged, and you decide a sample.
-  - Real closures are reported both ways, and the go or no-go uses the reading with fewer closures.
-- **(b) Optional.** Also link name changes through a SHA-256 hash of the normalized legal-owner field.
-  - The hash is computed in restricted staging and never stored in clear or exported.
-  - It is derived from an owner field, so it needs your explicit OK.
+- **D39.** It supersedes D34’s history-start and no-issue-date rules; the 12-month store-life rule and the 50-closure threshold stand.
+  - Opening = the earlier of the issue date and the first inspection. The 3 coffee licenses with no issue date use their first inspection, so none is excluded for that reason.
+  - The history starts 2007-01-01 because inspection records begin then.
+  - Stores first seen before 2008-01-01 (141 coffee-lead licenses) have unknown openings. They stay out of the Cox and random survival forest models and appear only in descriptive closure counts by calendar year.
+  - The 12-month window’s reason is the 304-day 90th-percentile gap between inspections.
+  - The go or no-go counts closures only among stores with an observed opening (first seen 2008 or later), using the lower of the two “same business” counts. That number is reported at the gate.
+- **The same business** is the same brand, or the same normalized name, at the same address. No hashed owner key: no owner field enters the pipeline.
+- **D40.** The 102 crosswalk-only blocks have 0 residents in 2020, not unknown, confirmed with the N02 block file and tested. This is done before task 1.
+- **D41.** An outlet or candidate outside S08 but within 100 m of it (piers, wharves) is flagged for your review, never excluded automatically (task 4).
 
 ## 5. Tasks
 
@@ -114,8 +111,9 @@ Each task ends with its tests passing and one commit. The tests run offline on s
   - Each recovered point records its method.
   - Unresolved rows stay off the map and are counted.
 - City membership uses the S08 water-included polygon [D37]. Each outlet gets one S09 neighborhood, with ties flagged.
-- Outlets outside the line stay in a separate context set.
-- Tests: address-point match cases, a point on the boundary, and a check that no record multiplies its weight.
+- An outlet outside the polygon but within 100 m of it gets the state `shore_review` and goes to you; it is never excluded automatically [D41].
+- Outlets farther outside stay in a separate context set.
+- Tests: address-point match cases, a point on the boundary, a pier point 60 m outside (shore review) and one 150 m outside (context), and a check that no record multiplies its weight.
 
 ### Task 5: Store-matching model (src/coffee/identity/matching.py)
 
@@ -184,10 +182,10 @@ Each task ends with its tests passing and one commit. The tests run offline on s
 
 ### Task 10: Store history (fact\_store\_history) and the survival go or no-go
 
-- **Store lives [D34, plus D39 if approved]:**
-  - the same business at the same address, reissued within 12 months, is one life, with “within 12 months” measured from the previous license’s last inspection;
-  - opening evidence and left truncation per D39;
-  - licenses with no issue date are excluded and counted (3 coffee leads, 118 in all);
+- **Store lives [D34, D39]:**
+  - the same business (same brand, or same normalized name, at the same address), reissued within 12 months, is one life, with “within 12 months” measured from the previous license’s last inspection;
+  - opening = the earlier of the issue date and the first inspection, so licenses with no issue date use their first inspection;
+  - first seen before 2008-01-01: opening unknown, kept only for descriptive closure counts by calendar year, excluded from both survival models;
   - the relocation rule: the same brand within 400 m and 12 months (proposed in the plan).
 - **Closure dates are bounds, never a guessed day.** `closed_after` is the last inspection. `closed_by` is the earlier of the next business’s first evidence at that address and the license expiry.
 - **A real closure** is a life that:
@@ -196,10 +194,10 @@ Each task ends with its tests passing and one commit. The tests run offline on s
   - has its last evidence more than 12 months before the snapshot (otherwise it is censored);
   - is not contradicted by an active S01 license or a current Overture listing.
 - **Cross-check** closures against the older Overture releases that are still hosted. The task first lists them; if only recent releases remain, the cross-check covers only recent closures, and the report says so.
-- **Go or no-go:** go needs at least 50 real closures; otherwise survival is descriptive only [D34]. I report the count by brand and format, under both readings of “same business”, plus the D39 window sensitivity. You make the call.
+- **Go or no-go:** go needs at least 50 real closures among stores with an observed opening (first seen 2008 or later), using the lower of the two “same business” counts; otherwise survival is descriptive only [D34, D39]. The two readings are name changes at one address joined into one life, or split into two. I report that number, plus the counts by brand, format and calendar year. You make the call.
 - Tests:
-  - the D34 cases: a reissue within 12 months, a 13-month gap, a 2012 re-licensing pair and a missing issue date;
-  - left truncation: no entry before 2007-01-01, and none enters the observed-opening set;
+  - the D34 and D39 cases: a reissue within 12 months, a 13-month gap, a 2012 re-licensing pair, a missing issue date (opening from the first inspection) and an inspection before the issue date;
+  - left truncation: a store first seen in 2007 enters neither survival model but stays in the calendar-year counts;
   - a relocation is never a closure;
   - closure bounds stay ordered.
 
@@ -219,14 +217,14 @@ Commands run, exact row counts, test results, exceptions, data lineage and open 
 
 | # | When | What I hand you | What you decide | Size |
 | --- | --- | --- | --- | --- |
-| 1 | Now | This plan | Approve it; D39; the “same business” option; test-set size (60) | 4 calls |
+| 1 | Done (23 Dec 2026) | This plan | Approved, with D39–D41 | — |
 | 2 | After task 2 | Parse table for the 153 rows; brand alias file | Host, franchisee and gate parses look right | ~153 rows to skim |
 | 3 | After task 3, in parallel with 4–6 | Locator checklist (S03, S04) | Dated manual checks, recorded on outlet\_review | ~150 outlets |
 | 4 | After task 5 builds pairs | The 60-pair test set | Match, non-match or unsure: labeled first, then frozen | 60 pairs |
 | 5 | Task 5 training | Active-learning batches of ~40 | Labels until 150–300 in all | 2–6 batches |
 | 6 | After task 6 | Review queue, most doubtful first | Every link and every outlet decision [D18] | Every link |
 | 7 | With task 7 | Logan, 100 Legends and 300 Longwood worksheets | Massport map check (S06); host access; counter counts | 22 rows |
-| 8 | After task 7 | phase2\_outlets.gpkg in QGIS | Confirm or move each entrance | One per included outlet |
+| 8 | After task 7, once you send your QGIS version | phase2\_outlets.gpkg in QGIS | Confirm or move each entrance; decide each shore-review outlet [D41] | One per included outlet |
 | 9 | Task 9 | Coffee-first category mapping; 40-business audit | Approve the mapping; audit verdicts | 1 mapping + 40 |
 | 10 | Task 10 | Store-life join sample, every proposed relocation, closure list | Join and relocation calls; the survival go or no-go | Sample + call |
 | 11 | Task 11 | Blind recheck sample | Recheck verdicts | 80 matches |
@@ -236,11 +234,12 @@ Reviews 3 and 7 can start as soon as their worksheets exist. Review 4 must come 
 
 ## 7. Open decisions
 
-1. **D39** (section 4): opening evidence, history start and the 12-month window.
-2. **“The same business”**: option (a) alone, or (a) with the hashed owner key (b).
-3. **Test-set size**: 60 pairs, drawn and frozen before training.
-4. **QGIS**: I could not find it on this machine. I checked Program Files, C:\OSGeo4W, the uninstall registry, the conda environments and PATH. Nothing I build depends on finding it, since you open the GeoPackage yourself, but please tell me the version so the gate report can record it.
-5. **S23** (still open from Phase 1): GTFS pinned at reference date 2025-10-01. It is not needed until Phase 3.
+Settled at approval: D39, the “same business” rule, D40, D41, and the 60-pair test set (as proposed).
+
+Still open:
+
+1. **QGIS version.** You will send it before the first QGIS review (review 8).
+2. **S23** (from Phase 1): GTFS pinned at reference date 2025-10-01. It is not needed until Phase 3.
 
 ## 8. Outputs
 

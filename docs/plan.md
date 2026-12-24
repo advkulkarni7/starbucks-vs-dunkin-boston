@@ -42,7 +42,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 
 ## Decisions log
 
-38 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning, D19–D33 after the plan review and D34–D38 at the Phase 1 gate. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D38 carries its decision ID in square brackets, for example [D19].
+41 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate and D39–D41 at the Phase 2 plan approval. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D41 carries its decision ID in square brackets, for example [D19].
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -84,6 +84,9 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 | D36 | Population: go. The FY11 backtest needs harmonized residential-unit and building-type definitions; if harmonization is not credible, baseline B is reported side by side [D19]. | FY11 exists, but its unit and building-type fields (S\_UNIT\_RES, R\_BLDG\_STYL, PTYPE) differ from FY21’s (RES\_UNITS, BLDG\_TYPE) |
 | D37 | Source substitutions. S08: the Boston\_Outline FeatureServer, the boundary Analyze Boston lists as water-included, decides city membership; the water-excluded boundary is for map display. S19: the keyless ACS summary files. MassGIS: the public download bucket. The Data sources table lists the live endpoints. | The playbook’s COBBoundary service is gone, the Census API now requires a key, and mass.gov pages refuse automated requests |
 | D38 | Benchmarks. Starbucks: $2.41M per North America company-operated coffeehouse, derived from the FY2026 10-K and labeled “derived”: company-operated coffeehouse net revenue of $26,363.9M (confirmed as that line, not the $28,897.8M segment total) over the average of 11,018 and 10,902 company-operated coffeehouses. Dunkin’: the third-party $1,372,069 figure is not used until the franchise disclosure document itself is obtained; it stays in the desk-check file, marked “unverified”. NCA Spring 2026 is the prior for the D33 purchase probabilities: 66% of adults drank coffee in the past day × 28% of them had coffee prepared away from home ≈ 18% of adults per day. | Only primary or clearly derived figures calibrate the projection |
+| D39 | Store openings and history start. Supersedes D34’s history-start and no-issue-date rules; D34’s 12-month store-life rule and 50-closure threshold stand. Opening = the earlier of the issue date and the first inspection; the 3 coffee licenses with no issue date use their first inspection, so none is excluded for that reason. The history starts 2007-01-01 because inspection records begin then. Stores first seen before 2008-01-01 (141 coffee-lead licenses) have unknown opening dates, so delayed entry on the store-age time scale is not possible: they are excluded from the Cox and random survival forest models and kept only in descriptive closure counts by calendar year. The 12-month window’s stated reason is the 304-day 90th-percentile gap between inspections. The go or no-go counts closures only among stores with an observed opening (first seen 2008 or later), using the lower of the two “same business” counts, and that number is reported at the Phase 2 gate. “The same business” is the same brand, or the same normalized name, at the same address; no owner field or hashed owner key is used. | Only 3 of 11,459 licenses carry a 2007-01-01 issue date (none a coffee store), and 542 of 559 coffee-lead licenses were inspected before their issue date, so issue dates are often reissues, not openings |
+| D40 | The 102 crosswalk-only Boston blocks (in the LODES crosswalk, absent from the MassGIS layer) have 0 residents in 2020, not unknown. The 5,975 MassGIS blocks already sum to the 675,647 control; the 2020 P.L. 94-171 block file (N02) confirms it, and a test checks it. | Unknown would wrongly feed the “unknown” access group |
+| D41 | City membership near the shore: S08 excludes the harbor, so any outlet or candidate outside the polygon but within 100 m of it (piers, wharves) is flagged for your review instead of being excluded automatically. | Piers and wharves can sit just outside the land polygon and still be in the city |
 
 ## Questions and how each is answered
 
@@ -250,7 +253,7 @@ Each phase starts only when the gate above it passes. v1 ships at gate 6, and th
 | S08 | Boston city boundary: the water-included polygon for membership, the water-excluded polygon for map display [D37] | Snapshot | City membership of outlets and candidates; map display [D37] | 1 | Membership: `services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/Boston_Outline/FeatureServer/0`; display: `gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/9` |
 | S09 | Boston planning neighborhoods | Snapshot | Summaries, cross-validation folds | 1 | `gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5` |
 | S10 | MassGIS 2020 Census blocks (POP20, HOUSING20) | 2020 | Resident baseline, origins, population-model target | 1, 4 | MassGIS bucket `shapefiles/census2020/CENSUS2020_BLK_BG_TRCT.zip` |
-| N02 | 2020 Census P.L. 94-171 table P5 (group quarters) | 2020 | Separate group quarters from household population | 4 | `www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Massachusetts/ma2020.pl.zip` |
+| N02 | 2020 Census P.L. 94-171 table P5 (group quarters) | 2020 | Separate group quarters from household population; confirms 0 residents in the 102 crosswalk-only blocks [D40] | 2, 4 | `www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Massachusetts/ma2020.pl.zip` |
 | N09 | 2010 Census blocks and the Census 2010–2020 block relationship file | 2010 | Population backtest [D19]; nearest-Census residents for survival features [D20] | 1, 4–5 | MassGIS bucket `shapefiles/census2010/CENSUS2010_BLK_BG_TRCT_SHP.zip`; `www2.census.gov/geo/docs/maps-data/data/rel2020/t10t20/TAB2010_TAB2020_ST25.zip` |
 | S11 | OpenStreetMap Massachusetts extract (Geofabrik) | Frozen at download | Walking graph, entrances, café tags | 3 | `download.geofabrik.de/north-america/us/massachusetts-latest.osm.pbf` |
 | S12 | Boston FY26 parcels | Assessed 1 Jan 2025 | Candidate frontages | 5 | `gis.bostonplans.org/hosting/rest/services/FY26_Parcels_Detailed/FeatureServer/0` |
@@ -418,7 +421,7 @@ The pipeline builds 39 tables in seven layers. Each table has one stated grain a
 | dim\_outlet | One counter or store per effective period | outlet\_id; venue\_id; brand; format; access tier; operating state; valid dates; eligibility and city flags |
 | dim\_entrance | One public or restricted door | entrance\_id; outlet or host link; point; graph node; restriction; snap result |
 | fact\_hours | One dated schedule interval | outlet + channel + weekday + interval + validity start; open; close; next-day flag; host limits |
-| fact\_store\_history | One store life | store\_life\_id; brand; category; venue type; opened; opening-observed flag and entry date for left truncation [D21]; closed; event (closed, relocated or censored); evidence; review status |
+| fact\_store\_history | One store life | store\_life\_id; brand; category; venue type; opened; opening evidence, the earlier of issue date and first inspection [D39]; opening-observed flag and entry date for left truncation [D21]; closed; event (closed, relocated or censored); evidence; review status |
 
 ### Geography, people and mobility
 
@@ -568,6 +571,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
    - Two brands in one host: keep both. One store with several doors: one outlet, several entrances.
    - Disputed status: keep both dated observations until adjudicated.
    - No coordinates: match address points, check the unit and door, cross-check a second source.
+   - City membership: inside S08’s water-included polygon is Boston. Outside it but within 100 m (piers, wharves) is flagged for your review, never excluded automatically. [D37, D41]
 5. Assign access tiers, separately from format and operating status.
    - Primary: verified public street entrance of an operating outlet.
    - Secondary: publicly accessible counters inside a host, within the host’s limits.
@@ -585,12 +589,12 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
 9. Build the store history for the survival model.
    - One row per store life from the inspection history: brand, category, address, first license date, closure date or still open.
    - Flag stores already open when the history begins: their opening date is unobserved and their entry date is the history start. [D21]
-   - History start: an issue date of 2007-01-01 is a migration artifact that marks the history start, so those stores get delayed entry from 2007-01-01. [D21, D34]
-   - Join renewals, re-licensing and name changes into one life: the same business at the same address, reissued within 12 months, is one life. [D34]
-   - Exclude licenses with no issue date and count them in the report. [D34]
+   - Opening: the earlier of the issue date and the first inspection; licenses with no issue date use their first inspection. The history starts 2007-01-01, where inspection records begin. [D39]
+   - Stores first seen before 2008-01-01 have unknown openings: they stay out of the Cox and random survival forest models and appear only in descriptive closure counts by calendar year. [D39]
+   - Join renewals, re-licensing and name changes into one life: the same business at the same address, reissued within 12 months, is one life. [D34] The same business is the same brand, or the same normalized name, at the same address; the 12-month window covers the 304-day 90th-percentile gap between inspections. [D39]
    - Relocation rule: the same brand reopening within 400 m and 12 months is a move, not a closure (proposed).
    - Cross-check closures against older Overture releases where they are still hosted.
-   - Survival go or no-go: go needs at least 50 real closures after these rules; otherwise survival is descriptive only. [D34]
+   - Survival go or no-go: go needs at least 50 real closures after these rules; otherwise survival is descriptive only. [D34] Only stores with an observed opening (first seen 2008 or later) count, using the lower of the two “same business” counts. [D39]
 10. Run quality checks.
     - Blind recheck of 20 accepted and 20 excluded matches per brand, stratified by venue.
     - Source overlap matrix, unresolved cases by neighborhood, and a waterfall from raw hits to qualified street outlets.
@@ -606,7 +610,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
 
 - [ ] Every included outlet has a decision and a plausible public entrance.
 - [ ] Matching precision, recall and F1 reported on held-out labeled pairs, against the rule baseline.
-- [ ] Store-history coverage recorded and the survival go or no-go confirmed: at least 50 real closures after the store-life rules. [D34]
+- [ ] Store-history coverage recorded and the survival go or no-go confirmed: at least 50 real closures after the store-life rules [D34], among stores with an observed opening, using the lower “same business” count. [D39]
 - [ ] Every source record has a disposition in the waterfall.
 
 ### Questions answered
@@ -761,7 +765,7 @@ Phase 5 produces each brand’s shortlist, best single site and best pair, with 
 1. Generate candidates from FY26 parcels with commercial or mixed-use land-use codes.
    - Place a point at a known public door, or on the near-side sidewalk of a plausible frontage. Never at a polygon centroid.
    - Keep at most one point per 100 m of walkable frontage; test 50 m in the top districts.
-2. Exclude water, restricted sites, nonpublic paths, places with no plausible frontage and storefronts either brand already occupies.
+2. Exclude water, restricted sites, nonpublic paths, places with no plausible frontage and storefronts either brand already occupies. A candidate outside S08 but within 100 m of it is flagged for your review, not excluded. [D41]
 3. Flag zoning subdistrict questions and the coastal flood overlay for due diligence.
 4. Group candidates into corridors along one street spine within a 5-minute walk, with manual barrier checks.
 5. Compute gains per brand and candidate, for 2020 residents, modeled residents and jobs.
@@ -783,7 +787,7 @@ A separate commuter ranking scores the share of eligible origins newly within a 
 
 1. Data: fact\_store\_history for all coffee-first stores. Time runs from opening; the event is closure; relocations and open stores are censored.
    - Left truncation: stores already open when the inspection history begins enter the Cox model with delayed entry at the history start, or are excluded. The random survival forest uses only stores whose opening date is observed. [D21]
-   - Store lives follow the Phase 2 store-life rules; the history start is 2007-01-01. [D34]
+   - Store lives follow the Phase 2 store-life rules; the history start is 2007-01-01. [D34] Stores first seen before 2008-01-01 have unknown openings, so delayed entry on the store-age time scale is not possible: they are excluded from the Cox model and the random survival forest and kept only in descriptive closure counts by calendar year. [D39]
 2. Features from the opening year only. No 2025 model output, such as predicted foot traffic or modeled residents, is a survival feature. [D20]
    - Time-varying, as of the opening year: jobs within 10 minutes from that year’s LODES; residents within 10 minutes from the nearest Census or ACS; competitor and same-brand density within 5 minutes from fact\_store\_history. [D20]
    - Static, because no history exists: network centrality and intersection density, treated as unchanged since opening. Walk time to the nearest rapid-transit entrance is static too, except where the GTFS archive covers the opening year; there it uses that year’s entrances. [D20]
@@ -794,7 +798,7 @@ A separate commuter ranking scores the share of eligible origins newly within a 
    - Random survival forest: kept only if it beats Cox on the stores whose opening date is observed. [D21, D26]
 4. Validation: concordance index and integrated Brier score with spatial folds, plus calibration of 5-year survival.
 5. Output: 3- and 5-year survival probability per candidate and brand.
-6. Stop rule: the register keep rule. A C-index under 0.60, failing to beat the baseline, or too few closures leaves descriptive Kaplan–Meier curves only. [D26] Too few means fewer than 50 real closures after the store-life rules. [D34]
+6. Stop rule: the register keep rule. A C-index under 0.60, failing to beat the baseline, or too few closures leaves descriptive Kaplan–Meier curves only. [D26] Too few means fewer than 50 real closures after the store-life rules [D34], counted among stores with an observed opening using the lower “same business” count. [D39]
 
 ### 5C. Suitability model (where to open)
 
@@ -980,7 +984,7 @@ Every model follows the same rules: point-in-time features, spatial validation, 
 | Store matching | Are two records the same outlet? | Hand-labeled pairs | Splink or logistic regression | Name match within 75 m | Held-out pairs: precision, recall, F1 | Beats the rule on F1 |
 | Population | How many people live here now? | 2020 household population | LightGBM regression | A: units × household size (keep rule). B: 2020 block shares, comparison only [D19] | Neighborhood folds on 2020 data: MAE, block-group error; B compared on housing-changed blocks (2010→2020 backtest on harmonized FY11 and FY21 definitions [D36]) or side by side [D19] | Beats baseline A on held-out neighborhoods [D19] |
 | Foot traffic | How many people walk past? | MPO street counts only; station entries are a feature [D23]; P counts from every MPO town, count year as a feature [D35] | LightGBM with quantiles | Log-linear direct-demand model | Leave-town-out [D35]: log RMSE, Spearman; final test on the 16 Boston locations and the field counts [D35] | Beats the baseline on Spearman; fewer than 40 regional locations: dropped, index fallback [D35] |
-| Survival | Would a store here last? | Store lifetimes and closures; delayed entry for left-truncated stores [D21]; Phase 2 store-life rules, at least 50 real closures [D34] | Cox model (interpretable); random survival forest [D26] | Kaplan–Meier by brand and format [D26] | Spatial folds: C-index, integrated Brier score | Cox: C-index of at least 0.60 and beats Kaplan–Meier. Random survival forest: also beats Cox on stores with observed openings [D21, D26] |
+| Survival | Would a store here last? | Store lifetimes and closures; delayed entry for left-truncated stores [D21]; Phase 2 store-life rules, at least 50 real closures among stores with observed openings [D34, D39] | Cox model (interpretable); random survival forest [D26] | Kaplan–Meier by brand and format [D26] | Spatial folds: C-index, integrated Brier score | Cox: C-index of at least 0.60 and beats Kaplan–Meier. Random survival forest: also beats Cox on stores with observed openings [D21, D26] |
 | Suitability | Does this place fit the brand? | Brand outlets, positive-unlabeled | PU learning with LightGBM; no predicted foot traffic [D32] | Rank by jobs plus residents within 10 min | Temporal holdout with features as of the cutoff year [D25]: AUC, precision in top 10% | AUC of at least 0.60 and beats the baseline |
 | Corridor types | What kind of corridor is this? | None | k-means; Gaussian mixture | None | Silhouette, BIC, bootstrap stability | Stable and readable clusters |
 
@@ -1013,7 +1017,7 @@ A phase gate passes only when its tests pass. A failed test holds the affected o
 | Spatial completeness | Returned ArcGIS feature IDs equal the expected unique count | Fix paging, geometry repair or CRS |
 | Keys | No duplicate keys at outlet, origin, scenario, walk, gain or portfolio grain | Recover the full grain; never delete rows arbitrarily |
 | Identity | Two gates at one address stay separate; two doors of one café count once | Review entity links and door handling |
-| Population control | Boston 2020 blocks sum to 675,647 | Resolve geography, water, group quarters or version differences |
+| Population control | Boston 2020 blocks sum to 675,647; the 102 crosswalk-only blocks have 0 residents in N02 [D40] | Resolve geography, water, group quarters or version differences |
 | Employment | Jobs reconcile through every join; zero-resident job blocks survive | Repair ID padding, crosswalk or join |
 | Routing fixtures | Directed edge, barrier, bridge, entrance, isolated component and connector cases pass | Block citywide metrics until fixed |
 | Boundary precision | 600.0 s qualifies at 10 minutes; 600.1 s does not | Remove rounding before classification |
@@ -1041,7 +1045,7 @@ A phase gate passes only when its tests pass. A failed test holds the affected o
 | Population comparison | Baseline B is never the keep rule; it is reported on housing-changed blocks (backtest) or side by side [D19] | Fix the validation report |
 | Prediction sanity | Predictions are non-negative; population totals reconcile within tolerance | Inspect features and targets |
 | Survival censoring | Open stores are censored; relocations never count as closures | Fix store-history logic |
-| Store lives | The same business at the same address, reissued within 12 months, is one life; licenses with no issue date are excluded and counted; no entry date precedes 2007-01-01 [D34] | Fix store-history logic |
+| Store lives | The same business at the same address, reissued within 12 months, is one life [D34]; opening is the earlier of issue date and first inspection, so no license is dropped for a missing issue date; stores first seen before 2008-01-01 enter neither survival model [D39] | Fix store-history logic |
 | Left truncation | Stores open before the history start enter at the history start or are excluded; none enters the random survival forest; no entry date precedes the history start [D21] | Fix entry times in fact\_store\_history |
 | Huff shares | Choice probabilities sum to 1 for every demand point | Fix the denominator set |
 | Huff occasions | Pass-by plus home-based residents equal each origin’s residents with no overlap; foot traffic and station entries enter only through attractiveness [D22] | Fix the occasion build |
@@ -1073,7 +1077,7 @@ Every risk has a fallback that keeps v1 shippable, and none of them blocks the c
 | Risk | Early sign | Fallback |
 | --- | --- | --- |
 | The license portal serves a challenge page | HTML arrives instead of CSV | Use the manually downloaded official CSV as an explicit input |
-| The inspection history lacks closures | Fewer than 50 real closures after the Phase 2 store-life rules [D34] | Descriptive survival curves only; older Overture releases as a cross-check |
+| The inspection history lacks closures | Fewer than 50 real closures after the Phase 2 store-life rules [D34], among stores with observed openings [D39] | Descriptive survival curves only; older Overture releases as a cross-check |
 | Too few pedestrian counts | Fewer than 40 count locations: Boston has 16, so the MPO region is checked next [D35] | An activity index labeled “index”, validated against the counts and field sessions; the model is reported as dropped [D35] |
 | Assessment fields differ between FY21 and FY26 | The Phase 1 schema check | The simple dasymetric method |
 | Posted hours are sparse | Many outlets with unknown hours | Structural access; the earlier-opening test only where hours are verified |
@@ -1163,10 +1167,10 @@ These values go into config/boston.json in Phase 1. “Playbook” values come f
 | Model keep thresholds | C-index and temporal AUC of at least 0.60; beat the baseline | Proposed |
 | Monte Carlo draws | 10,000 | Proposed |
 | Relocation rule | Same brand within 400 m and 12 months | Proposed |
-| Store-life rules | Same business at the same address, reissued within 12 months: one life. 2007-01-01 issue dates mark the history start, with delayed entry. Licenses with no issue date: excluded and counted [D34] | D34 |
+| Store-life rules | Same brand, or same normalized name, at the same address, reissued within 12 months: one life (the window covers the 304-day 90th-percentile inspection gap) [D34, D39]. Opening: the earlier of issue date and first inspection. History start 2007-01-01; first seen before 2008-01-01: opening unknown, excluded from the survival models [D39] | D34; D39 |
 | Population check | City total within ±3% of the latest Census estimate | Proposed |
-| Label feasibility | At least 50 real closures after the store-life rules [D34]; at least 40 count locations across MPO towns [D35] | Proposed; D34; D35 |
-| City boundary | Membership: S08 water-included polygon; map display: S08 water-excluded polygon [D37] | D37 |
+| Label feasibility | At least 50 real closures after the store-life rules [D34], among stores with observed openings, lower “same business” count [D39]; at least 40 count locations across MPO towns [D35] | Proposed; D34; D35; D39 |
+| City boundary | Membership: S08 water-included polygon; map display: S08 water-excluded polygon [D37]; outside but within 100 m: flagged for review [D41] | D37; D41 |
 | Sales benchmarks | Starbucks: $2.41M per North America company-operated coffeehouse, derived from the FY2026 10-K; Dunkin’: none until the franchise disclosure document is obtained [D38] | D38 |
 | Purchase-probability prior | About 18% of adults per day: NCA Spring 2026, 66% past-day × 28% of them away from home [D38] | D38 |
 
