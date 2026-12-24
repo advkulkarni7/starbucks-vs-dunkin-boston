@@ -34,7 +34,7 @@ SHOTS = {  # the script's Screen column -> the dashboard views shown (and page s
     "End card": (None, ""),  # [D74] a title card with the author, drawn here, not a dashboard view
 }  # fmt: skip
 AUTHOR = "Advait Kulkarni"
-BG = (244, 239, 227)
+BG = (255, 255, 255)
 
 
 def segments(path: Path | None = None) -> list[dict]:

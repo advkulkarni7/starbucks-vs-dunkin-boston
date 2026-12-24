@@ -1,27 +1,29 @@
 /* Boston's Morning Coffee Run: static dashboard (D71). Design rules from tableau/dashboard_spec.md;
-   chart specs from the dataviz method. Light theme only; colors validated on #fbf7ee. */
+   chart specs from the dataviz method. Light theme only, on white; brand colors validated on #ffffff.
+   "only light" also stops browsers from darkening the page on their own. */
+:root { color-scheme: only light; }
 .viz-root {
-  color-scheme: light;
-  --page: #f4efe3;
-  --surface-1: #fbf7ee;
-  --surface-2: #f1eadb;
-  --text-primary: #2b2b2b;
-  --text-secondary: #6b6b6b;
-  --grid: #e4dfd2;
-  --axis: #c9c1ae;
-  --border: rgba(43, 43, 43, 0.12);
+  color-scheme: only light;
+  --page: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f6f6f6;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.12);
   --dunkin: #d9731f;
   --starbucks: #0b6236;
   --both: #7048c8;
   --neither: #9a9a9a;
-  --unknown: #c9c1ae;
+  --unknown: #d4d4d4;
   --ramp-1: #0f4a96;
   --ramp-2: #2370cd;
   --ramp-3: #84b9f3;
-  --land: #efe8d8;
-  --land-stroke: #d6cdb8;
+  --land: #f2f2f2;
+  --land-stroke: #d9d9d9;
   --focus: #2370cd;
-  --hatch: rgba(43, 43, 43, 0.35);
+  --hatch: rgba(25, 25, 25, 0.35);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
