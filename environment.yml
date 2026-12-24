@@ -1,0 +1,17 @@
+# Phase 1 environment spec (D30). Exact build pins are in conda-win-64.lock.txt.
+# Rebuild exactly:  conda create -n coffee --file conda-win-64.lock.txt
+# Rebuild loosely:  conda env create -f environment.yml
+name: coffee
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - python-duckdb
+  - pyarrow
+  - pandas
+  - requests
+  - pydantic
+  - pytest
+  - ruff
+  - mlflow

@@ -1,0 +1,1218 @@
+# Starbucks vs Dunkin’: Boston AI/ML location intelligence plan
+
+Dec 23, 2026 · @Advait Kulkarni
+
+## Project charter
+
+The project recommends where Dunkin’ and Starbucks should each open up to two new Boston locations, and whether opening an existing store an hour earlier would do the same job.
+
+- Working title: Boston’s Morning Coffee Run.
+- Type: independent AI/ML portfolio case study with data-analytics projections. Neither chain commissioned it.
+- Readers: a retail real-estate director (the case) and hiring managers (the portfolio).
+
+### The decision
+
+- For each brand: where would a new location reach the most people who currently lack a convenient walk?
+- Would opening an existing store an hour earlier close the same gap?
+- Limits: each brand investigates 3 corridors and opens at most 2 new locations.
+
+### What the director receives per brand
+
+- 3 corridors to visit, 1 conditional reserve and 1 documented rejection. Fewer corridors if the evidence supports fewer.
+- A best single site and a best pair, under an access objective and a projected-sales objective.
+- An earlier-opening verdict for the top gap.
+- For every pick: predicted foot traffic, 5-year survival probability, suitability, projected sales range and the finding most likely to reverse it.
+
+### v1 is done when
+
+- Every question in the Questions section has an answer backed by a reproducible output.
+- A reviewer can see what was counted, compare both brands on one basis and inspect a real route.
+- A reviewer can choose sites, see the overlap cost and see what could overturn each pick.
+- Every model meets its keep rule in the model register (ML standards), or is reported as dropped. [D26]
+- Every public number traces to a metric ID, a SQL or Python output and a dated source.
+
+### Honesty rules
+
+- Observed, modeled and projected numbers carry those labels everywhere.
+- Projections are ranges (P10, P50, P90), never single numbers.
+- Sales are projected from stated assumptions, never presented as predicted from sales data.
+- Unknowns become bounds, never zeros. A missing observation is never drawn as zero.
+- Both brands get the same rules, walking graph, origins and candidate set.
+- No personal data, owner names or bulk copies of proprietary locators, ratings or menus.
+
+## Decisions log
+
+33 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning and D19–D33 after the plan review. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D33 carries its decision ID in square brackets, for example [D19].
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D01 | Progress is phase-gated: a phase starts only when the previous gate passes. No calendar. | Quality over dates |
+| D02 | Phases 1–6 are the core (v1). Phase 7 holds extensions. | Ship a complete v1 first |
+| D03 | 2020 Census counts stay the primary resident baseline; modeled current residents run alongside. | Official counts are reproducible; modeled counts fix their age |
+| D04 | An ML population model estimates current residents. The simple dasymetric method is its baseline and fallback. | Learns people per unit by building type |
+| D05 | A store-matching model ranks candidate record links; every link is still reviewed by hand. | Faster, measurable inventory with no silent merges |
+| D06 | A foot-traffic model is trained on real pedestrian counts and station entries. | Foot traffic must rest on observed counts |
+| D07 | Store success means survival, measured from license and inspection history. | The only public outcome label for store performance |
+| D08 | A suitability model uses positive-unlabeled learning, survival weights and a temporal holdout. It never uses own-brand distance or density as a feature. | Stops it from recommending copies of existing clusters |
+| D09 | Sales are a Huff-model projection with Monte Carlo ranges, sanity-checked against public brand benchmarks. | No sales data exists |
+| D10 | A growth projection uses Article 80 housing in the pipeline. | Shows which corridors strengthen over time |
+| D11 | Corridors are clustered into named types. | Lets a director compare like with like |
+| D12 | Tableau Public is the v1 dashboard. A React/MapLibre route explorer moves to Phase 7. | Standard analyst tool with a free public link |
+| D13 | Opening hours are collected by hand only for outlets that can change a result. | Hours are manual; most outlets cannot change the answer |
+| D14 | Field counts and price checks are core work in Phase 5. | They validate the foot-traffic model and feed the sales projection |
+| D15 | The companion JSON is rebuilt in Phase 1, using the fixture in the Appendix. | The original was not supplied |
+| D16 | Back Bay/Newbury and LLM features move to Phase 7. | Neither changes the core decision |
+| D17 | A model that cannot beat its baseline is dropped and reported as dropped. | Keeps ML claims honest |
+| D18 | The automated pipeline implements; you make every adjudication, field and final call. | Interviewers will probe those judgments |
+| D19 | Population keep rule: the model must beat baseline A on 2020 data held out by neighborhood. Baseline B (2020 block shares) is not a keep rule. It is compared only on blocks whose housing changed, through a 2010→2020 backtest if older assessment files exist; otherwise it is reported side by side. | Baseline B uses the 2020 target, so it nearly reproduces the answer on 2020 validation |
+| D20 | Survival features come from the opening year only: that year’s LODES, the nearest Census or ACS, and competitor density from fact\_store\_history. No 2025 model output is a survival feature. Features with no history, such as network centrality, are treated as static, and the plan says so. | 2025 outputs would leak later conditions into older store lives |
+| D21 | Left truncation: stores already open when the inspection history begins get delayed entry in the Cox model, or are excluded. The random survival forest uses only stores whose opening date is observed. A left-truncation test is added. | Stores seen only after surviving to the history start would bias survival upward |
+| D22 | Huff demand uses non-overlapping occasions, one per person per occasion: morning pass-by (the ACS B08301 transit-commuting share of residents within 15 min of a rapid-transit entrance, routed by the detour model), morning home-based (all other residents) and work-based (jobs). Foot traffic and station entries shape attractiveness, never head counts. Occasion shares are Monte Carlo inputs, and rank stability across them is checked. | The four demand pools counted one person up to four times and skewed site ranks |
+| D23 | MPO street counts are the only foot-traffic label. Station entries are a feature only, measured 7–9 a.m. in four half-hour slots. The station target is dropped. | Station entries and street counts measure different things over different windows |
+| D24 | Foot-traffic labels use recent count years only, excluding 2020–2021, or add count year as a feature. | Pandemic-era and older counts are not comparable with 2025 features |
+| D25 | Features for the suitability temporal holdout are built as of the cutoff year. | Current features would leak post-cutoff information into the test |
+| D26 | The model register is the single source for baselines and keep rules. Survival: Kaplan–Meier is the baseline, Cox is the interpretable model, and the random survival forest is kept only if it beats Cox. Suitability: the 5C stop rule equals the register keep rule. “v1 is done” reads: every model meets its register keep rule or is reported as dropped. | The charter, 5B and 5C disagreed with the register |
+| D27 | A corridor is robust if it finishes top three in at least 63 of 90 runs under each resident baseline. A corridor robust under only one baseline is labeled “baseline-sensitive” and gets a field check. | The rule did not say which 90 runs count when both baselines run |
+| D28 | The earlier-opening test covers the hour before each store’s verified opening time, in 15-minute steps, not a fixed 06:00–07:00. | Stores open at different times; a fixed window can test the wrong hour |
+| D29 | Labels and housekeeping: 107 / 42 / 18 is Dunkin’ / Starbucks / missing coordinates (the earlier check was 109 / 44 / 20); the Logan reference is 18 rows (11 Dunkin’, 7 Starbucks), 7 of them missing coordinates; the walk-cache key includes the crossing penalty; the walkthrough is trimmed to 150 s. | Unlabeled controls, an incomplete cache key and a 165 s script |
+| D30 | Environment: Python 3.12 in a separate conda-forge environment named “coffee” under the existing Anaconda install; base stays untouched. QGIS is needed from Phase 2 and Tableau Public from Phase 6. | Fits the existing machine without disturbing other environments |
+| D31 | Shortlist rule (clarifies D27). Robust under both resident baselines: shortlisted. Robust only under modeled residents: eligible if the population model met its keep rule, recommended only after its field check confirms the housing change, and labeled “baseline-sensitive”. Robust only under 2020 counts: reserve at most, unless the population model was dropped. If the population model is dropped, the 2020 baseline decides alone. | Restores “modeled leads” when the model is validated, with the 2020 counts as the guard when it is not |
+| D32 | Suitability features exclude predicted foot traffic, in both the temporal holdout and the final model, so the validated model is the one used. Its time-varying inputs (jobs, residents, transit distance) stay. Foot traffic still appears on each evidence card as its own number. | Predicted foot traffic is a 2025 output with no cutoff-year version |
+| D33 | Huff occasion rates: pass-by, home-based and work-based each have their own daily purchase probability, each a Monte Carlo range, not a split of one rate. Calibration scales all three by one common factor to the benchmark, so their ratios carry the uncertainty that the rank-stability check tests. Pass-by choice uses detour time as its cost. | Clarifies D22’s “occasion shares” |
+
+## Questions and how each is answered
+
+Each question has a method, an answer format and a phase. The actual numbers exist only after that phase runs.
+
+### Core decision
+
+1. Where would a new location reach the most people who currently lack a convenient walk?
+   - “Lack” means no store of that brand within a 10-minute walk (600 s at 80 m/min).
+   - Method: score every candidate frontage, one shared set for both brands, by residents and jobs newly within 10 minutes. Split the gain into people near neither chain and people near only the rival.
+   - Each candidate card adds foot traffic, survival, suitability and projected sales.
+   - Answer: per brand, the corridor with the most robust new reach, for example “+N residents, +M jobs within 10 minutes”. Phase 5.
+2. Would opening an existing store an hour earlier close the same gap?
+   - Logic: earlier hours only help people already within 10 minutes of that store. They close a time gap, never a distance gap.
+   - Method: for each brand’s top gap, move the nearby store’s verified opening one hour earlier. Count people covered in 15-minute steps across the hour before that store’s verified opening time, not a fixed 06:00–07:00 window [D28], against the new site open over the same hour. Report person-minutes separately.
+   - Answer: “earlier opening reaches N people; the new store reaches M”. Phase 5.
+3. Limits: the shortlist holds 3 distinct corridors and the optimizer picks at most 2 sites. If fewer corridors qualify, recommend fewer.
+
+### The seven questions
+
+1. Which chain is more convenient?
+   - Method: walking time along real streets from every Boston block to each brand’s nearest public entrance. Shares within 5, 10 and 15 minutes for 2020 residents, modeled current residents and jobs.
+   - Rule: a chain leads only if its low-end estimate beats the rival’s high-end estimate. Otherwise it is “too close to call”.
+   - Answer: the four-group map (Dunkin’ only, Starbucks only, both, neither, plus unknown), coverage curves and neighborhood comparisons. Phase 4.
+2. How much does network size explain?
+   - Method: 1,000 random sets of the larger chain’s in-city outlets, each the size of the smaller chain, seed 20261223.
+   - Answer: the lead split into “extra stores” (full network minus the median sample) and “placement” (median sample minus the smaller chain). Descriptive, not causal. Phase 4.
+3. Where does the leader change?
+   - Method: name the leader in each neighborhood under residents, jobs and 2-minute commute detours, with a tie band.
+   - Answer: a neighborhood-by-lens grid and the list of flips. Phase 4.
+4. Where should each brand scout?
+   - Method: candidates, gains, Pareto frontier, five resident/job weightings and the 90-scenario grid, on both resident baselines.
+   - Corridors: up to 3 with no access dispute, chosen by the shortlist rule from corridors that finish top three in at least 63 of 90 runs. [D27, D31]
+   - Shortlist rule [D31]:
+     - Robust under both resident baselines: shortlisted.
+     - Robust only under modeled residents: eligible if the population model met its keep rule; recommended only after its field check confirms the housing change; labeled “baseline-sensitive”.
+     - Robust only under 2020 counts: reserve at most, unless the population model was dropped.
+     - If the population model is dropped, the 2020 baseline decides alone.
+   - Reserve: the next robust corridor, with the condition that would promote it.
+   - Rejection: an attractive-looking candidate that fails a check, such as a barrier, an invalid route or an inaccessible frontage.
+   - Answer: one evidence card per corridor. Phase 5.
+5. Can earlier hours close a gap? Same method as core decision question 2. Phase 5.
+6. Which two sites work best together?
+   - Method: for every feasible pair, combine the newly covered blocks first, then add up people. Compare with the naive top two, a greedy pick and random pairs, with and without the distinct-corridor rule.
+   - Run it under the access objective and the projected-net-sales objective.
+   - Answer: the best pair, its margin over the naive pair (a tie is reported as a tie) and where the two objectives agree. Phase 5.
+7. What should be checked next?
+   - Reversal: the one assumption that flips each pick, or “no tested change flips it”.
+   - Field checklist: public entrance, usable frontage, crossings, posted hours, missed cafés and storefront availability signs.
+   - Stop condition: drop the corridor if its frontage is inaccessible, its route is invalid, a missed store already covers it, or its robust label fails after corrections. Phase 5.
+
+### Hypotheses
+
+- H1, more licenses but less real access: Dunkin’ is 71.81% of license name matches. Track its share through records, verified outlets, street-only outlets and people reached. Supported if the lead shrinks along that chain. Phase 4.
+- H2, residents and jobs rankings flip: compare neighborhood leaders and corridor rankings at α = 1 and α = 0. Supported if they reverse beyond the tie band. Phases 4–5.
+- H3, wrong side of the tracks: compare straight-line and walking distance for candidates near station entrances, then inspect the largest gaps by hand. Supported if a promising site fails on its detour. Phase 5.
+- H4, top two versus best pair: the question 6 comparison. Supported if the best pair beats the naive pair; a tie is a valid result. Phase 5.
+
+### Signature question
+
+Can someone grab coffee on the way to the T with 2 extra minutes of walking?
+
+- Eligible: residents within 15 minutes of a rapid-transit entrance.
+- Method: extra walk = home to coffee door to the same station entrance, minus the direct walk. Best outlet per brand. Service time is shown separately (0, 2 or 5 minutes).
+- Answer: the share of eligible residents with 2 or fewer extra minutes, per brand, also at 1, 3 and 5 minutes. Plus one showcase route where the nearest café is not the best detour.
+- Opening hours are ignored by default; timed results run only where hours are verified. Phase 4.
+
+### Case studies
+
+- Logan: 18 license rows mention Terminal or Logan Airport. Match them to outlets by terminal and security side, then compare East Boston coverage on a naive map with the street-only map. Answer: the counter count and the residents falsely shown as covered. Phases 2 and 4.
+- North Station/West End: check the near-identical records against locator store IDs, entrances and event-only arena access. Answer: one or two public options, and the effect on local options within reach. Phase 2.
+- Longwood: check host access policies and posted hours for institutional counters, then compare 6:30 a.m. coverage with and without them. Answer: people added at 6:30 a.m., possibly zero. Phases 2 and 5.
+- Allston/Brookline: keep the same origins and compare Boston-only stores with stores up to 2.5 km and 4 km past the city line. Answer: the residents whose gap disappears and the cross-border stores responsible. Phase 4.
+- Back Bay/Newbury: compare the weekday corridor rank with Sunday evidence. That means Sunday 8:30 a.m. hours, and station entries on 2025 Open Newbury Sundays against matched regular Sundays and reference stations, with weather matched. Answer: whether the ranking holds, labeled as observed mobility. Phase 7.
+
+### AI/ML questions
+
+- How many people live here now? Population model: current residents per block. Phase 4.
+- How many people walk past? Foot-traffic model: predicted weekday 7–9 a.m. pedestrians per hour per street segment, with a P10–P90 interval. Phase 4.
+- Would a store here last? Survival model: 3- and 5-year survival probability per candidate and brand. Phase 5.
+- Does this place look like where each brand lasts? Suitability model: a percentile and its top drivers. Phase 5.
+- What could a store here sell? Huff projection: P10, P50 and P90 net new annual sales after cannibalization, plus break-even orders per day where costs are sourced. Phase 5.
+- Which corridors will grow? Growth projection: projected residents and new reach at a stated horizon. Phase 5.
+- What kind of corridor is this? Clustering: a named corridor type. Phase 5.
+
+### Added by our decision
+
+- Does the shortlist change between the 2020 counts and the modeled current residents? Run every ranking on both.
+- Same shortlist: the age of the data does not change the decision.
+- Different shortlist: the modeled version leads if the population model met its keep rule. A corridor robust only under modeled residents is labeled “baseline-sensitive” and is recommended only after its field check confirms the housing change. A corridor robust only under the 2020 counts is a reserve at most, unless the population model was dropped; then the 2020 baseline decides alone. [D31] Phases 4–5.
+
+## Scope
+
+Phases 1–6 deliver v1: the complete decision with its AI/ML layer. Phase 7 adds extensions only after v1 ships.
+
+### Phases
+
+![Roadmap: seven phases, each opened only by the gate before it](img/roadmap.png)
+
+*Diagram: Seven phases, each opened only by the gate before it (roadmap · 7 phases, 6 gates)*
+
++ 1\. Setup and source proof · Manifest, license audit, controls
++ Gate: license counts explained, 675,647 matched, ML label go/no-go
++ 2\. Store inventory · Outlets, matching model, store history
++ Gate: every outlet decided with a public door; matching F1 reported
++ 3\. Walking network pilot · Graph, routing tests, showcase route
++ Gate: fixtures pass; 12 hand-checked routes valid
++ 4\. Baseline and two models · Access, population, foot traffic
++ Gate: groups add up; 98% of weight routed; models kept or dropped
++ 5\. Expansion and projections · Shortlist, best pair, sales, field checks
++ Gate: Excel pair audit matches; every pick challenged and field-checked
++ 6\. Story · Tableau, memo, repo, walkthrough
++ Gate: every public number traced; v1 ships
++ 7\. Extensions · Back Bay, route explorer, LLM features
+
+Each phase starts only when the gate above it passes. v1 ships at gate 6, and the Phase 7 extensions follow.
+
+### In scope for v1
+
+- Store inventory: license rows to outlets, venues and entrances for both brands, plus a narrow coffee-first competitor layer.
+- Store history: openings and closures of coffee-first stores, for the survival model.
+- Walking network: Boston plus a 2.5 km buffer (4 km check), directed and barrier-aware.
+- Access baseline: 5, 10 and 15 minutes; 2020 residents, modeled current residents and jobs; four groups plus unknown; lower and upper bounds.
+- Commute detour citywide, plus one showcase route.
+- Diagnostics: equal footprint, remove-one-outlet, border effect, straight-line error, head-to-head and backup access.
+- Expansion: candidate frontages, gains, Pareto frontier, five weightings, the 90-scenario grid, and the best single site and pair under two objectives.
+- ML models: store matching, population, foot traffic, survival, suitability and corridor clustering.
+- Projections: sales (Huff model with Monte Carlo) and growth (Article 80 pipeline).
+- Targeted posted hours and the earlier-opening test.
+- Field work: finalist site reviews, 18 pedestrian count sessions and 6–10 price-check pairs.
+- Outputs: Tableau Public dashboard, one-page memo, GitHub repo, model cards, technical appendix, Excel audits and a walkthrough video.
+
+### Phase 7 extensions, in order
+
+1. Back Bay/Newbury Sunday comparison.
+2. React/MapLibre route explorer.
+3. LLM features: venue-text pre-labeling and an “ask the analysis” chat.
+4. Data refreshes: ACS 2021–2025, a newer Overture release and a new license snapshot.
+5. Greater Boston: Cambridge, Somerville and Brookline.
+6. Other playbook studies, such as the drive-through screen, only with enough evidence.
+
+### Out of scope
+
+- Real sales, transactions, customer counts or market share. No data exists for them.
+- Rent, vacancy or availability of a specific storefront beyond observed signs.
+- Profit or return on investment beyond the optional break-even worksheet with sourced inputs.
+- Paid mobility or demographic feeds.
+- Any claim that a chain chose its locations deliberately, or any causal claim about strategy.
+
+## Data sources
+
+38 source entries feed v1 and 2 more serve Phase 7. N09 was added for the population backtest and survival features. [D19, D20] “S” IDs follow the playbook register; “N” IDs were added during planning.
+
+| ID | Source | Vintage | Used for | Phase |
+| --- | --- | --- | --- | --- |
+| S01 | Boston active food licenses (Analyze Boston) | Live; snapshot in Phase 1 | Brand lists, license audit, competitor leads | 1–2 |
+| N01 | Boston food establishment inspections, including inactive licenses | History to date; coverage confirmed in Phase 1 | Store openings and closures for the survival model; the history start date for left truncation [D21] | 1–2, 5 |
+| S02 | Overture Maps Places | Release 2026-12-16.0; older releases if still hosted | Missed outlets, competitors, closure cross-check | 2 |
+| S03 | Dunkin’ store locator | Manual, dated checks | Outlet verification, posted hours | 2, 5 |
+| S04 | Starbucks store locator | Manual, dated checks | Outlet verification, posted hours | 2, 5 |
+| S05 | MassGIS address points | Current release | Recover missing coordinates | 2 |
+| S06 | Massport Logan terminal maps | Manual, dated checks | Terminal, gate and security side | 2 |
+| S07 | Boston street address management (SAM) | Manual lookups | Address exceptions | 2 |
+| S08 | Boston city boundary | Snapshot | City membership of outlets and candidates | 1 |
+| S09 | Boston planning neighborhoods | Snapshot | Summaries, cross-validation folds | 1 |
+| S10 | MassGIS 2020 Census blocks (POP20, HOUSING20) | 2020 | Resident baseline, origins, population-model target | 1, 4 |
+| N02 | 2020 Census P.L. 94-171 table P5 (group quarters) | 2020 | Separate group quarters from household population | 4 |
+| N09 | 2010 Census blocks and the Census 2010–2020 block relationship file | 2010 | Population backtest [D19]; nearest-Census residents for survival features [D20] | 1, 4–5 |
+| S11 | OpenStreetMap Massachusetts extract (Geofabrik) | Frozen at download | Walking graph, entrances, café tags | 3 |
+| S12 | Boston FY26 parcels | Assessed 1 Jan 2025 | Candidate frontages | 5 |
+| N03 | Boston property assessment, FY21 and FY26; FY11 or the nearest earlier year if one exists [D19] | Assessed 1 Jan 2020 and 1 Jan 2025 (1 Jan 2010 for FY11) | Population-model features; 2010→2020 backtest if the older file exists [D19] | 4 |
+| S13 | Boston zoning subdistricts | Snapshot | Candidate flags | 5 |
+| S14 | Boston Main Street districts | Snapshot | Corridor labels | 5 |
+| S15 | Boston sidewalk inventory | Update date checked | Route checks, foot-traffic feature | 3–4 |
+| S16 | MassGIS municipalities | Latest | Naming cross-border stores | 4 |
+| N04 | MassGIS statewide orthoimagery | Latest release | Entrance and frontage review in QGIS | 2, 5 |
+| S35 | Boston coastal flood resilience overlay | Effective vintage | Candidate due-diligence flag | 5 |
+| S17 | LODES workplace jobs (WAC, primary jobs) | 2024, version 8.5; earlier LODES8 years as published [D20] | Jobs weight, ML features; jobs in each store’s opening year for survival [D20] | 1, 4–5 |
+| S18 | LODES geographic crosswalk | Matches the LODES release | Job reconciliation | 1 |
+| S19 | ACS 5-year detailed tables | 2020–2024; 2021–2025 due 21 Jan 2027; earlier 5-year releases for survival features [D20] | Household size, occupancy, renters, cars, clustering features; B08301 transit-commuting share for the Huff pass-by occasion [D22] | 4–5 |
+| N05 | Census Bureau city population estimate | Latest vintage | Check on the population model | 4 |
+| S20 | LODES employed residents (RAC) | 2024 | Comparison of where workers live | 4 |
+| S23 | MBTA GTFS schedules (LAMP archive) | Version matched to the 2025 data; archived versions for opening-year entrances [D20] | Station entrances; opening-year entrances for survival where archived [D20] | 3–5 |
+| S24 | MBTA historic faregate entries | Calendar 2025 | Weekday 7–9 a.m. station entries (four half-hour slots): foot-traffic feature only [D23]; Huff attractiveness input [D22] | 4–5 |
+| S26 | MBTA bus ridership | Fall 2025 | Bus boardings feature | 4 |
+| S27 | Boston Region MPO pedestrian counts | Varies by location and year; recent years only, excluding 2020–2021, or count year as a feature [D24] | The only foot-traffic label [D23] | 1, 4 |
+| S31 | Boston Article 80 development projects | Snapshot | Completed-housing check; pipeline for the growth projection | 4–5 |
+| S32 | MassGIS colleges and universities | Metadata date | Features, campus checks | 4–5 |
+| S34 | MassGIS hospitals | Metadata date | Features, Longwood case | 4–5 |
+| S39–S40 | Dunkin’ and Starbucks iced coffee menu pages, plus your price checks | Dated observations | Average ticket, price study | 5 |
+| N06 | Starbucks annual report (Form 10-K) | Latest fiscal year | Average store revenue benchmark | 5 |
+| N07 | Dunkin’ franchise disclosure document, Item 19 | Latest, if publicly obtainable | Sales benchmark | 5 |
+| N08 | National Coffee Association published data summaries | Latest | Purchase-rate assumption range | 5 |
+| S37 | Open Streets and Open Newbury dates | 2025 | Back Bay/Newbury comparison | 7 |
+| S38 | NOAA Boston Logan daily weather | Daily | Weather matching | 7 |
+
+- Optional sources: S07, S14, S15, S16, N04, S35, S20, S32, S34, N07, N08 and N09 [D19]. A missing one switches off only its module.
+- Every download gets a manifest row: URL, resource ID, retrieval time, source date, SHA-256, bytes, rows, schema signature and license note.
+- Confirm in Phase 1: closed licenses in N01 and the date its history begins [D21], field names in both N03 years and whether an earlier year exists [D19], which earlier LODES and ACS years exist [D20], whether N07 is obtainable, and Boston coverage in S27 by count year [D24].
+- Attribution is kept for OpenStreetMap, Overture source credits and MassGIS. Locator checks stay manual and dated; no bulk copies of locators, ratings or menus.
+
+## Architecture, tooling and repository
+
+One pipeline runs locally on Windows: Python and DuckDB build every table, models train on those tables, and Tableau reads only the public extracts.
+
+![Pipeline: every output traces back through one pipeline to a dated source](img/pipeline.png)
+
+*Diagram: Every output traces back through one pipeline to a dated source (pipeline · 6 layers from sources to outputs)*
+
++ Sources, snapshotted and hashed
+  + Stores · Licenses, inspections · Overture, locators
+  + People and places · Census, LODES, ACS · Parcels, assessments
+  + Movement · OpenStreetMap, MBTA · Pedestrian counts
+  + Prices · Price checks · 10-K, franchise data
++ Acquire and stage · Python adapters, manifest with SHA-256 and row counts, typed DuckDB staging tables
++ Core tables
+  + Store identity · Outlets, venues, entrances · Store history: opens, closes
+  + Walking graph · OSM network, snapped doors · Walk-time matrices, cached
+  + Features · Block, segment and site tables · Point-in-time as-of dates
++ Analysis
+  + Access baseline · Reach, four groups, bounds · Detour, equal footprint
+  + ML models · Population, foot traffic · Survival, suitability, types
+  + Projections · Sales: Huff + Monte Carlo · Growth: Article 80 pipeline
++ Decision (highlighted) · Gains, Pareto frontier, best single site and pair, 90-run robustness, an evidence card per finalist
++ Outputs
+  + Tableau Public · 10 views in 6 chapters
+  + Memo and Excel · One page; pair audit
+  + GitHub repo · SQL, Python, model cards
++ Sources, snapshotted and hashed → Acquire and stage
++ Acquire and stage → Core tables
++ Core tables → Analysis
++ Analysis → Decision
++ Decision → Outputs
+
+Sources flow down through staging, core tables and analysis into one decision layer; Tableau, the memo and the repo read only from it.
+
+### Data flow
+
+1. Raw files land in data/raw, each with a manifest row.
+2. Typed staging tables are built in DuckDB (stg\_\*).
+3. Identity and geography tables follow (dim\_*, bridge\_*).
+4. The walking graph produces walk matrices (fact\_walk), cached by graph hash.
+5. Feature tables (feat\_*) feed predictions (pred\_*) and projections (proj\_\*).
+6. Decision marts (mart\_\*), report\_metric and audit\_exceptions are built last.
+7. Public extracts go to public\_data for Tableau, the memo and the repo.
+
+### Environment
+
+- Windows 11 and Python 3.12 in a separate conda-forge environment named “coffee”, created under the existing Anaconda install with `--override-channels`. The base environment stays untouched. Export a lockfile once the environment passes its tests. [D30]
+- QGIS is needed from Phase 2 and Tableau Public from Phase 6; neither is installed in Phase 1. [D30]
+- WSL2 is the fallback if a geospatial package fails on Windows.
+- Git and GitHub. data/raw, mlruns and large files stay out of Git.
+- The automated pipeline runs in the repo root, with the local working notes holding the rules and the current phase.
+
+### Tools by layer
+
+| Layer | Tools | Work shown |
+| --- | --- | --- |
+| Acquire and validate | Python, requests, PyArrow, pydantic for config | Manifests, hashes, schema checks, manual-file fallback |
+| Storage and SQL | DuckDB with spatial and httpfs extensions; Parquet and GeoParquet | Joins, anti-joins, windows, spatial joins, reconciliation |
+| Geometry and routing | GeoPandas, Shapely, pyproj, pyrosm or osmium, NetworkX (igraph if speed demands) | Walking graph, snapping, multi-source shortest paths, caching |
+| Record matching | rapidfuzz, Splink with the DuckDB backend | Store-matching model and review queue |
+| Machine learning | scikit-learn, LightGBM, lifelines, scikit-survival, SHAP | Population, foot traffic, survival, suitability, clustering |
+| Optimization and simulation | NumPy, SciPy, OR-Tools CP-SAT or PuLP | Set unions, best pairs, resampling, Monte Carlo |
+| Quality and tracking | pytest, ruff, MLflow (local) | Tests, linting, experiment tracking |
+| GIS review | QGIS, installed before Phase 2 [D30] | Entrances, frontages, routes, border cases |
+| Presentation | Tableau Public, installed before Phase 6 [D30]; Excel | Dashboard, pair audit, sales scenarios, break-even |
+| Phase 7 | React, TypeScript, MapLibre GL JS, the automated process API | Route explorer, LLM features |
+
+### Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| config/ | boston.json (sources, settings, forms, fixture), brand aliases, land-use codes, overrides |
+| data/raw/ | Immutable inputs, outside Git |
+| data/interim/ | Staging tables, graph files, walk matrices, rejects |
+| data/marts/ | The DuckDB database and mart exports |
+| sql/ | 01\_sources.sql to 12\_public.sql |
+| src/coffee/ | acquire, identity, network, access, features, models, projections, optimize, export |
+| models/ | Saved models and model cards |
+| field/ | Completed field forms, anonymized |
+| tests/ | Unit tests and fixtures |
+| reports/ | Manifest, QA log, reconciliation, model validation, memo |
+| public\_data/ | Permitted, aggregated layers for Tableau |
+| tableau/ | The workbook and its extract recipe |
+| docs/ | Playbook, this plan as Markdown, data dictionary, methodology, attribution |
+
+### SQL files
+
+01\_sources, 02\_identity, 03\_geography, 04\_origins, 05\_mobility, 06\_access, 07\_candidates, 08\_portfolios, 09\_stability, 10\_features, 11\_projections and 12\_public. Each ends with its own reconciliation checks.
+
+### Commands
+
+```powershell
+conda activate coffee
+python -m coffee audit --config config/boston.json
+python -m coffee inventory
+python -m coffee network --scope pilot
+python -m coffee network --scope city
+python -m coffee baseline
+python -m coffee models --train population foot survival suitability cluster
+python -m coffee scenarios
+python -m coffee project --sales --growth
+python -m coffee export --scope public
+python -m pytest
+```
+
+Each command reuses verified inputs, fails clearly on a schema change and writes a run manifest. Changing strategy weights never rebuilds the graph; changing speed or a crossing penalty invalidates the walk cache.
+
+## Data model
+
+The pipeline builds 39 tables in seven layers. Each table has one stated grain and a key that the tests check for duplicates.
+
+### Sources and staging
+
+| Table | One row is | Key fields |
+| --- | --- | --- |
+| source\_manifest | One source extract | run\_id, source\_id, release, source\_date, fetched\_utc, resource, sha256, bytes, schema, row\_count, license\_note |
+| stg\_license | One raw license row in a snapshot | snapshot\_id + row\_number; raw and standardized name and address; status; property ID; coordinates; error flags |
+| stg\_place | One provider place per release | provider + release + place\_id; taxonomy; name; brand; point; confidence; status |
+| stg\_inspection | One inspection-history record | license number; business name; status; issue and status dates; address; coordinates |
+| stg\_assessment | One parcel or unit per fiscal year | fiscal year + PID; land use; building type; residential units; living area; bedrooms; year built |
+
+### Identity
+
+| Table | One row is | Key fields |
+| --- | --- | --- |
+| bridge\_outlet\_evidence | One link between evidence and an outlet | observation\_id + outlet\_id; decision; method; match probability; date; conflict |
+| dim\_venue | One host site or building | venue\_id; host; type; access constraints |
+| dim\_outlet | One counter or store per effective period | outlet\_id; venue\_id; brand; format; access tier; operating state; valid dates; eligibility and city flags |
+| dim\_entrance | One public or restricted door | entrance\_id; outlet or host link; point; graph node; restriction; snap result |
+| fact\_hours | One dated schedule interval | outlet + channel + weekday + interval + validity start; open; close; next-day flag; host limits |
+| fact\_store\_history | One store life | store\_life\_id; brand; category; venue type; opened; opening-observed flag and entry date for left truncation [D21]; closed; event (closed, relocated or censored); evidence; review status |
+
+### Geography, people and mobility
+
+| Table | One row is | Key fields |
+| --- | --- | --- |
+| dim\_origin | One weighted point in a 2020 block | origin\_id; GEOID20; 2020 residents; modeled residents; jobs; group quarters; Boston flag; snap status |
+| dim\_station\_access | One entrance of a station complex | station\_id + entrance\_id + vintage; type; coordinates; verification |
+| fact\_gate | One station split and half-hour on a service date | raw label + service date + period; entries; valid flag |
+| fact\_bus | One published bus average at its full grain | season; day type; route; variant; direction; trip time; stop sequence; boardings |
+| fact\_ped\_count | One count session at one location | location\_id + date + start; end; direction; count; normalized morning rate; source (MPO or field) |
+| dim\_segment | One walkable street segment in a graph | graph\_id + segment\_id; geometry; length; sidewalk width; centrality |
+
+### Network and access
+
+| Table | One row is | Key fields |
+| --- | --- | --- |
+| fact\_walk | One origin-to-target walk under one graph configuration | graph\_id + origin\_id + target type + target\_id; seconds; length; connector costs; flags |
+| dim\_scenario | One immutable scenario | scenario\_id; method version; threshold; speed; time; venue definition; resident baseline; weights; seed |
+| mart\_origin\_access | One origin in one scenario | scenario\_id + origin\_id; nearest and alternate outlets and times per brand; access state; weights |
+
+### Candidates and decisions
+
+| Table | One row is | Key fields |
+| --- | --- | --- |
+| dim\_candidate | One candidate frontage point | candidate\_id; corridor\_id; location; source; land use; exclusion reason; street-side confidence |
+| bridge\_candidate\_parcel | One candidate-to-parcel link | candidate\_id + parcel ID; evidence type; review status |
+| dim\_corridor | One corridor in a clustering version | corridor\_id + version; cluster label; features |
+| mart\_candidate\_gain | One origin newly covered by one candidate | scenario + brand + candidate + origin; existing flag; new flag |
+| mart\_site\_summary | One candidate, brand and scenario | gross, new, overlap, rival-only and neither gains; ranks; exposure; constraints |
+| mart\_portfolio | One candidate set, brand, scenario and objective | set\_id; members; union gain; projected net sales; rank; solver status |
+| mart\_candidate\_card | One finalist evidence card | every card field, each with its metric ID |
+
+### Features, predictions and projections
+
+| Table | One row is | Key fields |
+| --- | --- | --- |
+| feat\_block | One block per feature version | FY21 and FY26 assessment features; housing units; group quarters |
+| feat\_segment | One segment per feature version | densities; transit; land-use mix; centrality |
+| feat\_site | One frontage point, brand and as-of date | environment features for survival, suitability and sales |
+| pred\_population | One block per model version | household and total residents; interval |
+| pred\_foot\_traffic | One segment per model version | weekday morning pedestrians per hour at P10, P50 and P90 |
+| pred\_survival | One site, brand and model version | 3- and 5-year survival probability |
+| pred\_suitability | One site, brand and model version | score; percentile; top drivers |
+| proj\_sales | One site or set, brand and assumption set | P10, P50 and P90 sales; visits by occasion [D22]; cannibalized sales; net new sales |
+| proj\_growth | One block, horizon and scenario | projected residents |
+
+### Governance
+
+| Table | One row is | Key fields |
+| --- | --- | --- |
+| model\_registry | One model version | data hashes; parameters; validation and baseline metrics; keep or drop; card path |
+| audit\_exceptions | One anomaly | issue\_id; entity; severity; source; resolution; timestamp |
+| report\_metric | One displayed number | metric\_id + scenario + geography + universe; numerator; denominator; unit; query; run; limitation |
+
+### Rules
+
+- Every output carries a run\_id or sits in a run partition.
+- Every spatial table declares its CRS: EPSG:26986 (meters) for analysis, EPSG:4326 for exchange.
+- IDs are strings; GEOIDs keep all 15 digits.
+- Features are point-in-time: each feature row has an as-of date, and training joins only features dated before the label event.
+- A block with several points carries explicit weights that sum to the block total.
+- Raw gate rows, jobs and licenses never meet in one wide join.
+- Personal and owner fields stay in restricted staging and never reach public\_data.
+
+## Phase 1: Setup and source proof
+
+Phase 1 proves that every core source loads, reconciles to its control and is versioned. It also decides go or no-go for each ML label source.
+
+### Tasks
+
+1. Set up the environment and repo.
+   - Create the “coffee” conda-forge environment (Python 3.12) under the existing Anaconda install, leaving base untouched, and the folders in the Architecture section. [D30]
+   - Add the local working notes, ruff, pytest and a local MLflow store.
+2. Rebuild config/boston.json.
+   - Add the source register, settings, five form templates and the eight-origin fixture from the Appendix.
+3. Write the acquisition adapters.
+   - CKAN resource lookup for licenses and inspections, resolved at run time, never a hard-coded file name.
+   - ArcGIS REST pager: count, object IDs, then batches. The FY26 parcel service caps at 2,000 features per request.
+   - MassGIS downloads, LODES gzip files with the year as a parameter [D20] and ACS summary files.
+   - Overture through DuckDB httpfs: bounding box first, then the exact buffered clip.
+   - Geofabrik extract; MBTA GTFS, gate entries and bus ridership; MPO counts; assessment FY21 and FY26, plus an earlier year if one exists [D19].
+   - Every adapter accepts a manually downloaded official file as an explicit fallback.
+4. Write the manifest.
+   - One row per file: URL, resource ID, retrieval time, source date, SHA-256, bytes, rows, schema signature and license note.
+   - Reject web challenge pages by checking content type, bytes and headers.
+5. Run the license audit (01\_sources.sql).
+   - Reproduce the businessname searches for “dunkin” and “starbucks”.
+   - Count missing coordinates and Terminal or Logan Airport rows.
+   - Compare with 107 / 42 / 18 = Dunkin’ / Starbucks / missing coordinates (23 Dec 2026) and 109 / 44 / 20 (the earlier check). [D29]
+   - Logan reference: 18 Terminal or Logan Airport rows (11 Dunkin’, 7 Starbucks), 7 of them missing coordinates. [D29]
+   - Classify every difference as scope, spelling, address, status, coordinates or unresolved.
+6. Check the resident control: Boston’s 2020 blocks must sum to 675,647. Document any revision.
+7. Check the job control.
+   - LODES 2024 totals reconcile across Massachusetts, Boston blocks, excluded and unresolved records.
+   - Keep zero-resident job blocks and keep IDs as 15-digit strings.
+8. Build the vintage matrix: every source, release, source date and refresh plan, including the ACS refresh after 21 Jan 2027.
+9. Check each ML label source, using the proposed thresholds.
+   - Inspection history: closed stores present, counts by status and year. Go with at least 50 closures. Record the date the history begins and how many stores were already open then. [D21]
+   - MPO counts: Boston locations with weekday morning counts. Go with at least 40 locations. Report locations by count year, with and without 2020–2021. [D24]
+   - Assessment: residential units, building type, living area, bedrooms and year built in both FY21 and FY26. Check whether an earlier year exists for the 2010→2020 backtest. [D19]
+   - Feature history: which LODES and ACS years exist for opening-year survival features. [D20]
+   - Benchmarks: Starbucks 10-K store revenue figures, and whether a Dunkin’ Item 19 is obtainable.
+10. Write the fixture tests: set unions on the eight-origin fixture must match the Appendix exactly.
+
+### Outputs
+
+- source\_manifest, reports/01\_license\_audit.md, the vintage matrix, a controls report, an ML feasibility note, config/boston.json and passing fixture tests.
+
+### Gate
+
+- [ ] License counts reproduced, or every difference explained.
+- [ ] 675,647 residents reproduced, or the revision documented.
+- [ ] Job totals reconcile.
+- [ ] Every core source loaded, or flagged with what it disables.
+- [ ] Go or no-go recorded for the survival, foot-traffic and population models.
+- [ ] Fixture tests pass.
+
+### Questions it starts
+
+- H1 (record shares) and Logan (row counts).
+
+## Phase 2: Store inventory, matching model and store history
+
+Phase 2 turns license rows into verified outlets with public entrances, builds the competitor layer and the store-history table, and measures matching accuracy.
+
+### Tasks
+
+1. Standardize names and addresses.
+   - Normalize Unicode, punctuation, apostrophes, abbreviations and case; keep every raw string.
+   - Parse unit, gate, floor and host into their own fields. Check both businessname and dbaname.
+2. Gather evidence for every possible outlet.
+   - Licenses, Overture (all categories, brand and name aliases), both locators (manual, dated), MassGIS address points and OpenStreetMap.
+3. Build the store-matching model.
+   - Candidate pairs: same brand alias within 300 m or on the same street.
+   - Pair features: name similarity (Jaro-Winkler), address token overlap, house-number match, unit or gate match, distance in meters, source pair.
+   - Labels: hand-label 150–300 pairs, the most doubtful first (active learning).
+   - Models: Splink (Fellegi–Sunter) and a logistic regression; keep the one with the better held-out F1.
+   - Baseline: a rule match on name plus 75 m.
+   - Output: a match probability per pair and a review queue sorted by doubt.
+   - Rule: you review every link. The model sets the order, never the decision.
+4. Resolve records into physical outlets with the playbook’s rules.
+   - Same trusted store ID with consistent unit and dates: one outlet.
+   - Same brand within 75 m: a candidate pair only, merged only with independent confirmation.
+   - Same building, different gate or counter: separate outlets under one venue.
+   - Two brands in one host: keep both. One store with several doors: one outlet, several entrances.
+   - Disputed status: keep both dated observations until adjudicated.
+   - No coordinates: match address points, check the unit and door, cross-check a second source.
+5. Assign access tiers, separately from format and operating status.
+   - Primary: verified public street entrance of an operating outlet.
+   - Secondary: publicly accessible counters inside a host, within the host’s limits.
+   - Kept apart: post-security, ticketed, controlled campus, drive-only, temporarily closed and unresolved. Logan outlets get their own travel view.
+6. Place entrances.
+   - Use OSM entrance tags, locator details and orthoimagery in QGIS. Snapping comes in Phase 3.
+7. Work the three venue case studies.
+   - Logan: terminal, concourse, gate and security side from Massport maps.
+   - North Station/West End: concourse access, arena-only access and event hours.
+   - Longwood: host access policy for institutional counters.
+8. Build the competitor layer.
+   - Coffee-first businesses from Overture categories, license descriptions and OSM café tags.
+   - Alias list: Tatte, Caffè Nero, Blue Bottle, Flour and independents found locally.
+   - Audit 20 included and 20 excluded businesses.
+9. Build the store history for the survival model.
+   - One row per store life from the inspection history: brand, category, address, first license date, closure date or still open.
+   - Flag stores already open when the history begins: their opening date is unobserved and their entry date is the history start. [D21]
+   - Join renewals and name changes into one life.
+   - Relocation rule: the same brand reopening within 400 m and 12 months is a move, not a closure (proposed).
+   - Cross-check closures against older Overture releases where they are still hosted.
+10. Run quality checks.
+    - Blind recheck of 20 accepted and 20 excluded matches per brand, stratified by venue.
+    - Source overlap matrix, unresolved cases by neighborhood, and a waterfall from raw hits to qualified street outlets.
+
+### Outputs
+
+- dim\_outlet, dim\_venue, dim\_entrance and bridge\_outlet\_evidence.
+- The competitor layer, fact\_store\_history and completed outlet\_review forms.
+- The matching model card with precision, recall and F1.
+- Case notes for Logan, North Station/West End and Longwood.
+
+### Gate
+
+- [ ] Every included outlet has a decision and a plausible public entrance.
+- [ ] Matching precision, recall and F1 reported on held-out labeled pairs, against the rule baseline.
+- [ ] Store-history coverage recorded and the survival go or no-go confirmed.
+- [ ] Every source record has a disposition in the waterfall.
+
+### Questions answered
+
+- Logan (counter count), North Station/West End, Longwood (access status) and H1 (records to outlets).
+
+## Phase 3: Walking network pilot
+
+Phase 3 builds one auditable walking graph and proves the routing on two pilot areas before any citywide run.
+
+### Tasks
+
+1. Build the graph from the dated Geofabrik extract, covering Boston plus 4 km. The 2.5 km and city-only runs are subsets of it.
+2. Apply the edge rules.
+   - Respect foot access, crossings, steps, levels, bridges, tunnels and private paths.
+   - Never connect nodes across rail, water, turnstiles or limited-access roads.
+   - Keep real disconnected components; never patch them over.
+   - Keep a step-free variant for mapped barriers, without claiming certified accessibility.
+3. Set travel time.
+   - Seconds = length ÷ speed: 80 m/min base, 60 and 96 for sensitivity. Never round.
+   - Optional penalty: +15 s per major crossing, as a separate scenario.
+4. Snap every point to the graph.
+   - Origins: 2020 block internal points, plus extra weighted points for large blocks.
+   - Outlet doors, station entrances (GTFS entrance records) and candidate points.
+   - Flag snaps over 50 m and quarantine snaps over 100 m. Add connector costs at both ends.
+5. Build the routing engine.
+   - Multi-source shortest paths from doors on the reversed graph, with a 20-minute cutoff plus connectors.
+   - Store sparse origin-by-outlet matrices; keep at least two outlet alternatives per brand per origin.
+   - Cache by graph hash, entrance set, speed, crossing penalty and origin hash. [D29]
+   - Separate failed snaps, real disconnections, walks beyond the cutoff and walks within it.
+6. Compute network features for the ML models.
+   - Segment length, local betweenness within 800 m (sampled), intersection density and sidewalk width.
+7. Run the two pilots.
+   - Allston/Brookline border: the border test.
+   - North Station/West End: the shared-host test.
+8. Build the showcase route: one origin near a station, one direct walk and two via-coffee walks to the same entrance.
+9. Run the routing tests.
+   - Directed edge, barrier, bridge, public entrance, isolated component and connector cases.
+   - 600.0 s qualifies at 10 minutes; 600.1 s does not.
+   - Network length is never below straight-line length; extra walk is never negative.
+   - Coverage never falls as the threshold grows.
+10. Hand-check at least 12 varied routes in QGIS, including barriers and borders.
+
+### Outputs
+
+- Graph files with metadata, the routing module, pilot maps, network features and a test report.
+
+### Gate
+
+- [ ] All routing fixtures and the eight-origin fixture pass.
+- [ ] At least 12 hand-checked routes are valid.
+- [ ] Snap statistics reviewed; every quarantined snap resolved or excluded.
+
+### Questions started
+
+- H3 groundwork and the signature question’s showcase route.
+
+## Phase 4: Boston baseline, population model and foot-traffic model
+
+Phase 4 answers who has the shorter walk citywide, models how many people live in each block now and predicts street-level morning foot traffic.
+
+### 4A. Access baseline
+
+1. Compute walk times from every Boston origin to each brand’s eligible outlets, for both venue definitions.
+2. Calculate the metrics at 5, 10 and 15 minutes, for 2020 residents, modeled current residents and jobs.
+   - Reach, with lower and upper bounds. Unknowns stay in the denominator.
+   - Four groups (Dunkin’ only, Starbucks only, both, neither) plus unknown.
+   - Relative walk advantage: Starbucks seconds minus Dunkin’ seconds, with a ±60 s tie.
+   - Median and 90th-percentile walk, shown as “over 20 min” when censored.
+   - Options within reach (0, 1, 2+), brand-exclusive access and the café gap under the narrow competitor definition.
+3. Answer Q1 with its decision rule: the four-group map, coverage curves and neighborhood comparisons.
+4. Run the equal-footprint test (Q2).
+   - k = the smaller chain’s in-city outlet count; 1,000 draws without replacement, seed 20261223.
+   - First exclude external stores for both brands, then rerun with each brand’s external stores fixed.
+   - Split the lead into extra stores and placement; repeat with jobs.
+5. Find where the leader changes (Q3): leader by neighborhood under residents, jobs and the 2-minute detour, with the tie band.
+6. Answer the signature question.
+   - Eligible origins: within 15 minutes of a rapid-transit entrance, with that entrance fixed for both brands.
+   - Extra walk per brand at budgets of 1, 2, 3 and 5 minutes.
+   - Cases where the nearest café is not the smallest detour.
+   - Alternate-entrance and alternate-station scenarios.
+7. Run the diagnostics.
+   - Head-to-head: share of outlets with a rival within 5 minutes, both ways.
+   - Same-brand density, and the straight-line error (800 m radius against 600 s by network).
+   - Border effect, the Allston/Brookline answer: Boston-only stores against 2.5 km and 4 km buffers.
+   - Remove-one-outlet impact and backup access (origins gaining a second option).
+   - Logan: East Boston coverage on the naive map against the street-only map.
+
+### 4B. Population model (current residents)
+
+1. Target: 2020 household population per block, POP20 minus group quarters from table P5.
+2. Features from the FY21 assessment (as of 1 Jan 2020).
+   - Residential units by building type, condo units, living area, bedrooms, year built and land-use mix.
+   - 2020 housing units (HOUSING20), to calibrate assessor units against Census units.
+3. Baselines.
+   - A: units × ACS household size × occupancy. This is the keep-rule baseline. [D19]
+   - B: ACS block-group totals spread by 2020 block shares. B uses the 2020 target, so it is a comparison, never a keep rule. [D19]
+4. Model: LightGBM regression on log household population, trained on 2020.
+5. Validation: GroupKFold by neighborhood, 5 folds, on 2020 data. Report MAE, RMSE and block-group error. It must beat baseline A on the held-out neighborhoods. [D19]
+   - Comparison with B, on blocks whose housing changed: a 2010→2020 backtest if an earlier assessment file exists (fit on 2010 blocks, predict 2020, and build B from 2010 block shares). Otherwise B is reported side by side. [D19]
+6. Prediction: apply the model to FY26 features (as of 1 Jan 2025), then add 2020 group quarters back.
+7. Checks.
+   - The city total sits within ±3% of the latest Census city estimate (proposed).
+   - Block groups compared with the 2021–2025 ACS once it is released on 21 Jan 2027.
+   - Blocks with completed Article 80 housing gain residents.
+8. Fallback: baseline A if the model fails its checks.
+
+### 4C. Foot-traffic model
+
+1. Label: MPO street counts only, normalized to weekday 7–9 a.m. pedestrians per hour, both directions. The station-entry target is dropped. [D23]
+   - Count years: recent years only, excluding 2020–2021, or count year added as a feature. [D24]
+2. Features per segment.
+   - Jobs and residents within 400 m and 800 m by network.
+   - Station entries within 400 m (distance-decayed), weekday 7–9 a.m. in four half-hour slots from 2025 gate data, using months with at least 10 valid weekdays. A feature only. [D23]
+   - Nearby bus boardings.
+   - Land-use mix, food and retail density, local betweenness, intersection density and sidewalk width.
+   - College and hospital proximity, and distance to downtown.
+3. Baseline: a log-linear direct-demand regression with five features.
+4. Model: LightGBM with monotonic constraints on the density features, plus quantile models for P10, P50 and P90.
+5. Validation: leave-location-out folds and neighborhood folds. Report RMSE on log volume and Spearman rank correlation; it must beat the baseline on Spearman.
+6. Interpretation: a SHAP summary and the top drivers per segment.
+7. Prediction: every segment within 15 minutes of an outlet or candidate.
+8. Independent test: the Phase 5 field counts, with predictions frozen before counting.
+9. Fallback: a composite activity index validated against the counts, if the model fails or labels are too few.
+
+### Outputs
+
+- mart\_origin\_access and report\_metric rows for Q1, Q2, Q3, the signature question and the diagnostics.
+- pred\_population and pred\_foot\_traffic, each with a model card and a registry row.
+
+### Gate
+
+- [ ] The four groups plus unknown add up to the full base for every weight.
+- [ ] At least 98% of each weight sits in a reviewed route state.
+- [ ] Bound order and monotonicity tests pass.
+- [ ] The population model is kept (beats baseline A on held-out neighborhoods) or dropped with the fallback in place. [D19]
+- [ ] The foot-traffic model is kept (beats its baseline) or dropped with the fallback in place.
+
+### Questions answered
+
+- Q1, Q2, Q3, H1, H2 (neighborhood level), the signature question, Allston/Brookline, Logan (coverage) and the added question at baseline level.
+
+## Phase 5: Expansion, ML scoring, projections and field validation
+
+Phase 5 produces each brand’s shortlist, best single site and best pair, with survival, suitability, projected sales and field evidence on every finalist.
+
+### 5A. Candidates and gains
+
+1. Generate candidates from FY26 parcels with commercial or mixed-use land-use codes.
+   - Place a point at a known public door, or on the near-side sidewalk of a plausible frontage. Never at a polygon centroid.
+   - Keep at most one point per 100 m of walkable frontage; test 50 m in the top districts.
+2. Exclude water, restricted sites, nonpublic paths, places with no plausible frontage and storefronts either brand already occupies.
+3. Flag zoning subdistrict questions and the coastal flood overlay for due diligence.
+4. Group candidates into corridors along one street spine within a 5-minute walk, with manual barrier checks.
+5. Compute gains per brand and candidate, for 2020 residents, modeled residents and jobs.
+   - Gross catchment, new reach, own overlap, rival-only gain and neither-chain gain.
+   - New reach that already has a third café, shorter-walk gain and reassignment exposure.
+   - New reach under an uncertain inventory.
+6. Check the identities: gross = new + prior overlap, and new = rival-only + neither + rival-unknown.
+7. Rank the candidates.
+   - Pareto frontier on residents and jobs; dominated sites stay for the pair search.
+   - Weighted score for α = 1, 0.75, 0.5, 0.25 and 0, where R and J are new resident and job shares:
+
+```latex
+\text{score}(S) = 100 \times \left[\alpha R(S) + (1 - \alpha) J(S)\right]
+```
+
+A separate commuter ranking scores the share of eligible origins newly within a 2-minute detour.
+
+### 5B. Survival model (store success)
+
+1. Data: fact\_store\_history for all coffee-first stores. Time runs from opening; the event is closure; relocations and open stores are censored.
+   - Left truncation: stores already open when the inspection history begins enter the Cox model with delayed entry at the history start, or are excluded. The random survival forest uses only stores whose opening date is observed. [D21]
+2. Features from the opening year only. No 2025 model output, such as predicted foot traffic or modeled residents, is a survival feature. [D20]
+   - Time-varying, as of the opening year: jobs within 10 minutes from that year’s LODES; residents within 10 minutes from the nearest Census or ACS; competitor and same-brand density within 5 minutes from fact\_store\_history. [D20]
+   - Static, because no history exists: network centrality and intersection density, treated as unchanged since opening. Walk time to the nearest rapid-transit entrance is static too, except where the GTFS archive covers the opening year; there it uses that year’s entrances. [D20]
+   - Store attributes: brand and chain flags, format, venue type and land use from the nearest assessment year.
+3. Models. The model register sets the baseline and keep rules. [D26]
+   - Kaplan–Meier curves by brand and format: the baseline. [D26]
+   - Cox model: the interpretable model, with a proportional-hazards check. [D26]
+   - Random survival forest: kept only if it beats Cox on the stores whose opening date is observed. [D21, D26]
+4. Validation: concordance index and integrated Brier score with spatial folds, plus calibration of 5-year survival.
+5. Output: 3- and 5-year survival probability per candidate and brand.
+6. Stop rule: the register keep rule. A C-index under 0.60, failing to beat the baseline, or too few closures leaves descriptive Kaplan–Meier curves only. [D26]
+
+### 5C. Suitability model (where to open)
+
+1. Universe: every frontage point, candidates plus existing store frontages.
+2. Labels: each brand’s street outlets are positives, weighted by survival. Everything else is unlabeled, not negative.
+3. Method: positive-unlabeled learning (Elkan–Noto calibration) with LightGBM, one model per brand.
+4. Features: the environment only. Residents, jobs, transit distance, land use, competitor density, income and renter context. Predicted foot traffic is excluded from the temporal holdout and the final model alike, so the validated model is the one used; it still appears on each evidence card as its own number. [D32]
+5. Excluded features: distance to or density of the same brand. This stops the model from rewarding existing clusters.
+6. Validation.
+   - Temporal holdout: train on outlets open before a cutoff year, with every feature built as of that cutoff year, then test whether later openings score high. Report AUC and precision in the top 10%. [D25]
+   - Baseline: rank by jobs plus residents within 10 minutes, scored on the same holdout. [D26]
+   - Spatial folds as a second check.
+7. Output: a suitability percentile and the top SHAP drivers per candidate and brand.
+8. Stop rule: the register keep rule. The model is kept only if its temporal AUC is at least 0.60 and it beats the baseline; otherwise the score shows as context only. [D26]
+
+### 5D. Sales projection (a scenario, not a prediction)
+
+1. Demand occasions: non-overlapping, one per person per occasion. [D22]
+   - Morning, pass-by: the transit-commuting share (ACS B08301) of residents within 15 minutes of a rapid-transit entrance. Their routes come from the detour model.
+   - Morning, home-based: all other residents.
+   - Work-based: jobs.
+   - Predicted foot traffic and station entries shape attractiveness, never head counts.
+2. Huff choice model: each demand point i picks store j with this probability, across every coffee option within 20 minutes:
+
+```latex
+P_{ij} = \frac{A_j e^{-\beta t_{ij}}}{\sum_k \left( A_k e^{-\beta t_{ik}} \right)}
+```
+
+3. A is attractiveness by brand and format, shaped by foot traffic and station entries [D22]; t is walking time, the extra detour time for the pass-by occasion [D22, D33]; β is distance decay. All three are assumption ranges.
+4. Visits = the sum over occasions of occasion pool size × that occasion’s daily purchase probability × choice probability. Pass-by, home-based and work-based each have their own purchase probability, each a Monte Carlo range, not a split of one rate. [D22, D33] Sales = visits × average ticket × operating days.
+5. Cannibalization: the drop in the brand’s existing stores’ visits when a candidate is added. Net new sales = candidate sales minus cannibalized sales.
+6. Calibration: scale all three occasion purchase probabilities by one common factor so the brand’s modeled average existing store matches its public benchmark range. Their ratios stay uncertain, and the rank-stability check tests them. [D33]
+7. Monte Carlo: 10,000 draws over β, attractiveness, the three occasion purchase probabilities and ticket [D33]. Report P10, P50 and P90, plus a tornado chart of the drivers, and check that site ranks stay stable across the ratios of the occasion rates. [D22, D33]
+8. Break-even orders per day: only in the Excel worksheet with sourced cost inputs; otherwise “insufficient inputs”.
+9. Labeling: every number says “projected” and lists its assumptions beside it.
+
+### 5E. Growth projection
+
+1. Article 80 projects by status: under construction, approved and filed.
+2. Delivery shares by status are stated scenario inputs, not estimates. People per unit come from the population model.
+3. Project residents at a stated horizon and rerun new reach for the finalists.
+4. Output: future gain, and the corridors whose case strengthens or weakens.
+
+### 5F. Corridor clustering
+
+1. Features per corridor: residents, jobs, station entries, detour share, predicted foot traffic, competitor density, renter share, households without cars, and student and hospital presence.
+2. Standardize, then run k-means and a Gaussian mixture. Choose k by silhouette, BIC and readability.
+3. Check stability with bootstrap resampling (adjusted Rand index).
+4. Output: a named type per corridor, such as commuter hub, residential, medical or campus, and mixed.
+
+### 5G. Optimization and robustness
+
+1. Pair search: union the new origin IDs first, then sum weights. Enumerate every pair with bit sets; use CP-SAT or PuLP for up to 3 sites.
+2. Objectives: (a) access score, (b) projected net new sales at P50, (c) commuter detour gain.
+3. Baselines: naive top two, greedy, and random feasible pairs. Run unconstrained and with the distinct-corridor rule.
+4. Grid: 3 walk limits × 3 speeds × 5 weights × 2 venue definitions = 90 runs per brand per resident baseline, 180 per brand in all. [D27]
+5. Robust label: top three in at least 63 of 90 runs under each resident baseline, with no critical access dispute. A corridor robust under only one baseline is labeled “baseline-sensitive” and gets a field check. [D27] What it can become follows the shortlist rule in Q4. [D31]
+6. Regret: the best score minus the selected site’s score, per scenario. Report the worst and median.
+7. Reversal: the single setting change that flips each pick, written up as “why this site might be wrong”.
+
+### 5H. Opening hours and earlier opening
+
+1. Collect posted hours (posted\_hours form) for outlets within 15 minutes of each top gap and finalist, all in one dated week.
+2. Snapshots: Tuesday 06:30, 07:30, 12:30 and 17:30; Saturday 09:30; Sunday 08:30. For the earlier-opening test, every 15 minutes across the hour before each store’s verified opening time, not a fixed 06:00–07:00. [D28]
+3. Earlier opening against a new store over the same hour: unique people and person-minutes.
+4. Longwood: 6:30 a.m. coverage with and without institutional counters.
+
+### 5I. Field validation
+
+1. Site review (site\_review form) of every finalist corridor: entrance, frontage, barriers, availability signs, nearby cafés and zoning questions.
+2. Pedestrian counts.
+   - 3 high-ranked locations and 3 matched comparators, including one attractive location the model ranked low.
+   - 2 weekdays and 1 weekend day each, 20-minute sessions, both directions: 18 sessions in all.
+   - Freeze the foot-traffic predictions before the first session.
+3. Price checks: 6–10 matched Dunkin’ and Starbucks pairs on the same day and channel. Unsweetened iced coffee first, then plain hot coffee or a latte. Record pretax price and listed ounces.
+4. Record every decision change (hold or reject) and keep both rankings.
+
+### 5J. Decision assembly
+
+- Per brand: 3 corridors, 1 reserve, 1 rejection, any baseline-sensitive corridors with their field checks and their status under the shortlist rule [D27, D31], best single site, best pair under both objectives, the earlier-opening verdict, the reversal finding, the field checklist and the stop condition.
+- mart\_candidate\_card holds every card field, each with its metric ID.
+
+### Gate
+
+- [ ] Candidate identities hold for every candidate.
+- [ ] Fixture pair math passes, and the Excel pair audit matches SQL.
+- [ ] Independent cross-check of one city total, one neighborhood, one outlet removal and the best pair.
+- [ ] Each pick has a documented challenge and a field review.
+- [ ] Each model kept or dropped by its register keep rule [D26]; every projection labeled with its assumptions.
+
+### Questions answered
+
+- Core decision questions 1 and 2, Q4, Q5, Q6, Q7, H2 (corridor level), H3, H4, Longwood (timed) and the added question.
+
+## Phase 6: Dashboard, memo and portfolio package
+
+Phase 6 turns the outputs into a Tableau Public story, a one-page memo and a reproducible repo, with every number traceable to its source.
+
+### Tableau Public dashboard: 10 views in 6 chapters
+
+| Chapter | View | Question it answers | Main visuals | Interaction |
+| --- | --- | --- | --- | --- |
+| Decision | Executive decision | Where should each brand scout first? | Shortlist map, rank against stability, evidence cards | Brand and objective toggles; pick a corridor |
+| Compare | From license to door | Which outlets count? | Reconciliation waterfall, completeness bars, exception list | Raw against reviewed layers |
+| Compare | Who has the shorter walk? | Where is access unequal? | Four-group map, coverage curves, neighborhood dumbbells | 5, 10 or 15 min; 2020 residents, modeled residents or jobs; border treatment |
+| Compare | Does size explain the lead? | How much comes from store count? | Equal-footprint distribution, lead split, remove-one-outlet bars | Store budget; remove one outlet |
+| Commute | Coffee on the way | Who can stop on the way to the T? | Direct and via-coffee routes, detour curve, station entries | Origin, station and detour budget |
+| Predict | Foot traffic and survival | Where do people walk, and where do stores last? | Predicted foot-traffic map, survival curves by brand and format | Pick a segment or a store type |
+| Predict | Projections | What could a site sell, and which corridors grow? | P10–P90 sales per finalist, tornado chart, growth projection | Assumption parameters |
+| Expand | Find the next corridor | Which anchor adds the most? | Pareto scatter, stacked gains, corridor types | Pick a candidate |
+| Expand | Pick two sites | Which pair works best together? | Best pair against naive pair, access against sales objective | Lock the first site, see its best partner |
+| Verify | Can we trust this? | What would change the answer? | Rank heatmap over 90 runs per resident baseline [D27], model validation, source dates, field evidence | Filter failures; reverse the main assumption |
+
+### Design rules
+
+- Cream background and charcoal text. Dunkin’ = orange circles, Starbucks = green squares, both = a purple pattern, neither = gray, unknown = a hatch.
+- Text labels and shapes carry meaning, so the dashboard still works in grayscale.
+- Every metric tooltip shows its metric ID, numerator, denominator, scenario, source date and an observed, modeled or projected label.
+- Missing data shows as missing, never as zero.
+- Default view: 10 minutes, street entrances only, 2020 residents.
+- Only aggregated, permitted data goes into public\_data.
+
+### One-page memo
+
+- The decision, a short answer per brand and the strongest chart.
+- Three reasons, one rejected alternative, the main uncertainty and the next field action.
+- The two brands’ decisions stay separate.
+
+### Repo and technical appendix
+
+- README written as a case study, decision first; setup steps and the environment lock.
+- Data dictionary, source manifest, SQL, Python, tests, QA report, model cards, attribution and small sample outputs.
+- Technical appendix: the data model, routing assumptions, ML validation tables, one wrong calculation and its correction, limitations, runtime and the sensitivity table.
+
+### Walkthrough video (150 s) [D29]
+
+1. 0–15 s: the decision.
+2. 15–35 s: from license to door, and why record counts mislead.
+3. 35–60 s: coffee on the way, with the showcase route.
+4. 60–90 s: predictions: foot traffic, survival and projected sales.
+5. 90–115 s: the two-site choice against the naive pair.
+6. 115–135 s: the reversal test.
+7. 135–150 s: field evidence and the recommendation.
+
+### Gate
+
+- [ ] Every public number traces to a metric ID and a SQL or Python output.
+- [ ] The public-data scrub passes: no personal fields, secrets or unlicensed content; attribution present.
+- [ ] SQL, Python and Excel agree on the cross-check numbers.
+- [ ] Resume bullets filled only with reproduced numbers.
+
+## Phase 7: Extensions
+
+Phase 7 starts only after v1 ships. Each extension is published only when its own checks pass, and the v1 results stay unchanged beside it.
+
+1. Back Bay/Newbury Sunday comparison.
+   - Verify which 2025 Open Newbury dates actually happened, and their hours and route.
+   - Choose the outcome first: morning or event-window gate entries at the nearby stations.
+   - Reference stations with similar earlier patterns and no spillover; matched regular Sundays by season, weather (NOAA) and service.
+   - Difference-in-differences: (event area on event day − event area on comparison day) − (reference area on event day − reference area on comparison day).
+   - Add Sunday 08:30 posted hours for Back Bay outlets. Label the answer observed mobility; drop to a descriptive comparison if the controls fail.
+2. React/MapLibre route explorer.
+   - Pick any origin and station and see the direct and via-coffee routes, all precomputed.
+   - A proposed point snaps only to an approved candidate anchor, with the distance moved shown.
+3. LLM features with the the automated process API.
+   - Pre-label messy venue text (gate, concourse, hospital lobby) for the review queue. Every label is still reviewed.
+   - An “ask the analysis” chat that answers only from the published metric tables and shows the metric ID behind each answer.
+4. Data refreshes.
+   - The 2021–2025 ACS, a newer Overture release and a new license snapshot. Rerun, then publish a diff of what changed.
+5. Greater Boston.
+   - Cambridge, Somerville and Brookline, only after checking each city’s licensing data.
+   - Show coverage completeness before any cross-city ranking.
+6. Other playbook studies, such as the drive-through screen, only with enough evidence.
+
+## ML standards
+
+Every model follows the same rules: point-in-time features, spatial validation, a baseline it must beat, tracked runs and a model card. Keep thresholds below are proposed. The register is the single source for baselines and keep rules; phase sections follow it. [D26]
+
+### Model register
+
+| Model | Question | Label | Method | Baseline | Validation | Keep rule |
+| --- | --- | --- | --- | --- | --- | --- |
+| Store matching | Are two records the same outlet? | Hand-labeled pairs | Splink or logistic regression | Name match within 75 m | Held-out pairs: precision, recall, F1 | Beats the rule on F1 |
+| Population | How many people live here now? | 2020 household population | LightGBM regression | A: units × household size (keep rule). B: 2020 block shares, comparison only [D19] | Neighborhood folds on 2020 data: MAE, block-group error; B compared on housing-changed blocks (2010→2020 backtest) or side by side [D19] | Beats baseline A on held-out neighborhoods [D19] |
+| Foot traffic | How many people walk past? | MPO street counts only; station entries are a feature [D23] | LightGBM with quantiles | Log-linear direct-demand model | Leave-location-out: log RMSE, Spearman; field counts | Beats the baseline on Spearman |
+| Survival | Would a store here last? | Store lifetimes and closures; delayed entry for left-truncated stores [D21] | Cox model (interpretable); random survival forest [D26] | Kaplan–Meier by brand and format [D26] | Spatial folds: C-index, integrated Brier score | Cox: C-index of at least 0.60 and beats Kaplan–Meier. Random survival forest: also beats Cox on stores with observed openings [D21, D26] |
+| Suitability | Does this place fit the brand? | Brand outlets, positive-unlabeled | PU learning with LightGBM; no predicted foot traffic [D32] | Rank by jobs plus residents within 10 min | Temporal holdout with features as of the cutoff year [D25]: AUC, precision in top 10% | AUC of at least 0.60 and beats the baseline |
+| Corridor types | What kind of corridor is this? | None | k-means; Gaussian mixture | None | Silhouette, BIC, bootstrap stability | Stable and readable clusters |
+
+### Rules
+
+- Point-in-time features: every feature row has an as-of date, and training joins only features dated before the label event.
+- Leakage checks: a store never contributes to its own features, and suitability never sees same-brand distance or density.
+- Survival features come from each store’s opening year; features with no history are static and listed as static in 5B. [D20]
+- Foot-traffic labels are MPO street counts only; station entries are features. [D23]
+- Spatial validation: folds split by neighborhood, so nearby blocks never sit in both training and test data.
+- Small data first: simple models, regularization and a small parameter grid. No large hyperparameter search.
+- Uncertainty: quantile models or conformal intervals for predictions; Monte Carlo for projections.
+- Interpretation: a SHAP summary per model and the top drivers on every evidence card.
+- Tracking: MLflow logs data hashes, parameters, seed, metrics, baseline metrics and the keep or drop decision.
+- Model card per model: purpose, data and vintage, features, validation, baseline comparison, limits, and intended and prohibited uses.
+- Reproducibility: seed 20261223 everywhere; the same inputs give the same metrics.
+- Wording: predictions say “modeled”, projections say “projected” and counts say “observed”.
+- Prohibited uses, written into every card: no claims of actual sales, customer counts, market share or a chain’s intent.
+
+## Tests and acceptance criteria
+
+A phase gate passes only when its tests pass. A failed test holds the affected outputs, never the whole project.
+
+### Data and analysis tests
+
+| Test | Condition | If it fails |
+| --- | --- | --- |
+| Input integrity | Expected type, schema, checksum and vintage; no challenge page or truncated file | Quarantine the file, keep the last accepted version, mark the module unavailable |
+| License control | Both name searches, missing coordinates and venue subset compared with the dated audit | Reconcile; never force new files to match old counts |
+| Spatial completeness | Returned ArcGIS feature IDs equal the expected unique count | Fix paging, geometry repair or CRS |
+| Keys | No duplicate keys at outlet, origin, scenario, walk, gain or portfolio grain | Recover the full grain; never delete rows arbitrarily |
+| Identity | Two gates at one address stay separate; two doors of one café count once | Review entity links and door handling |
+| Population control | Boston 2020 blocks sum to 675,647 | Resolve geography, water, group quarters or version differences |
+| Employment | Jobs reconcile through every join; zero-resident job blocks survive | Repair ID padding, crosswalk or join |
+| Routing fixtures | Directed edge, barrier, bridge, entrance, isolated component and connector cases pass | Block citywide metrics until fixed |
+| Boundary precision | 600.0 s qualifies at 10 minutes; 600.1 s does not | Remove rounding before classification |
+| Travel sanity | No negative extra walk; network length at least the straight-line length | Inspect snapping, units and directed costs |
+| Time rules | Overnight hours, split intervals, holiday exceptions, unknown host access and exact closing times behave | Hold time-specific outputs; keep structural ones |
+| Access partition | Dunkin’ only + Starbucks only + both + neither + unknown = full base, per weight | Check joins and denominators |
+| Monotonicity | Coverage never falls as the threshold grows or an outlet is added | Inspect cutoffs, filters and cache keys |
+| Coverage bounds | Known-open reach ≤ possible-open reach ≤ structural reach | Fix unknown-hours and venue logic |
+| Station controls | Split labels reconcile; parent entries never repeated per door | Limit to audited stations |
+| Candidate identities | Gross = new + overlap; new = rival-only + neither + rival-unknown | Inspect origin counts and rival scope |
+| Portfolio math | The fixture returns every pair and triple in the Appendix | Rebuild the union logic |
+| Optimization | The exact best pair scores at least as well as every baseline | Compare choice sets, ties, exclusions and solver status |
+| Stability | All 90 runs per resident baseline have unique IDs per brand; failed runs carry an explicit status [D27] | Withhold stability claims |
+| Manual checks | At least 12 varied routes and every shortlisted frontage inspected | Fix errors and rerun the affected areas |
+| Independent cross-check | One city total, one neighborhood, one removal and the best pair agree across SQL, Python and Excel | Hold the affected headline |
+| Public release | No personal fields, secrets, restricted data, unlicensed tiles or unlabeled synthetic numbers | Remove or aggregate, then review attribution |
+
+### ML and projection tests
+
+| Test | Condition | If it fails |
+| --- | --- | --- |
+| Feature timing | No feature is dated after its label event | Rebuild features point-in-time |
+| Split integrity | No neighborhood or count location sits in both training and test folds | Rebuild the folds |
+| Baseline | Each kept model meets its model-register keep rule on held-out data [D26] | Drop the model and use the fallback |
+| Population comparison | Baseline B is never the keep rule; it is reported on housing-changed blocks (backtest) or side by side [D19] | Fix the validation report |
+| Prediction sanity | Predictions are non-negative; population totals reconcile within tolerance | Inspect features and targets |
+| Survival censoring | Open stores are censored; relocations never count as closures | Fix store-history logic |
+| Left truncation | Stores open before the history start enter at the history start or are excluded; none enters the random survival forest; no entry date precedes the history start [D21] | Fix entry times in fact\_store\_history |
+| Huff shares | Choice probabilities sum to 1 for every demand point | Fix the denominator set |
+| Huff occasions | Pass-by plus home-based residents equal each origin’s residents with no overlap; foot traffic and station entries enter only through attractiveness [D22] | Fix the occasion build |
+| Occasion rank stability | Site ranks are reported across the Monte Carlo ratios of the occasion purchase probabilities [D22, D33] | Withhold the sales ranking |
+| Cannibalization bound | Cannibalized visits never exceed the existing stores’ visits | Inspect the before and after runs |
+| Projection order | P10 ≤ P50 ≤ P90 for every site and pair | Inspect the Monte Carlo summary |
+| Reproducibility | The same seed gives the same metrics and percentiles | Pin seeds and package versions |
+| Labels | Every modeled or projected number in public output carries its label | Hold the output |
+
+### Tolerances
+
+- Counts match exactly. Independently rounded rates agree within 0.01 percentage point.
+- At least 98% of each weight sits in a reviewed route state; a technically valid disconnected origin counts as resolved.
+- A winner is held whenever the uncertainty could reverse it.
+
+### Hand audits
+
+- Logan: two same-address gates, security side checked, both excluded from the street map.
+- Boundary: one Boston origin whose nearest outlet is outside the city, rerun with external stores excluded.
+- Station: one direct walk and two via-coffee walks recalculated by hand.
+- Pair: in Excel, union the unique origin IDs, drop the already-served ones and match the SQL totals.
+- Rank reversal: one setting change traced through to the reordered candidates.
+- Models: three predictions per model traced from raw features to output.
+
+## Risks and fallbacks
+
+Every risk has a fallback that keeps v1 shippable, and none of them blocks the core access analysis.
+
+| Risk | Early sign | Fallback |
+| --- | --- | --- |
+| The license portal serves a challenge page | HTML arrives instead of CSV | Use the manually downloaded official CSV as an explicit input |
+| The inspection history lacks closures | Fewer than 50 closures in Phase 1 | Descriptive survival curves only; older Overture releases as a cross-check |
+| Too few Boston pedestrian counts | Fewer than 40 count locations | An activity index validated against the counts and field sessions |
+| Assessment fields differ between FY21 and FY26 | The Phase 1 schema check | The simple dasymetric method |
+| Posted hours are sparse | Many outlets with unknown hours | Structural access; the earlier-opening test only where hours are verified |
+| A geospatial package fails on Windows | Import or install errors | conda-forge, then WSL2 |
+| Citywide routing is slow | A run takes over an hour | Tighter cutoffs, caching, then igraph |
+| Models overfit the small samples | Validation scores far below training scores | Simpler models, fewer features, the stop rule |
+| No usable public sales benchmark | 10-K or Item 19 figures unusable | Show the projection as a relative index, with no dollars |
+| The pinned Overture release is gone | Release not listed | Pin the nearest supported release and log the change |
+| The best pair ties the naive pair | Zero difference | Report the tie and lead with another validated finding |
+| Field sessions are disrupted | Rain, events or construction | Repeat the session and record the conditions |
+| Terms-of-use limits | A source forbids bulk copying | Manual, dated checks only, with attribution kept |
+
+## the automated pipeline workflow and manual tasks
+
+The automated pipeline builds one phase per session from the repo’s the local working notes. You make every judgment call the analysis depends on.
+
+### Files the automated pipeline reads
+
+- docs/playbook.md: the uploaded Boston Coffee Playbook.
+- docs/plan.md: this doc, exported as Markdown.
+- config/boston.json: sources, settings, form templates and the fixture.
+- the local working notes: the honesty rules, decisions D01–D33 [D19–D33], the current phase, Windows commands, the never-invent list and the model stop rules.
+
+### Session pattern for every phase
+
+1. The automated pipeline reads the local working notes, the playbook and this plan’s section for the phase.
+2. It writes a task plan for the phase; you approve it before any code.
+3. It implements task by task with tests, committing after each task.
+4. It stops at the gate and reports commands run, exact row counts, test results, exceptions, data lineage and open decisions.
+5. You review the gate checklist, tick it off and tag the release (phase-1, phase-2 and so on).
+
+### Phase prompt template
+
+```text
+Work on Phase N of the Boston Dunkin’ vs. Starbucks project.
+Read the local working notes, docs/playbook.md and the Phase N section of docs/plan.md.
+Write a task plan for Phase N first and wait for my approval.
+Use Windows-compatible commands. Implement with tests and commit after each task.
+Do not invent outlets, foot traffic, sales, closures or available properties.
+Label every modeled number "modeled" and every projected number "projected".
+Stop at the Phase N gate and report commands, row counts, test results,
+exceptions, data lineage and open decisions.
+```
+
+### Your manual tasks
+
+| Phase | Task |
+| --- | --- |
+| 1 | Download any file the portals block; approve the go or no-go for each ML label source |
+| 2 | Label 150–300 matching pairs; adjudicate every outlet; check Logan, North Station and Longwood |
+| 3 | Hand-check at least 12 routes in QGIS |
+| 4 | Review model validation and approve keep or drop for the population and foot-traffic models |
+| 5 | Collect posted hours; review candidate exclusions; run site reviews, 18 count sessions and the price checks; make the final picks |
+| 6 | Write the memo, record the walkthrough and fill the resume bullets with reproduced numbers |
+
+## Appendix
+
+These values go into config/boston.json in Phase 1. “Playbook” values come from the uploaded playbook; “proposed” values were set during planning and can change only through the decisions log.
+
+### Settings
+
+| Setting | Value | Origin |
+| --- | --- | --- |
+| Walking speed | 80 m/min; 60 and 96 for sensitivity | Playbook |
+| Walk thresholds | 300, 600 and 900 s; cache to 1,200 s | Playbook |
+| Routing buffer | 2.5 km; 4 km check; city-only diagnostic | Playbook |
+| Snap limits | Flag over 50 m; quarantine over 100 m | Playbook |
+| Merge candidates | Same brand within 75 m, never merged on distance alone | Playbook |
+| Candidate spacing | One point per 100 m of frontage; 50 m test | Playbook |
+| Strategy weights α | 1, 0.75, 0.5, 0.25, 0 | Playbook |
+| Equal-footprint resampling | 1,000 draws, seed 20261223 | Playbook |
+| Detour budgets | 1, 2, 3 and 5 min; service time 0, 2 or 5 min shown separately | Playbook |
+| Station eligibility | Within 15 min of a rapid-transit entrance | Playbook |
+| Tie band | ±60 s | Playbook |
+| Robust label | Top three in at least 63 of 90 runs under each resident baseline [D27] | Playbook; D27 |
+| Shortlist rule | Both baselines: shortlist. Modeled only: eligible if the population model met its keep rule, after a field check confirms the housing change, labeled “baseline-sensitive”. 2020 only: reserve at most, unless the population model was dropped. Model dropped: the 2020 baseline decides alone [D31] | D31 |
+| Transit window | 06:30–09:30 weekdays, America/New\_York; at least 10 valid weekdays per month | Playbook |
+| Hour snapshots | Tue 06:30, 07:30, 12:30, 17:30; Sat 09:30; Sun 08:30 | Playbook |
+| Earlier-opening window | The hour before each store’s verified opening, in 15-minute steps [D28] | D28 |
+| Foot-traffic station feature | Weekday 07:00–09:00, four half-hour slots [D23] | D23 |
+| Foot-traffic count years | Recent years, excluding 2020–2021, or count year as a feature [D24] | D24 |
+| Crossing penalty | +15 s per major crossing, as a sensitivity | Playbook |
+| Routing target | At least 98% of weight in a reviewed route state | Playbook |
+| Cross-validation | 5 folds grouped by neighborhood; seed 20261223 | Proposed |
+| Survival horizons | 3 and 5 years | Proposed |
+| Model keep thresholds | C-index and temporal AUC of at least 0.60; beat the baseline | Proposed |
+| Monte Carlo draws | 10,000 | Proposed |
+| Relocation rule | Same brand within 400 m and 12 months | Proposed |
+| Population check | City total within ±3% of the latest Census estimate | Proposed |
+| Label feasibility | At least 50 closures; at least 40 count locations | Proposed |
+
+### Data collection forms
+
+| Form | One row is | Columns |
+| --- | --- | --- |
+| outlet\_review | One dated evidence decision | review\_id, date, source\_id, source\_record\_id, outlet\_id, venue\_id, brand, host, format, access\_tier, entrance description, entrance lat and lon, evidence note, decision, reason, review method, confidence |
+| posted\_hours | One outlet, channel, weekday and interval | outlet\_id, channel, weekday, open, close, closes next day, valid from, valid to, host limits, source, observed date |
+| field\_observation | One timed session at one screenline | session\_id, location\_id, screenline, direction, date, start, end, count, interruptions, weather, events, construction, notes |
+| price\_check | One product at one outlet on one date | check\_id, date, outlet\_id, brand, channel, product, size name, listed ounces, recipe, pretax price, promotion, available |
+| site\_review | One candidate review | review\_id, candidate\_id, corridor\_id, date, frontage, public entrance, barriers, availability signs, nearby cafés, zoning questions, decision, next test |
+
+Field forms record no faces, plates, names, device identifiers or individual movements.
+
+### Eight-origin test fixture
+
+The fixture has 450 residents and 370 jobs. Existing stores already serve 50 residents and 115 jobs.
+
+| Origin | Reached by | Residents | Jobs | Status |
+| --- | --- | --- | --- | --- |
+| O1 | X | 70 | 5 | Not yet served |
+| O2 | X and Y | 100 | 25 | Not yet served |
+| O3 | X and Y | 80 | 15 | Not yet served |
+| O4 | Y and Z | 60 | 80 | Not yet served |
+| O5 | Z | 90 | 30 | Not yet served |
+| O6 | Z | 0 | 100 | Not yet served, jobs only |
+| O7 | X | 30 | 35 | Already served |
+| O8 | None | 20 | 80 | Already served |
+
+| Selection | New residents | New jobs |
+| --- | --- | --- |
+| X | 250 | 45 |
+| Y | 240 | 120 |
+| Z | 150 | 210 |
+| X + Y | 310 | 125 |
+| X + Z | 400 | 255 |
+| Y + Z | 330 | 250 |
+| X + Y + Z | 400 | 255 |
+
+- X returning 280 means already-served residents were counted.
+- X + Y returning 490 means the overlap was counted twice.
+- The fixture stays isolated from Boston results.
+
+### Starter metric dictionary
+
+| Metric ID | Definition | Unit |
+| --- | --- | --- |
+| reach\_res\_600 | 2020 residents with a brand entrance within 600 s | People |
+| share\_res\_600\_low, share\_res\_600\_high | Lower- and upper-bound shares of Boston residents | % |
+| group\_share\_d, \_s, \_both, \_neither, \_unknown | Four access groups plus unknown | % |
+| walk\_adv\_s | Starbucks walk minus Dunkin’ walk | Seconds |
+| detour\_share\_120 | Eligible residents with at most 120 s of extra walk | % |
+| ef\_percentile | Smaller chain’s reach within the equal-footprint distribution | Percentile |
+| new\_res, new\_jobs | Weight newly covered by a candidate or set | People, jobs |
+| score\_alpha | 100 × \[αR + (1 − α)J\] | Weighted points |
+| top3\_runs | Runs with a top-three finish, out of 90, per resident baseline [D27] | Count |
+| regret\_max | Worst regret across runs | Weighted points |
+| ped\_am\_p50 | Modeled weekday 7–9 a.m. pedestrians per hour | People per hour |
+| surv\_5y | Modeled 5-year survival probability | Probability |
+| suit\_pctl | Suitability percentile | Percentile |
+| sales\_net\_p10, \_p50, \_p90 | Projected net new annual sales | USD |
+| cannib\_share | Share of projected sales taken from the brand’s own stores | % |
+
+### Resume bullet templates
+
+Fill the brackets only with reproduced numbers. If a result is a tie, say so or use another validated finding.
+
+- Built an ML location-intelligence pipeline (Python, DuckDB Spatial, LightGBM, survival analysis) over \[N\] verified Dunkin’ and Starbucks outlets in Boston, predicting street-level foot traffic and 5-year store survival with spatial cross-validation.
+- Optimized two-site expansion across \[N\] candidate corridors with integer programming; the best pair reached \[X\] more residents than the two top individual sites, with projected net sales of \[P10–P90\] after cannibalization.
+- Reconciled \[N\] license records to \[M\] physical outlets and published a Tableau Public dashboard and decision memo, with every metric traced to its source.

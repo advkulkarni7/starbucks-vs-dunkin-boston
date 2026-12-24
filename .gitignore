@@ -1,0 +1,32 @@
+# Inputs, intermediate and mart data stay out of Git (plan: Architecture > Environment).
+# Folders are kept with .gitkeep so the layout survives a fresh clone.
+data/raw/*
+data/interim/*
+data/marts/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/marts/.gitkeep
+
+# MLflow local tracking store and artifacts
+mlruns/
+mlartifacts/
+mlflow.db
+
+# DuckDB files anywhere
+*.duckdb
+*.duckdb.wal
+
+# Secrets (for example a Census API key) never enter Git
+.env
+.env.*
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Office lock files and OS clutter
+~$*
+Thumbs.db
+desktop.ini
