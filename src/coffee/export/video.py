@@ -26,8 +26,7 @@ SHOTS = {  # the script's Screen column -> the dashboard views shown (and page s
     "Decision": ("tiles", ""),
     "Outlet waterfall": ("from-license-to-door-which-outlets-count", ""),
     "Showcase route": ("coffee-on-the-way-to-the-t,showcase", ""),
-    "Models and projections": ("does-each-model-beat-its-baseline-d70,projected-net-new-sales-top-sites",
-                               "&pbrand=starbucks"),
+    "Models and projections": ("does-each-model-beat-its-baseline-d70", ""),
     "Per-strategy robustness": ("choose-a-strategy-then-see-what-holds-post-hoc-d69", "&brand=dunkin&alpha=0.25"),
     "Pair view": ("pick-two-sites-which-partner-works-best-with-the-first", "&ebrand=starbucks"),
     "Rank heatmap": ("corridor-rank-over-the-90-runs", "&vbrand=dunkin"),
@@ -52,15 +51,17 @@ def segments(path: Path | None = None) -> list[dict]:
     return out
 
 
-def chunks(text: str, limit: int = 120) -> list[str]:
-    """Split narration into caption cards: sentences, then clauses, at most ``limit`` characters."""
-    parts = [s.strip() for s in re.split(r"(?<=[.!?:;])\s+", text) if s.strip()]
+def chunks(text: str, limit: int = 175) -> list[str]:
+    """Split narration into caption cards: whole sentences (two caption lines hold about 175
+    characters); a longer sentence is cut at a clause break."""
+    parts = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
     out = []
     for p in parts:
         while len(p) > limit:
-            cut = max(p.rfind(", ", 0, limit), p.rfind(" (", 0, limit), p.rfind(" ", 0, limit))
-            out.append(p[:cut].rstrip(" ,"))
-            p = p[cut:].lstrip(" ,")
+            cut = max(p.rfind("; ", 0, limit), p.rfind(", ", 0, limit))
+            cut = cut if cut > limit // 3 else p.rfind(" ", 0, limit)
+            out.append(p[:cut].rstrip(" ,;"))
+            p = p[cut:].lstrip(" ,;")
         out.append(p)
     return out
 
@@ -132,29 +133,36 @@ def _wrap(draw, text: str, font, width: int) -> list[str]:
     return [*lines, line]
 
 
-def frame(shot_png: Path, cue: dict, seg_label: str, out: Path) -> Path:
-    from PIL import Image, ImageDraw
+_FIT: dict = {}
+
+
+def fitted(shot_png: Path):
+    """The screenshot cropped to its content (anything not the page background), scaled to fit
+    above the caption band; cached per screen."""
+    if shot_png in _FIT:
+        return _FIT[shot_png]
+    import numpy as np
+    from PIL import Image
 
     img = Image.open(shot_png).convert("RGB")
-    # crop to the content (anything not the page background), then fit above the caption band
-    px = img.load()
-    bg = px[5, img.height - 5]
-    mask = Image.eval(img.convert("L"), lambda v: 0)
-    diff = Image.new("L", img.size)
-    dpx = diff.load()
-    for y in range(0, img.height, 3):
-        for x in range(0, img.width, 3):
-            p = px[x, y]
-            if abs(p[0] - bg[0]) + abs(p[1] - bg[1]) + abs(p[2] - bg[2]) > 24:
-                dpx[x, y] = 255
-    box = diff.getbbox() or (0, 0, img.width, img.height)
-    del mask
+    a = np.asarray(img).astype(int)
+    bg = a[-5, 5]
+    ys, xs = np.nonzero(np.abs(a - bg).sum(axis=2) > 24)
     pad = 24
-    box = (max(0, box[0] - pad), max(0, box[1] - pad), min(img.width, box[2] + pad), min(img.height, box[3] + pad))
+    box = (0, 0, img.width, img.height) if not len(xs) else (
+        max(0, xs.min() - pad), max(0, ys.min() - pad), min(img.width, xs.max() + pad), min(img.height, ys.max() + pad))
     content = img.crop(box)
     avail_w, avail_h = W - 80, H - BAND - 70
     s = min(avail_w / content.width, avail_h / content.height)
-    content = content.resize((max(1, int(content.width * s)), max(1, int(content.height * s))), Image.LANCZOS)
+    _FIT[shot_png] = content.resize((max(1, int(content.width * s)), max(1, int(content.height * s))), Image.LANCZOS)
+    return _FIT[shot_png]
+
+
+def frame(shot_png: Path, cue: dict, seg_label: str, out: Path) -> Path:
+    from PIL import Image, ImageDraw
+
+    content = fitted(shot_png)
+    avail_h = H - BAND - 70
     canvas = Image.new("RGB", (W, H), BG)
     canvas.paste(content, ((W - content.width) // 2, 60 + (avail_h - content.height) // 2))
     d = ImageDraw.Draw(canvas)
@@ -172,13 +180,11 @@ def frame(shot_png: Path, cue: dict, seg_label: str, out: Path) -> Path:
 
 
 def _ffmpeg() -> str:
+    import sys
+
     exe = shutil.which("ffmpeg")
     if exe:
         return exe
-    for p in (Path(ROOT).drive + r"\\", ):  # noqa: B007
-        pass
-    import sys
-
     cand = Path(sys.prefix) / "Library" / "bin" / "ffmpeg.exe"
     if cand.exists():
         return str(cand)

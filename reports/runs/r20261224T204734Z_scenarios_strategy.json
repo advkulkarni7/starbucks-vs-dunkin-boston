@@ -1,0 +1,223 @@
+{
+  "run_id": "r20261224T204734Z",
+  "bar": 13,
+  "runs_per_alpha": 18,
+  "flag_rule": {
+    "share": 0.5,
+    "min_jobs": 1000.0
+  },
+  "flagged_blocks": 23,
+  "flagged_jobs": 142433.0,
+  "flagged_share_city_jobs": 0.21780677797113507,
+  "candidates_dominated": 181,
+  "candidates": 1734,
+  "d27_set_aside_robust": {
+    "Dunkin": 0,
+    "Starbucks": 0
+  },
+  "d27_set_aside_best": {
+    "Dunkin": {
+      "runs_2020": 21,
+      "runs_modeled": 20
+    },
+    "Starbucks": {
+      "runs_2020": 14,
+      "runs_modeled": 16
+    }
+  },
+  "sales": {
+    "Dunkin": {
+      "candidates": 200,
+      "top_all": "K-2100404000",
+      "top_set_aside": "K-1401494000",
+      "top_changes": true,
+      "spearman_p50": 0.5672946823670593,
+      "top10_kept": 4,
+      "top_all_rank_set_aside": 173
+    },
+    "Starbucks": {
+      "candidates": 200,
+      "top_all": "K-2100404000",
+      "top_set_aside": "K-0106261000",
+      "top_changes": true,
+      "spearman_p50": 0.5619410485262132,
+      "top10_kept": 0,
+      "top_all_rank_set_aside": 190
+    }
+  },
+  "Dunkin": {
+    "base_pick_all": "K-0500828000",
+    "base_pick_set_aside": "K-0500828000",
+    "base_pick_changes": false,
+    "base_pick_all_rank_set_aside": 1,
+    "per_alpha": {
+      "1|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tileston Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "1|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tileston Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.75|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Harry Agganis Way #1",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 5
+      },
+      "0.75|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Washington Street #5",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 4
+      },
+      "0.5|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Braves Field Way #1",
+        "leader_runs_2020": 10,
+        "leader_runs_modeled": 11
+      },
+      "0.5|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 5
+      },
+      "0.25|all blocks": {
+        "robust": [
+          "Braves Field Way #1"
+        ],
+        "baseline_sensitive": [],
+        "leader": "Braves Field Way #1",
+        "leader_runs_2020": 13,
+        "leader_runs_modeled": 13
+      },
+      "0.25|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Stuart Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Braves Field Way #1",
+        "leader_runs_2020": 12,
+        "leader_runs_modeled": 12
+      },
+      "0|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Jeffries Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      }
+    },
+    "robust_any_alpha_all": 1,
+    "robust_any_alpha_set_aside": 0
+  },
+  "Starbucks": {
+    "base_pick_all": "K-0801948000",
+    "base_pick_set_aside": "K-0901063000",
+    "base_pick_changes": true,
+    "base_pick_all_rank_set_aside": 64,
+    "per_alpha": {
+      "1|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tremont Street #5",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 8
+      },
+      "1|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Tremont Street #5",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 8
+      },
+      "0.75|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Washington Street #2",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 7
+      },
+      "0.75|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Camden Street #1",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 6
+      },
+      "0.5|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Ball Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.5|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Camden Street #1",
+        "leader_runs_2020": 4,
+        "leader_runs_modeled": 4
+      },
+      "0.25|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Ball Street #1",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0.25|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Harrison Avenue #3",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 6
+      },
+      "0|all blocks": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 6,
+        "leader_runs_modeled": 6
+      },
+      "0|flagged blocks set aside": {
+        "robust": [],
+        "baseline_sensitive": [],
+        "leader": "Northampton Street #2",
+        "leader_runs_2020": 5,
+        "leader_runs_modeled": 5
+      }
+    },
+    "robust_any_alpha_all": 0,
+    "robust_any_alpha_set_aside": 0
+  },
+  "single_block_check": [
+    {
+      "brand": "Dunkin",
+      "alpha": 0.25,
+      "corridor_id": "Braves Field Way #1",
+      "block": "250250008071004",
+      "block_jobs": 17908.0,
+      "runs_2020_without": 0,
+      "runs_modeled_without": 0,
+      "still_robust": false,
+      "robust_pairs_without": 0
+    }
+  ]
+}

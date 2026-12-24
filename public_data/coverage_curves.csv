@@ -1,241 +1,241 @@
 weight,minutes,brand,venue_set,share,label,metric_id,scenario,source_dates
-pop,1,dunkin,primary_set,0.00359063,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,1,dunkin,secondary_set,0.00359063,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,1,starbucks,primary_set,0.000787393,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,1,starbucks,secondary_set,0.000805154,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,2,dunkin,primary_set,0.0171199,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,2,dunkin,secondary_set,0.0218161,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,2,starbucks,primary_set,0.00577521,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,2,starbucks,secondary_set,0.00984538,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,3,dunkin,primary_set,0.0547046,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,3,dunkin,secondary_set,0.0669033,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,3,starbucks,primary_set,0.0199853,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,3,starbucks,secondary_set,0.0297019,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,4,dunkin,primary_set,0.109573,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,4,dunkin,secondary_set,0.132973,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,4,starbucks,primary_set,0.0416504,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,4,starbucks,secondary_set,0.0556681,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,5,dunkin,primary_set,0.170855,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,5,dunkin,secondary_set,0.209718,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,5,starbucks,primary_set,0.0664341,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,5,starbucks,secondary_set,0.0889858,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,6,dunkin,primary_set,0.230955,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,6,dunkin,secondary_set,0.285509,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,6,starbucks,primary_set,0.103023,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,6,starbucks,secondary_set,0.126075,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,7,dunkin,primary_set,0.299562,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,7,dunkin,secondary_set,0.366073,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,7,starbucks,primary_set,0.138059,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,7,starbucks,secondary_set,0.16235,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,8,dunkin,primary_set,0.385114,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,8,dunkin,secondary_set,0.458627,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,8,starbucks,primary_set,0.170019,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,8,starbucks,secondary_set,0.191508,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,9,dunkin,primary_set,0.458111,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,9,dunkin,secondary_set,0.540125,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,9,starbucks,primary_set,0.19698,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,9,starbucks,secondary_set,0.217156,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,10,dunkin,primary_set,0.522765,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,10,dunkin,secondary_set,0.605478,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,10,starbucks,primary_set,0.223635,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,10,starbucks,secondary_set,0.241327,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,11,dunkin,primary_set,0.58765,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,11,dunkin,secondary_set,0.67352,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,11,starbucks,primary_set,0.255327,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,11,starbucks,secondary_set,0.270459,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,12,dunkin,primary_set,0.642284,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,12,dunkin,secondary_set,0.725525,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,12,starbucks,primary_set,0.283519,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,12,starbucks,secondary_set,0.30267,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,13,dunkin,primary_set,0.6934,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,13,dunkin,secondary_set,0.775334,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,13,starbucks,primary_set,0.310644,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,13,starbucks,secondary_set,0.328301,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,14,dunkin,primary_set,0.737185,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,14,dunkin,secondary_set,0.818883,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,14,starbucks,primary_set,0.33709,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,14,starbucks,secondary_set,0.35501,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,15,dunkin,primary_set,0.77417,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,15,dunkin,secondary_set,0.851136,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,15,starbucks,primary_set,0.359393,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,15,starbucks,secondary_set,0.376441,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,16,dunkin,primary_set,0.800204,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,16,dunkin,secondary_set,0.876544,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,16,starbucks,primary_set,0.384631,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,16,starbucks,secondary_set,0.397205,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,17,dunkin,primary_set,0.821594,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,17,dunkin,secondary_set,0.899711,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,17,starbucks,primary_set,0.404594,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,17,starbucks,secondary_set,0.41747,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,18,dunkin,primary_set,0.845449,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,18,dunkin,secondary_set,0.92074,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,18,starbucks,primary_set,0.425608,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,18,starbucks,secondary_set,0.439679,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,19,dunkin,primary_set,0.864281,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,19,dunkin,secondary_set,0.938323,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,19,starbucks,primary_set,0.44696,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,19,starbucks,secondary_set,0.462377,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,20,dunkin,primary_set,0.880467,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,20,dunkin,secondary_set,0.949428,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,20,starbucks,primary_set,0.468864,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop,20,starbucks,secondary_set,0.481893,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,1,dunkin,primary_set,0.00373938,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,1,dunkin,secondary_set,0.00373939,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,1,starbucks,primary_set,0.000773542,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,1,starbucks,secondary_set,0.000793076,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,2,dunkin,primary_set,0.0171133,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,2,dunkin,secondary_set,0.0215351,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,2,starbucks,primary_set,0.00581102,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,2,starbucks,secondary_set,0.00998455,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,3,dunkin,primary_set,0.0574608,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,3,dunkin,secondary_set,0.0689487,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,3,starbucks,primary_set,0.0202735,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,3,starbucks,secondary_set,0.0308491,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,4,dunkin,primary_set,0.110847,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,4,dunkin,secondary_set,0.134289,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,4,starbucks,primary_set,0.0425791,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,4,starbucks,secondary_set,0.0579585,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,5,dunkin,primary_set,0.173122,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,5,dunkin,secondary_set,0.212022,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,5,starbucks,primary_set,0.0699699,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,5,starbucks,secondary_set,0.0925329,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,6,dunkin,primary_set,0.234285,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,6,dunkin,secondary_set,0.288623,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,6,starbucks,primary_set,0.107696,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,6,starbucks,secondary_set,0.130894,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,7,dunkin,primary_set,0.304373,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,7,dunkin,secondary_set,0.371236,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,7,starbucks,primary_set,0.14192,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,7,starbucks,secondary_set,0.165901,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,8,dunkin,primary_set,0.391035,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,8,dunkin,secondary_set,0.46539,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,8,starbucks,primary_set,0.174777,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,8,starbucks,secondary_set,0.195671,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,9,dunkin,primary_set,0.462998,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,9,dunkin,secondary_set,0.545747,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,9,starbucks,primary_set,0.202437,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,9,starbucks,secondary_set,0.222844,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,10,dunkin,primary_set,0.525798,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,10,dunkin,secondary_set,0.609899,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,10,starbucks,primary_set,0.230312,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,10,starbucks,secondary_set,0.24748,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,11,dunkin,primary_set,0.59028,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,11,dunkin,secondary_set,0.676678,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,11,starbucks,primary_set,0.261685,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,11,starbucks,secondary_set,0.275704,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,12,dunkin,primary_set,0.644421,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,12,dunkin,secondary_set,0.728225,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,12,starbucks,primary_set,0.289648,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,12,starbucks,secondary_set,0.307475,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,13,dunkin,primary_set,0.695147,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,13,dunkin,secondary_set,0.777434,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,13,starbucks,primary_set,0.316285,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,13,starbucks,secondary_set,0.332851,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,14,dunkin,primary_set,0.737459,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,14,dunkin,secondary_set,0.819859,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,14,starbucks,primary_set,0.343144,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,14,starbucks,secondary_set,0.360057,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,15,dunkin,primary_set,0.776235,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,15,dunkin,secondary_set,0.853228,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,15,starbucks,primary_set,0.365731,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,15,starbucks,secondary_set,0.381848,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,16,dunkin,primary_set,0.802939,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,16,dunkin,secondary_set,0.879043,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,16,starbucks,primary_set,0.390868,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,16,starbucks,secondary_set,0.403331,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,17,dunkin,primary_set,0.824985,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,17,dunkin,secondary_set,0.903176,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,17,starbucks,primary_set,0.410304,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,17,starbucks,secondary_set,0.423715,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,18,dunkin,primary_set,0.848888,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,18,dunkin,secondary_set,0.923279,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,18,starbucks,primary_set,0.430585,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,18,starbucks,secondary_set,0.445306,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,19,dunkin,primary_set,0.868425,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,19,dunkin,secondary_set,0.94001,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,19,starbucks,primary_set,0.452929,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,19,starbucks,secondary_set,0.468444,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,20,dunkin,primary_set,0.884252,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,20,dunkin,secondary_set,0.950669,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,20,starbucks,primary_set,0.475273,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-pop_now,20,starbucks,secondary_set,0.488271,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,1,dunkin,primary_set,0.0135165,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,1,dunkin,secondary_set,0.0140915,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,1,starbucks,primary_set,0.00716271,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,1,starbucks,secondary_set,0.00745785,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,2,dunkin,primary_set,0.0990837,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,2,dunkin,secondary_set,0.12378,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,2,starbucks,primary_set,0.074606,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,2,starbucks,secondary_set,0.0804964,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,3,dunkin,primary_set,0.223861,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,3,dunkin,secondary_set,0.28662,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,3,starbucks,primary_set,0.153029,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,3,starbucks,secondary_set,0.18019,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,4,dunkin,primary_set,0.344005,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,4,dunkin,secondary_set,0.453901,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,4,starbucks,primary_set,0.235721,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,4,starbucks,secondary_set,0.277795,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,5,dunkin,primary_set,0.445628,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,5,dunkin,secondary_set,0.579853,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,5,starbucks,primary_set,0.320435,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,5,starbucks,secondary_set,0.386279,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,6,dunkin,primary_set,0.491836,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,6,dunkin,secondary_set,0.649438,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,6,starbucks,primary_set,0.454285,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,6,starbucks,secondary_set,0.521403,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,7,dunkin,primary_set,0.567035,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,7,dunkin,secondary_set,0.73445,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,7,starbucks,primary_set,0.523343,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,7,starbucks,secondary_set,0.575215,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,8,dunkin,primary_set,0.639881,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,8,dunkin,secondary_set,0.787752,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,8,starbucks,primary_set,0.596402,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,8,starbucks,secondary_set,0.630533,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,9,dunkin,primary_set,0.701803,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,9,dunkin,secondary_set,0.821066,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,9,starbucks,primary_set,0.631689,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,9,starbucks,secondary_set,0.653336,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,10,dunkin,primary_set,0.766784,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,10,dunkin,secondary_set,0.843946,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,10,starbucks,primary_set,0.651578,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,10,starbucks,secondary_set,0.666718,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,11,dunkin,primary_set,0.804425,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,11,dunkin,secondary_set,0.862847,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,11,starbucks,primary_set,0.668588,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,11,starbucks,secondary_set,0.682937,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,12,dunkin,primary_set,0.833293,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,12,dunkin,secondary_set,0.88423,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,12,starbucks,primary_set,0.690193,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,12,starbucks,secondary_set,0.70557,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,13,dunkin,primary_set,0.851492,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,13,dunkin,secondary_set,0.897071,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,13,starbucks,primary_set,0.710531,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,13,starbucks,secondary_set,0.742655,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,14,dunkin,primary_set,0.868877,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,14,dunkin,secondary_set,0.906567,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,14,starbucks,primary_set,0.719503,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,14,starbucks,secondary_set,0.757777,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,15,dunkin,primary_set,0.882232,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,15,dunkin,secondary_set,0.912998,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,15,starbucks,primary_set,0.73097,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,15,starbucks,secondary_set,0.765089,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,16,dunkin,primary_set,0.902741,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,16,dunkin,secondary_set,0.916715,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,16,starbucks,primary_set,0.749735,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,16,starbucks,secondary_set,0.771253,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,17,dunkin,primary_set,0.912205,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,17,dunkin,secondary_set,0.926078,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,17,starbucks,primary_set,0.76645,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,17,starbucks,secondary_set,0.786917,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,18,dunkin,primary_set,0.943592,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,18,dunkin,secondary_set,0.956559,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,18,starbucks,primary_set,0.773759,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,18,starbucks,secondary_set,0.794473,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,19,dunkin,primary_set,0.945143,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,19,dunkin,secondary_set,0.95983,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,19,starbucks,primary_set,0.783483,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,19,starbucks,secondary_set,0.798021,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,20,dunkin,primary_set,0.949458,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,20,dunkin,secondary_set,0.961632,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,20,starbucks,primary_set,0.796565,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
-jobs,20,starbucks,secondary_set,0.800556,modeled,q1_reach,phase4_base,"S10 Tue, 24 Ja; S17 Wed, 14 Oc; S11 Thu, 24 De; N01 2026-12-23"
+pop,1,dunkin,primary_set,0.00359063,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,1,dunkin,secondary_set,0.00359063,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,1,starbucks,primary_set,0.000787393,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,1,starbucks,secondary_set,0.000805154,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,2,dunkin,primary_set,0.0171199,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,2,dunkin,secondary_set,0.0218161,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,2,starbucks,primary_set,0.00577521,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,2,starbucks,secondary_set,0.00984538,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,3,dunkin,primary_set,0.0547046,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,3,dunkin,secondary_set,0.0669033,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,3,starbucks,primary_set,0.0199853,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,3,starbucks,secondary_set,0.0297019,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,4,dunkin,primary_set,0.109573,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,4,dunkin,secondary_set,0.132973,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,4,starbucks,primary_set,0.0416504,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,4,starbucks,secondary_set,0.0556681,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,5,dunkin,primary_set,0.170855,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,5,dunkin,secondary_set,0.209718,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,5,starbucks,primary_set,0.0664341,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,5,starbucks,secondary_set,0.0889858,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,6,dunkin,primary_set,0.230955,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,6,dunkin,secondary_set,0.285509,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,6,starbucks,primary_set,0.103023,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,6,starbucks,secondary_set,0.126075,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,7,dunkin,primary_set,0.299562,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,7,dunkin,secondary_set,0.366073,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,7,starbucks,primary_set,0.138059,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,7,starbucks,secondary_set,0.16235,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,8,dunkin,primary_set,0.385114,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,8,dunkin,secondary_set,0.458627,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,8,starbucks,primary_set,0.170019,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,8,starbucks,secondary_set,0.191508,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,9,dunkin,primary_set,0.458111,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,9,dunkin,secondary_set,0.540125,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,9,starbucks,primary_set,0.19698,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,9,starbucks,secondary_set,0.217156,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,10,dunkin,primary_set,0.522765,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,10,dunkin,secondary_set,0.605478,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,10,starbucks,primary_set,0.223635,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,10,starbucks,secondary_set,0.241327,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,11,dunkin,primary_set,0.58765,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,11,dunkin,secondary_set,0.67352,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,11,starbucks,primary_set,0.255327,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,11,starbucks,secondary_set,0.270459,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,12,dunkin,primary_set,0.642284,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,12,dunkin,secondary_set,0.725525,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,12,starbucks,primary_set,0.283519,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,12,starbucks,secondary_set,0.30267,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,13,dunkin,primary_set,0.6934,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,13,dunkin,secondary_set,0.775334,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,13,starbucks,primary_set,0.310644,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,13,starbucks,secondary_set,0.328301,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,14,dunkin,primary_set,0.737185,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,14,dunkin,secondary_set,0.818883,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,14,starbucks,primary_set,0.33709,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,14,starbucks,secondary_set,0.35501,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,15,dunkin,primary_set,0.77417,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,15,dunkin,secondary_set,0.851136,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,15,starbucks,primary_set,0.359393,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,15,starbucks,secondary_set,0.376441,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,16,dunkin,primary_set,0.800204,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,16,dunkin,secondary_set,0.876544,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,16,starbucks,primary_set,0.384631,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,16,starbucks,secondary_set,0.397205,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,17,dunkin,primary_set,0.821594,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,17,dunkin,secondary_set,0.899711,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,17,starbucks,primary_set,0.404594,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,17,starbucks,secondary_set,0.41747,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,18,dunkin,primary_set,0.845449,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,18,dunkin,secondary_set,0.92074,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,18,starbucks,primary_set,0.425608,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,18,starbucks,secondary_set,0.439679,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,19,dunkin,primary_set,0.864281,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,19,dunkin,secondary_set,0.938323,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,19,starbucks,primary_set,0.44696,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,19,starbucks,secondary_set,0.462377,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,20,dunkin,primary_set,0.880467,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,20,dunkin,secondary_set,0.949428,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,20,starbucks,primary_set,0.468864,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop,20,starbucks,secondary_set,0.481893,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,1,dunkin,primary_set,0.00373938,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,1,dunkin,secondary_set,0.00373939,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,1,starbucks,primary_set,0.000773542,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,1,starbucks,secondary_set,0.000793076,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,2,dunkin,primary_set,0.0171133,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,2,dunkin,secondary_set,0.0215351,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,2,starbucks,primary_set,0.00581102,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,2,starbucks,secondary_set,0.00998455,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,3,dunkin,primary_set,0.0574608,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,3,dunkin,secondary_set,0.0689487,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,3,starbucks,primary_set,0.0202735,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,3,starbucks,secondary_set,0.0308491,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,4,dunkin,primary_set,0.110847,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,4,dunkin,secondary_set,0.134289,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,4,starbucks,primary_set,0.0425791,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,4,starbucks,secondary_set,0.0579585,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,5,dunkin,primary_set,0.173122,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,5,dunkin,secondary_set,0.212022,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,5,starbucks,primary_set,0.0699699,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,5,starbucks,secondary_set,0.0925329,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,6,dunkin,primary_set,0.234285,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,6,dunkin,secondary_set,0.288623,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,6,starbucks,primary_set,0.107696,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,6,starbucks,secondary_set,0.130894,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,7,dunkin,primary_set,0.304373,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,7,dunkin,secondary_set,0.371236,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,7,starbucks,primary_set,0.14192,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,7,starbucks,secondary_set,0.165901,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,8,dunkin,primary_set,0.391035,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,8,dunkin,secondary_set,0.46539,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,8,starbucks,primary_set,0.174777,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,8,starbucks,secondary_set,0.195671,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,9,dunkin,primary_set,0.462998,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,9,dunkin,secondary_set,0.545747,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,9,starbucks,primary_set,0.202437,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,9,starbucks,secondary_set,0.222844,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,10,dunkin,primary_set,0.525798,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,10,dunkin,secondary_set,0.609899,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,10,starbucks,primary_set,0.230312,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,10,starbucks,secondary_set,0.24748,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,11,dunkin,primary_set,0.59028,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,11,dunkin,secondary_set,0.676678,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,11,starbucks,primary_set,0.261685,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,11,starbucks,secondary_set,0.275704,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,12,dunkin,primary_set,0.644421,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,12,dunkin,secondary_set,0.728225,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,12,starbucks,primary_set,0.289648,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,12,starbucks,secondary_set,0.307475,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,13,dunkin,primary_set,0.695147,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,13,dunkin,secondary_set,0.777434,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,13,starbucks,primary_set,0.316285,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,13,starbucks,secondary_set,0.332851,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,14,dunkin,primary_set,0.737459,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,14,dunkin,secondary_set,0.819859,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,14,starbucks,primary_set,0.343144,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,14,starbucks,secondary_set,0.360057,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,15,dunkin,primary_set,0.776235,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,15,dunkin,secondary_set,0.853228,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,15,starbucks,primary_set,0.365731,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,15,starbucks,secondary_set,0.381848,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,16,dunkin,primary_set,0.802939,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,16,dunkin,secondary_set,0.879043,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,16,starbucks,primary_set,0.390868,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,16,starbucks,secondary_set,0.403331,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,17,dunkin,primary_set,0.824985,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,17,dunkin,secondary_set,0.903176,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,17,starbucks,primary_set,0.410304,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,17,starbucks,secondary_set,0.423715,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,18,dunkin,primary_set,0.848888,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,18,dunkin,secondary_set,0.923279,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,18,starbucks,primary_set,0.430585,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,18,starbucks,secondary_set,0.445306,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,19,dunkin,primary_set,0.868425,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,19,dunkin,secondary_set,0.94001,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,19,starbucks,primary_set,0.452929,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,19,starbucks,secondary_set,0.468444,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,20,dunkin,primary_set,0.884252,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,20,dunkin,secondary_set,0.950669,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,20,starbucks,primary_set,0.475273,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+pop_now,20,starbucks,secondary_set,0.488271,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,1,dunkin,primary_set,0.0135165,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,1,dunkin,secondary_set,0.0140915,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,1,starbucks,primary_set,0.00716271,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,1,starbucks,secondary_set,0.00745785,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,2,dunkin,primary_set,0.0990837,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,2,dunkin,secondary_set,0.12378,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,2,starbucks,primary_set,0.074606,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,2,starbucks,secondary_set,0.0804964,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,3,dunkin,primary_set,0.223861,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,3,dunkin,secondary_set,0.28662,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,3,starbucks,primary_set,0.153029,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,3,starbucks,secondary_set,0.18019,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,4,dunkin,primary_set,0.344005,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,4,dunkin,secondary_set,0.453901,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,4,starbucks,primary_set,0.235721,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,4,starbucks,secondary_set,0.277795,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,5,dunkin,primary_set,0.445628,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,5,dunkin,secondary_set,0.579853,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,5,starbucks,primary_set,0.320435,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,5,starbucks,secondary_set,0.386279,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,6,dunkin,primary_set,0.491836,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,6,dunkin,secondary_set,0.649438,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,6,starbucks,primary_set,0.454285,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,6,starbucks,secondary_set,0.521403,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,7,dunkin,primary_set,0.567035,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,7,dunkin,secondary_set,0.73445,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,7,starbucks,primary_set,0.523343,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,7,starbucks,secondary_set,0.575215,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,8,dunkin,primary_set,0.639881,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,8,dunkin,secondary_set,0.787752,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,8,starbucks,primary_set,0.596402,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,8,starbucks,secondary_set,0.630533,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,9,dunkin,primary_set,0.701803,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,9,dunkin,secondary_set,0.821066,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,9,starbucks,primary_set,0.631689,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,9,starbucks,secondary_set,0.653336,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,10,dunkin,primary_set,0.766784,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,10,dunkin,secondary_set,0.843946,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,10,starbucks,primary_set,0.651578,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,10,starbucks,secondary_set,0.666718,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,11,dunkin,primary_set,0.804425,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,11,dunkin,secondary_set,0.862847,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,11,starbucks,primary_set,0.668588,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,11,starbucks,secondary_set,0.682937,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,12,dunkin,primary_set,0.833293,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,12,dunkin,secondary_set,0.88423,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,12,starbucks,primary_set,0.690193,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,12,starbucks,secondary_set,0.70557,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,13,dunkin,primary_set,0.851492,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,13,dunkin,secondary_set,0.897071,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,13,starbucks,primary_set,0.710531,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,13,starbucks,secondary_set,0.742655,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,14,dunkin,primary_set,0.868877,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,14,dunkin,secondary_set,0.906567,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,14,starbucks,primary_set,0.719503,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,14,starbucks,secondary_set,0.757777,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,15,dunkin,primary_set,0.882232,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,15,dunkin,secondary_set,0.912998,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,15,starbucks,primary_set,0.73097,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,15,starbucks,secondary_set,0.765089,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,16,dunkin,primary_set,0.902741,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,16,dunkin,secondary_set,0.916715,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,16,starbucks,primary_set,0.749735,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,16,starbucks,secondary_set,0.771253,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,17,dunkin,primary_set,0.912205,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,17,dunkin,secondary_set,0.926078,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,17,starbucks,primary_set,0.76645,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,17,starbucks,secondary_set,0.786917,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,18,dunkin,primary_set,0.943592,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,18,dunkin,secondary_set,0.956559,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,18,starbucks,primary_set,0.773759,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,18,starbucks,secondary_set,0.794473,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,19,dunkin,primary_set,0.945143,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,19,dunkin,secondary_set,0.95983,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,19,starbucks,primary_set,0.783483,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,19,starbucks,secondary_set,0.798021,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,20,dunkin,primary_set,0.949458,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,20,dunkin,secondary_set,0.961632,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,20,starbucks,primary_set,0.796565,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23
+jobs,20,starbucks,secondary_set,0.800556,modeled,q1_reach,phase4_base,S10 2023-01-24; S17 2026-10-14; S11 2026-12-24; N01 2026-12-23

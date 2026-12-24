@@ -1,0 +1,51 @@
+WEBVTT
+
+NOTE Captions for the walkthrough (D71); no narration is recorded.
+
+1
+00:00:00.000 --> 00:00:06.364
+Neither brand has a corridor that holds up across the tested settings.
+
+2
+00:00:06.364 --> 00:00:15.000
+Choosing a strategy first does not change that, and both base-setting sites are on zoning hold.
+
+3
+00:00:15.000 --> 00:00:31.812
+884 records become 153 license-backed outlets; only 65 Dunkin' and 24 Starbucks street entrances count for the walk.
+
+4
+00:00:31.812 --> 00:00:35.000
+Record counts mislead.
+
+5
+00:00:35.000 --> 00:01:00.000
+With 2 extra minutes, 29.2% of eligible residents can pass a Dunkin' on the way to the T, 4.4% a Starbucks.
+
+6
+00:01:00.000 --> 00:01:05.981
+Each model must beat its baseline in 80% of bootstrap resamples.
+
+7
+00:01:05.981 --> 00:01:18.505
+Foot traffic (99.6%) and survival (81.2%) pass; the matching model (53.3%) and Starbucks suitability (48.8%) tie and are context only.
+
+8
+00:01:18.505 --> 00:01:30.000
+Sales are projected ranges, not predictions: Starbucks' Washington Street site projects $1.6M to $2.1M a year (P10 to P90).
+
+9
+00:01:30.000 --> 00:01:55.000
+For Starbucks the best pair beats the naive top two by 5,026 residents; for Dunkin' they tie.
+
+10
+00:01:55.000 --> 00:02:00.830
+Change the weighting from residents to jobs and the leader flips.
+
+11
+00:02:00.830 --> 00:02:15.000
+Within one weighting only Braves Field Way holds, for Dunkin', and only while one BU job block counts; set the 23 dominant job blocks aside and nothing holds.
+
+12
+00:02:15.000 --> 00:02:30.000
+No site was visited: zoning flags put both picks on hold; the next step is a zoning check and a storefront visit.

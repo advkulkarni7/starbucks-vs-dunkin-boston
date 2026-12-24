@@ -43,6 +43,11 @@ class Render:
                 *[f"| {s} | `{m}` | {f} | {lab} | `{r}` |" for s, m, f, lab, r in self.used], ""]  # fmt: skip
 
 
+def _status(vals: dict, mid: str) -> str:
+    """[D70] kept at an 80% margin, else tied (the point rule is met for every model shown so)."""
+    return "kept" if float(vals[mid]["value"]) >= 0.80 else "tied, context only"
+
+
 def memo(vals: dict) -> str:
     r = Render(vals)
     L = ["# Memo: where should each brand scout its next Boston store?", "",
@@ -52,17 +57,30 @@ def memo(vals: dict) -> str:
          f"**Neither brand has a corridor that holds up across the tested settings** (robust corridors: Dunkin' "
          f"{r('opt_robust_dunkin', 'int')}, Starbucks {r('opt_robust_starbucks', 'int')}). The best Dunkin' corridor "
          f"is in the top three in {r('opt_best_runs_2020_dunkin', 'int')} of the 90 runs, the best Starbucks one in "
-         f"{r('opt_best_runs_2020_starbucks', 'int')}; robust needs 63 under each resident baseline. So each brand "
-         "should **fix its strategy (residents or office workers) before scouting**, and check zoning at its "
-         "base-setting site first.", "",
+         f"{r('opt_best_runs_2020_starbucks', 'int')}; robust needs 63 under each resident baseline.", "",
+         "**Choosing a strategy first does not rescue the ranking** (post hoc, D69). Rerun within each of the five "
+         "residents/jobs weightings with the same 70% bar (13 of that weighting's 18 runs), only Braves Field Way at BU "
+         f"West holds, for Dunkin' under the mostly-jobs weighting ({r('strat_best_2020_dunkin_025_all', 'int')} and "
+         f"{r('strat_best_modeled_dunkin_025_all', 'int')} of 18 runs); robust corridor-strategy pairs: Dunkin' "
+         f"{r('strategy_robust_pairs_dunkin', 'int')}, Starbucks {r('strategy_robust_pairs_starbucks', 'int')}. That one "
+         f"rests on one job block: set aside only BU West's ({r('strategy_one_block_jobs', 'int')} jobs) and Braves Field "
+         f"Way drops out of every top three (top-three runs: {r('strategy_one_block_runs_2020', 'int')}; pairs left: "
+         f"{r('strategy_one_block_pairs_left', 'int')}). With all {r('job_blocks_flagged', 'int')} job blocks that dominate "
+         f"a catchment set aside ({r('job_blocks_flagged_jobs', 'int')} jobs, {r('job_blocks_flagged_share', 'pct1')} of "
+         f"Boston's; placement unknown), the pairs left are {r('strategy_robust_pairs_set_aside_total', 'int')}. So each "
+         "brand should **fix its strategy (residents or office workers), then check zoning at one site**, not expect a "
+         "stable corridor.", "",
          f"- **Dunkin':** Warren Avenue, South End (site K-0500828000). +{r('pick_new_residents_dunkin', 'int')} "
          f"residents and +{r('pick_new_jobs_dunkin', 'int')} jobs newly within a 10-minute walk, "
          f"{r('pick_neither_residents_dunkin', 'int')} of those residents near neither chain. Top site in only "
-         f"{r('pick_top_runs_dunkin', 'int')} of 180 runs. On hold: the parcel is zoned multifamily residential.",
+         f"{r('pick_top_runs_dunkin', 'int')} of 180 runs, but it stays first with the flagged job blocks set aside "
+         f"(rank {r('pick_rank_set_aside_dunkin', 'int')}). On hold: the parcel is zoned multifamily residential.",
          f"- **Starbucks:** Washington Street, Newmarket (site K-0801948000). +{r('pick_new_residents_starbucks', 'int')} "
          f"residents and +{r('pick_new_jobs_starbucks', 'int')} jobs; projected net new sales "
          f"{r('pick_sales_p10_starbucks', 'usd_m')} to {r('pick_sales_p90_starbucks', 'usd_m')} a year (P10 to P90). "
-         f"Top site in {r('pick_top_runs_starbucks', 'int')} of 180 runs. On hold: an industrial district.", "",
+         f"Top site in {r('pick_top_runs_starbucks', 'int')} of 180 runs. With the flagged job blocks set aside it "
+         f"falls to rank {r('pick_rank_set_aside_starbucks', 'int')} and Camden Street (site K-0901063000) leads, so "
+         "its case leans on where LODES places a few large employers. On hold: an industrial district.", "",
          "![Corridors closest to the robust bar](figures/06_robustness.png)", "",
          "## Three reasons", "",
          f"1. **Dunkin' already owns the short walk.** {r('q1_reach_dunkin_primary_set_pop_600', 'pct1')} of residents "
@@ -79,12 +97,19 @@ def memo(vals: dict) -> str:
          f"The site that looks best on projected sales, Harry Agganis Way at BU West ({r('sales_top_p10_starbucks', 'usd_m')} "
          f"to {r('sales_top_p90_starbucks', 'usd_m')} a year for Starbucks), rests on one census block that holds "
          f"{r('jobs_top_block_allston', 'int')} jobs, {r('sales_top_site_one_block_share', 'pct0')} of the jobs within its "
-         "10-minute walk. LODES places an employer's jobs at one reported address, so the projection is a ranking "
-         "under stated assumptions, not revenue.", "",
+         "10-minute walk. LODES places an employer's jobs at one reported address. With the flagged job blocks set "
+         f"aside it falls to rank {r('sales_set_aside_top_rank_starbucks', 'int')} of the 200 sites projected for "
+         "Starbucks, so the projection is a ranking under stated assumptions, not revenue.", "",
+         "## What the models can carry", "",
+         f"Each model must beat its baseline in at least 80% of 4,000 paired bootstrap resamples (D70). Kept: population "
+         f"({r('margin_pop', 'pct1')}), foot traffic ({r('margin_ft', 'pct1')}), Dunkin' suitability "
+         f"({r('margin_suit_dunkin', 'pct1')}) and Cox survival, only just ({r('margin_cox_km', 'pct1')} against "
+         f"Kaplan-Meier). **Tied, context only:** store matching ({r('margin_match', 'pct1')}; the address rule decides "
+         f"links anyway) and Starbucks suitability ({r('margin_suit_starbucks', 'pct1')}). No pick depended on either.", "",
          "## Main uncertainty and next field action", "",
-         f"- **Uncertainty:** how much weight office workers get. The Dunkin' pick moves under "
-         f"{r('reversal_changes_dunkin', 'int')} single setting changes, the Starbucks pick under "
-         f"{r('reversal_changes_starbucks', 'int')}.",
+         f"- **Uncertainty:** how much weight office workers get, and whether large employers' jobs sit where LODES "
+         f"places them. The Dunkin' pick moves under {r('reversal_changes_dunkin', 'int')} single setting changes, the "
+         f"Starbucks pick under {r('reversal_changes_starbucks', 'int')}.",
          "- **Next action:** a zoning check at both base-setting sites, then a storefront visit (entrance, "
          "availability signs), which no desk check can replace.", ""]  # fmt: skip
     return "\n".join(L + r.sources())
@@ -100,13 +125,22 @@ def readme_case(vals: dict) -> str:
          f"of eligible residents can pass a Dunkin', {r('sig_detour_starbucks_primary_set_pop_120', 'pct1')} a Starbucks.",
          f"- **Where to scout next:** no corridor is robust for either brand (robust needs the top three in 63 of 90 "
          f"runs; best: {r('opt_best_runs_2020_dunkin', 'int')} for Dunkin', {r('opt_best_runs_2020_starbucks', 'int')} "
-         "for Starbucks). The memo gives each brand's base-setting site and why both are on hold.",
+         f"for Starbucks). Within a single weighting (post hoc), {r('strategy_robust_pairs_dunkin', 'int')} corridor holds "
+         f"for Dunkin' and {r('strategy_robust_pairs_starbucks', 'int')} for Starbucks; with the "
+         f"{r('job_blocks_flagged', 'int')} job blocks that dominate a catchment set aside, "
+         f"{r('strategy_robust_pairs_set_aside_total', 'int')}. The memo gives each brand's base-setting site and why "
+         "both are on hold.",
          f"- **Inventory:** {r('inv_records_dispositioned', 'int')} source records resolved to "
          f"{r('out_licensed_total', 'int')} license-backed outlets and {r('out_evidence_only_total', 'int')} "
          "evidence-only listings.",
-         f"- **Models kept by their keep rules:** foot traffic (leave-town-out Spearman {r('ft_spearman_ltwo', 'f2')} "
-         f"against {r('ft_spearman_ltwo_baseline', 'f2')}), survival (Cox C-index {r('surv_cindex_cox', 'f3')} against "
-         f"Kaplan-Meier {r('surv_cindex_km', 'f3')}), population and suitability; the random survival forest was dropped.",
+         f"- **Models, each needing to beat its baseline in 80% of bootstrap resamples (D70):** kept: foot traffic "
+         f"(leave-town-out Spearman {r('ft_spearman_ltwo', 'f2')} against {r('ft_spearman_ltwo_baseline', 'f2')}), survival "
+         f"(Cox C-index {r('surv_cindex_cox', 'f3')} against Kaplan-Meier {r('surv_cindex_km', 'f3')}, ahead in "
+         f"{r('margin_cox_km', 'pct1')}), population and Dunkin' suitability; tied, context only: store matching "
+         f"({r('margin_match', 'pct1')}) and Starbucks suitability ({r('margin_suit_starbucks', 'pct1')}); the random "
+         "survival forest was dropped.",
+         "- **Dashboard and video:** a static web dashboard built from `public_data/` (`site/index.html`, ready for "
+         "GitHub Pages) and a captioned walkthrough (`site/media/walkthrough.mp4`).",
          "", "Read [`reports/06_memo.md`](reports/06_memo.md) first.", ""]  # fmt: skip
     return "\n".join(L + r.sources()[:2] + ["Numbers in this section and their metrics:", "",
                                              *r.sources()[4:]])  # fmt: skip
@@ -116,49 +150,54 @@ def resume(vals: dict) -> str:
     r = Render(vals)
     L = ["# Resume bullets (reproduced numbers only)", "",
          "Filled from `report_metric` (D68). The plan's templates said \"integer programming\" and \"published a "
-         "Tableau Public dashboard\"; neither happened (every pair was enumerated; nothing is published), so the "
+         "Tableau Public dashboard\"; neither happened (every pair was enumerated; nothing is published yet), so the "
          "wording below says what was done. Decided by the automated process, not human-reviewed (D51).", "",
          f"- Built an ML location-intelligence pipeline (Python, DuckDB Spatial, LightGBM, survival analysis) over "
          f"{r('out_licensed_total', 'int')} license-backed Dunkin' and Starbucks outlets in Boston, predicting "
          f"street-level foot traffic (leave-town-out Spearman {r('ft_spearman_ltwo', 'f2')} against "
          f"{r('ft_spearman_ltwo_baseline', 'f2')} for a log-linear baseline, {r('ft_locations', 'int')} count "
          f"locations) and 5-year store survival (Cox C-index {r('surv_cindex_cox', 'f3')} against "
-         f"{r('surv_cindex_km', 'f3')}).",
+         f"{r('surv_cindex_km', 'f3')}); each model was kept only if it beat its baseline in at least 80% of 4,000 "
+         "paired bootstrap resamples, and the two that did not were reported as tied.",
          f"- Enumerated all {r('pairs_enumerated', 'int')} two-site combinations per brand over "
          f"{r('cand_total', 'int')} frontage candidates in {r('cand_corridors', 'int')} corridors, unioning covered "
          f"blocks before summing; for Starbucks the best pair reached {r('pair_gain_residents_starbucks', 'int')} more "
          f"residents than the two top individual sites, and for Dunkin' it tied ({r('pair_gain_residents_dunkin', 'int')} "
          "more). Projected net "
          f"sales are P10–P90 ranges after cannibalization (top Starbucks site {r('sales_top_p10_starbucks', 'usd_m')}–"
-         f"{r('sales_top_p90_starbucks', 'usd_m')} a year, flagged as resting on one job block).",
+         f"{r('sales_top_p90_starbucks', 'usd_m')} a year, which falls to rank {r('sales_set_aside_top_rank_starbucks', 'int')} "
+         f"once the {r('job_blocks_flagged', 'int')} job blocks that dominate a catchment are set aside).",
          f"- Reconciled {r('inv_records_dispositioned', 'int')} source records to {r('out_licensed_total', 'int')} "
-         "license-backed outlets and wrote a decision memo and dashboard-ready public extracts with every metric traced to "
-         "its source.", ""]  # fmt: skip
+         "license-backed outlets and wrote a decision memo, public extracts and a static web dashboard (10 views, "
+         "every number traced to a metric ID) with a captioned walkthrough video.", ""]  # fmt: skip
     return "\n".join(L + r.sources())
 
 
 def walkthrough(vals: dict) -> str:
     r = Render(vals)
     L = ["# Walkthrough video script (150 seconds)", "",
-         "The recording is **dropped under its stop rule** (D68): it needs a screen recording and narration. "
-         "This is the script, timed to the plan's seven segments (D29). Written by the automated process, not human-reviewed (D51).", "",
+         "Rendered as a captioned video (D71): `site/media/walkthrough.mp4`, with captions burned in and in "
+         "`site/media/walkthrough.vtt`. No narration is recorded, so the video is silent; each row's text is its "
+         "caption, shown over the dashboard view named in the Screen column. Written by the automated process, not human-reviewed (D51).", "",
          "| Time | Screen | Narration |", "| --- | --- | --- |",
-         "| 0–15 s | Memo, decision paragraph | Neither brand has a corridor that holds up across the tested settings, "
-         "so each should pick its strategy first; both base-setting sites are on zoning hold. |",
+         "| 0–15 s | Decision | Neither brand has a corridor that holds up across the tested settings. Choosing a "
+         "strategy first does not change that, and both base-setting sites are on zoning hold. |",
          f"| 15–35 s | Outlet waterfall | {r('inv_records_dispositioned', 'int')} records become "
          f"{r('out_licensed_total', 'int')} license-backed outlets; only {r('out_primary_dunkin', 'int')} Dunkin' and "
          f"{r('out_primary_starbucks', 'int')} Starbucks street entrances count for the walk. Record counts mislead. |",
          f"| 35–60 s | Showcase route | With 2 extra minutes, {r('sig_detour_dunkin_primary_set_pop_120', 'pct1')} of "
          f"eligible residents can pass a Dunkin' on the way to the T, {r('sig_detour_starbucks_primary_set_pop_120', 'pct1')} "
          "a Starbucks. |",
-         f"| 60–90 s | Foot traffic and survival | Foot traffic is modeled from regional counts (Spearman "
-         f"{r('ft_spearman_ltwo', 'f2')}); survival from license history (Cox C-index {r('surv_cindex_cox', 'f3')}). "
-         f"Sales are projected ranges, not predictions: Starbucks' Washington Street site projects "
+         f"| 60–90 s | Models and projections | Each model must beat its baseline in 80% of bootstrap resamples. Foot "
+         f"traffic ({r('margin_ft', 'pct1')}) and survival ({r('margin_cox_km', 'pct1')}) pass; the matching model "
+         f"({r('margin_match', 'pct1')}) and Starbucks suitability ({r('margin_suit_starbucks', 'pct1')}) tie and are "
+         f"context only. Sales are projected ranges, not predictions: Starbucks' Washington Street site projects "
          f"{r('pick_sales_p10_starbucks', 'usd_m')} to {r('pick_sales_p90_starbucks', 'usd_m')} a year (P10 to P90). |",
          f"| 90–115 s | Pair view | For Starbucks the best pair beats the naive top two by "
          f"{r('pair_gain_residents_starbucks', 'int')} residents; for Dunkin' they tie. |",
-         "| 115–135 s | Rank heatmap | Change the weighting from residents to jobs and the leader flips; that is the "
-         "reversal test. |",
+         "| 115–135 s | Rank heatmap | Change the weighting from residents to jobs and the leader flips. Within one "
+         f"weighting only Braves Field Way holds, for Dunkin', and only while one BU job block counts; set the "
+         f"{r('job_blocks_flagged', 'int')} dominant job blocks aside and nothing holds. |",
          "| 135–150 s | Desk review | No site was visited: zoning flags put both picks on hold; the next step is a "
          "zoning check and a storefront visit. |", ""]  # fmt: skip
     return "\n".join(L + r.sources())
@@ -185,19 +224,25 @@ def appendix(vals: dict) -> str:
          "- A rapid-transit entrance counts only if the GTFS pathways lead from it to a platform (D67).",
          "<!-- /settings -->", "",
          "## ML validation", "",
-         "| Model | Test | Model | Baseline | Outcome |", "| --- | --- | ---: | ---: | --- |",
+         "Every keep rule carries a margin (D70): the model must beat its baseline in at least 80% of 4,000 paired "
+         "bootstrap resamples of its test set; otherwise it is tied and used only as context.", "",
+         "| Model | Test | Model | Baseline | Ahead in resamples | Outcome |", "| --- | --- | ---: | ---: | ---: | --- |",
+         f"| Store matching (D45, D46) | F1, frozen test pairs | {r('match_test_f1_logistic_d70', 'f3')} | "
+         f"{r('match_test_f1_rule_d70', 'f3')} | {r('margin_match', 'pct1')} | {_status(vals, 'margin_match')} |",
          f"| Population (D19, D61) | held-out MAE by neighborhood | {r('pop_mae_model', 'f2')} | "
-         f"{r('pop_mae_baseline_a', 'f2')} | kept |",
+         f"{r('pop_mae_baseline_a', 'f2')} | {r('margin_pop', 'pct1')} | {_status(vals, 'margin_pop')} |",
          f"| Foot traffic (D35, D62) | leave-town-out Spearman | {r('ft_spearman_ltwo', 'f3')} | "
-         f"{r('ft_spearman_ltwo_baseline', 'f3')} | kept |",
-         f"| Survival, Cox (D34, D39) | C-index | {r('surv_cindex_cox', 'f3')} | {r('surv_cindex_km', 'f3')} | kept |",
+         f"{r('ft_spearman_ltwo_baseline', 'f3')} | {r('margin_ft', 'pct1')} | {_status(vals, 'margin_ft')} |",
+         f"| Survival, Cox (D34, D39) | C-index | {r('surv_cindex_cox', 'f3')} | {r('surv_cindex_km', 'f3')} | "
+         f"{r('margin_cox_km', 'pct1')} | {_status(vals, 'margin_cox_km')} |",
          f"| Survival, random survival forest | C-index | {r('surv_cindex_rsf', 'f3')} | {r('surv_cindex_cox', 'f3')} | "
-         "dropped |",
+         f"{r('margin_rsf_cox', 'pct1')} | dropped (below Cox) |",
          f"| Suitability, Dunkin' (D25, D32) | temporal AUC | {r('suit_auc_dunkin', 'f3')} | "
-         f"{r('suit_auc_base_dunkin', 'f3')} | kept |",
+         f"{r('suit_auc_base_dunkin', 'f3')} | {r('margin_suit_dunkin', 'pct1')} | {_status(vals, 'margin_suit_dunkin')} |",
          f"| Suitability, Starbucks | temporal AUC | {r('suit_auc_starbucks', 'f3')} | {r('suit_auc_base_starbucks', 'f3')} | "
-         "kept by the rule; adds nothing in practice |",
-         f"| Corridor types | bootstrap ARI | {r('corr_ari', 'f2')} | — | kept (stable) |", "",
+         f"{r('margin_suit_starbucks', 'pct1')} | {_status(vals, 'margin_suit_starbucks')} |",
+         f"| Corridor types | bootstrap ARI (median) | {r('corr_ari', 'f2')} | — | {r('corr_stable_share', 'pct1')} of refits "
+         f"stable | {_status(vals, 'corr_stable_share')} |", "",
          "## One wrong calculation and its correction", "",
          "<!-- settings -->",
          "Dated history, quoted from the archived report (`reports/04_gate_report.md`, erratum), not a live metric: "
@@ -215,6 +260,13 @@ def appendix(vals: dict) -> str:
          f"| Each of the three largest job blocks set aside | moves the Dunkin' pick for "
          f"{r('jobs_set_aside_pick_changes_dunkin', 'int')} of the 3 blocks, the Starbucks pick for "
          f"{r('jobs_set_aside_pick_changes_starbucks', 'int')} |",
+         f"| The {r('job_blocks_flagged', 'int')} job blocks that dominate a catchment set aside (D69) | Dunkin' pick "
+         f"stays first (rank {r('pick_rank_set_aside_dunkin', 'int')}); the Starbucks pick falls to rank "
+         f"{r('pick_rank_set_aside_starbucks', 'int')}; the D27 grid still finds no robust corridor (best "
+         f"{r('d27_set_aside_best_2020_dunkin', 'int')} and {r('d27_set_aside_best_2020_starbucks', 'int')} of 90) |",
+         f"| The same 70% bar within one weighting (post hoc, D69) | {r('strategy_robust_pairs_dunkin', 'int')} "
+         f"corridor-strategy pair for Dunkin', {r('strategy_robust_pairs_starbucks', 'int')} for Starbucks; "
+         f"{r('strategy_robust_pairs_set_aside_total', 'int')} with the flagged blocks set aside |",
          "| Exit-only doors excluded (D67) | no change |",
          "| Plausible unresolved outlets counted as real (uncertain inventory) | no near-miss corridor fails the "
          "\"missed store\" stop check |", "",
@@ -226,7 +278,8 @@ def appendix(vals: dict) -> str:
          "## Runtime", "",
          "<!-- settings -->",
          "On the build machine: the Phase 4 matrices about 1 minute; the full Phase 5 chain about 9 minutes "
-         "(the sales Monte Carlo about 6 minutes per brand at 10,000 draws); the Phase 6 export under 2 minutes.",
+         "(the sales Monte Carlo about 6 minutes per brand at 10,000 draws; the D69 set-aside rerun the same again); "
+         "the Phase 6 export under 2 minutes, plus about 2 minutes for the video.",
          "<!-- /settings -->", ""]  # fmt: skip
     return "\n".join(L + r.sources())
 

@@ -5,7 +5,8 @@
 (function () {
   "use strict";
   const D = window.COFFEE_DATA;
-  const T = D.tables;
+  const T = {};  // restore the columns site.py packed (one value for a whole file)
+  for (const [name, v] of Object.entries(D.tables)) T[name] = Array.isArray(v) ? v : v.rows.map((r) => Object.assign({}, v.const, r));
   const NS = "http://www.w3.org/2000/svg";
   const BRANDS = ["dunkin", "starbucks"];
   const NAME = { dunkin: "Dunkin'", starbucks: "Starbucks", both: "Both", neither: "Neither", unknown: "Unknown",
@@ -39,6 +40,7 @@
       return Math.round(x).toLocaleString("en-US");
     },
   };
+  const axisFmt = (max) => (max >= 1e4 ? (v) => (v === 0 ? "0" : Math.round(v / 1e3) + "K") : F.int);  // one style per axis
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -209,7 +211,7 @@
       else if (it.shape === "square") s.append(sv("rect", { x: 2, y: 2, width: 10, height: 10, fill: it.hollow ? "none" : it.c, stroke: it.c, "stroke-width": it.hollow ? 2 : 0 }));
       else if (it.shape === "dash") s.append(sv("line", { x1: 0, y1: 7, x2: 14, y2: 7, class: "refline" }));
       else {
-        s.append(sv("rect", { x: 1, y: 2, width: 12, height: 10, rx: 2, fill: it.c }));
+        s.append(sv("rect", { x: 1, y: 2, width: 12, height: 10, rx: 2, fill: it.c, stroke: it.outline ? "var(--axis)" : "none" }));
         if (it.pattern) s.append(sv("path", { d: "M1 12 L11 2 M5 12 L13 4 M1 7 L6 2", stroke: "var(--hatch)", "stroke-width": 1.2 }));
       }
       lg.append(el("span", {}, s, it.t));
@@ -253,6 +255,17 @@
     }
   }
 
+  function endLabels(svg, items, gapMin) {  // [{x, y, text}] at line ends; spread apart, with leader lines when moved
+    const g = gapMin || 15;
+    const s = items.slice().sort((p, q) => p.y - q.y);
+    s.forEach((it, i) => { it.ly = i && it.y - s[i - 1].ly < g ? s[i - 1].ly + g : it.y; });
+    for (const it of s) {
+      const ly = it.ly;
+      if (Math.abs(ly - it.y) > 2) svg.append(sv("line", { x1: it.x + 2, y1: it.y, x2: it.x + 10, y2: ly, stroke: "var(--axis)", "stroke-width": 1 }));
+      svg.append(sv("text", { class: "lbl", x: it.x + 12, y: ly + 4, text: it.text }));
+    }
+  }
+
   /* ---------- data shortcuts ---------- */
   const rowsOf = (name) => T[name] || [];
   const cards = () => rowsOf("decision_corridors").filter((r) => bkey(r.brand) === state.brand);
@@ -270,7 +283,7 @@
       mtext("opt_best_runs_2020_dunkin", "int"), " and ", mtext("opt_best_runs_2020_starbucks", "int"),
       "). Both base-setting picks are on zoning hold.");
     seg(f, "Brand", [["dunkin", "Dunkin'"], ["starbucks", "Starbucks"]], () => state.brand, (v) => { state.brand = v; state.focusCorr = null; });
-    select(f, "Strategy (post hoc, D69)", Object.entries(STRAT).map(([k, v]) => [k, `${v} (alpha ${k})`]), () => state.alpha, (v) => { state.alpha = v; });
+    select(f, "Strategy (post hoc, D69)", ["1", "0.75", "0.5", "0.25", "0"].map((k) => [k, `${STRAT[k]} (alpha ${k})`]), () => state.alpha, (v) => { state.alpha = v; });
     seg(f, "Job blocks", [["all blocks", "All"], ["flagged blocks set aside", "Flagged set aside"]], () => state.jobs, (v) => { state.jobs = v; });
 
     // tiles
@@ -319,14 +332,24 @@
         if (!hl.has(r.corridor_id)) svg.append(sv("circle", { cx: px, cy: py, r: 1.6, fill: "var(--neither)", opacity: 0.55 }));
       }
       for (const p of pts) if (hl.has(p.r.corridor_id)) svg.append(brandShape(state.brand, p.px, p.py, pickIds.has(p.r.candidate_id) ? 7 : 4.5));
-      // label one point per highlighted corridor
-      const done = new Set();
+      // label one point per highlighted corridor; a label that would overlap another is left to the tooltip
+      const done = new Set(), boxes = [];
+      const hits = (b) => boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+      let skipped = 0;
       for (const p of pts) {
         if (!hl.has(p.r.corridor_id) || done.has(p.r.corridor_id)) continue;
         done.add(p.r.corridor_id);
-        const right = p.px < w - 160;
-        svg.append(sv("text", { class: "lbl-strong", x: p.px + (right ? 9 : -9), y: p.py - 8, "text-anchor": right ? "start" : "end", text: p.r.corridor_id }));
+        const tw = textWidth(p.r.corridor_id, 12), placed = [[9, -8, "start"], [9, 16, "start"], [-9, -8, "end"], [-9, 16, "end"]].find(([dx, dy, an]) => {
+          const x0 = an === "start" ? p.px + dx : p.px + dx - tw;
+          const b = { x0, x1: x0 + tw, y0: p.py + dy - 12, y1: p.py + dy + 3 };
+          if (b.x0 < 0 || b.x1 > w || hits(b)) return false;
+          boxes.push(b);
+          return true;
+        });
+        if (!placed) { skipped++; continue; }
+        svg.append(sv("text", { class: "lbl-strong", x: p.px + placed[0], y: p.py + placed[1], "text-anchor": placed[2], text: p.r.corridor_id }));
       }
+      if (skipped) svg.append(sv("text", { class: "lbl", x: 6, y: h - 8, text: `${skipped} overlapping label${skipped > 1 ? "s" : ""} left to the tooltip and table view` }));
       const hit = sv("rect", { x: 0, y: 0, width: w, height: h, fill: "transparent", tabindex: "0", "aria-label": "Hover for the nearest candidate" });
       bindTip(hit, (e) => {
         if (!e) return { rows: [{ v: String(cand.length), k: "candidates for " + NAME[state.brand] }] };
@@ -355,25 +378,25 @@
     figure(g, 5, "Top-three runs against the robust bar (D27)", "Corridors with the most top-three runs, of 90 per resident baseline", (host, w) => {
       const rows = rowsOf("robust_counts").filter((r) => bkey(r.brand) === state.brand)
         .sort((a, b) => (b.runs_2020 + b.runs_modeled) - (a.runs_2020 + a.runs_modeled)).slice(0, 10);
-      const left = Math.min(220, w * 0.45), rh = 26, top = 8, h = top + rows.length * rh + 40;
+      const left = Math.min(220, w * 0.45), rh = 26, top = 26, h = top + rows.length * rh + 40;
       const x = scale(0, 90, left, w - 16);
       const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Dot plot of top-three runs per corridor" });
       xAxis(svg, x, top, top + rows.length * rh, [0, 30, 60, 90], (t) => String(t), "runs of 90");
-      svg.append(sv("line", { class: "refline", x1: x(63), x2: x(63), y1: top - 4, y2: top + rows.length * rh }));
-      svg.append(sv("text", { class: "lbl", x: x(63) - 4, y: top + rows.length * rh + 32, "text-anchor": "end", text: "robust bar: 63" }));
+      svg.append(sv("line", { class: "refline", x1: x(63), x2: x(63), y1: top - 6, y2: top + rows.length * rh }));
+      svg.append(sv("text", { class: "lbl", x: x(63), y: top - 10, "text-anchor": "middle", text: "robust bar 63" }));
       rows.forEach((r, i) => {
         const cy = top + i * rh + rh / 2;
         const name = r.corridor_id.length > 30 ? r.corridor_id.slice(0, 29) + "…" : r.corridor_id;
         const t = sv("text", { class: state.focusCorr === r.corridor_id ? "lbl-strong" : "lbl", x: left - 8, y: cy + 4, "text-anchor": "end", text: name });
         svg.append(t);
         svg.append(sv("line", { class: "gridline", x1: x(Math.min(r.runs_2020, r.runs_modeled)), x2: x(Math.max(r.runs_2020, r.runs_modeled)), y1: cy, y2: cy, style: "stroke:var(--axis);stroke-width:2" }));
-        const g1 = brandShape(state.brand, x(r.runs_2020), cy, 5);
-        const g2 = brandShape(state.brand, x(r.runs_modeled), cy, 5, { hollow: true });
+        const g2 = brandShape(state.brand, x(r.runs_modeled), cy, 6, { hollow: true });  // ring first: equal counts read as ring plus dot
+        const g1 = brandShape(state.brand, x(r.runs_2020), cy, 4);
         const hitr = sv("rect", { x: 0, y: cy - rh / 2, width: w, height: rh, fill: "transparent", tabindex: "0", style: "cursor:pointer" });
         bindTip(hitr, () => ({ title: r.corridor_id, rows: [{ v: String(r.runs_2020), k: "runs in the top three, 2020 residents" },
           { v: String(r.runs_modeled), k: "runs, modeled current residents" }, { v: r.robust_label, k: "D27 label" }], meta: metaOf(r) }));
         hitr.addEventListener("click", () => { state.focusCorr = state.focusCorr === r.corridor_id ? null : r.corridor_id; redraw(); });
-        svg.append(g1, g2, hitr);
+        svg.append(g2, g1, hitr);
       });
       host.append(svg);
       legend(host, [{ c: color(state.brand), t: "2020 residents (observed)", shape: state.brand === "starbucks" ? "square" : "circle" },
@@ -393,14 +416,14 @@
             .sort((p, q) => (q.runs_2020 + q.runs_modeled) - (p.runs_2020 + p.runs_modeled) || String(p.corridor_id).localeCompare(q.corridor_id)).slice(0, 3);
           s.forEach((r, i) => rows.push({ ...r, a, first: i === 0 }));
         }
-        const left = Math.min(380, w * 0.5), rh = 22, top = 6;
+        const left = Math.min(380, w * 0.5), rh = 22, top = 22;
         const h = top + rows.length * rh + 5 * 6 + 40;
         const x = scale(0, 18, left, w - 70);
         const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Per-strategy robustness" });
         const yEnd = top + rows.length * rh + 5 * 6;
         xAxis(svg, x, top, yEnd, [0, 6, 12, 18], (t) => String(t), "runs of 18");
-        svg.append(sv("line", { class: "refline", x1: x(13), x2: x(13), y1: top - 4, y2: yEnd }));
-        svg.append(sv("text", { class: "lbl", x: x(13) + 4, y: yEnd + 32, text: "bar: 13 of 18" }));
+        svg.append(sv("line", { class: "refline", x1: x(13), x2: x(13), y1: top - 6, y2: yEnd }));
+        svg.append(sv("text", { class: "lbl", x: x(13), y: top - 10, "text-anchor": "middle", text: "bar 13 of 18" }));
         let yy = top, last = null;
         for (const r of rows) {
           if (r.a !== last) { if (last !== null) yy += 6; last = r.a; }
@@ -409,7 +432,7 @@
           if (r.first) svg.append(sv("text", { class: sel ? "lbl-strong" : "lbl", x: 0, y: cy + 4, text: `${STRAT[r.a]} (${r.a})` }));
           svg.append(sv("text", { class: sel ? "lbl-strong" : "lbl", x: left - 8, y: cy + 4, "text-anchor": "end", text: r.corridor_id.length > 30 ? r.corridor_id.slice(0, 29) + "…" : r.corridor_id }));
           svg.append(sv("line", { x1: x(Math.min(r.runs_2020, r.runs_modeled)), x2: x(Math.max(r.runs_2020, r.runs_modeled)), y1: cy, y2: cy, stroke: "var(--axis)", "stroke-width": 2 }));
-          svg.append(brandShape(state.brand, x(r.runs_2020), cy, sel ? 5.5 : 4), brandShape(state.brand, x(r.runs_modeled), cy, sel ? 5.5 : 4, { hollow: true }));
+          svg.append(brandShape(state.brand, x(r.runs_modeled), cy, sel ? 6.5 : 5.5, { hollow: true }), brandShape(state.brand, x(r.runs_2020), cy, sel ? 4.5 : 4));
           svg.append(sv("text", { class: r.robust_label === "robust" ? "lbl-strong" : "lbl", x: w - 64, y: cy + 4, text: r.robust_label === "robust" ? "robust" : r.robust_label === "baseline-sensitive" ? "one baseline" : "" }));
           const hitr = sv("rect", { x: 0, y: yy, width: w, height: rh, fill: "transparent", tabindex: "0" });
           bindTip(hitr, () => ({ title: `${r.corridor_id} · ${STRAT[r.a]} (alpha ${r.a})`, rows: [{ v: String(r.runs_2020), k: "of 18 runs, 2020 residents" },
@@ -474,7 +497,7 @@
 
     figure(g, 5, "From license to door: which outlets count?", "Outlets left after each step (observed)", (host, w) => {
       const rows = rowsOf("outlet_waterfall");
-      const left = Math.min(240, w * 0.5), bh = 10, gap = 2, rh = 2 * bh + gap + 14, top = 4;
+      const left = Math.min(240, w * 0.5), bh = 10, gap = 2, rh = 2 * bh + gap + 22, top = 4;
       const max = niceMax(Math.max(...rows.map((r) => Math.max(num(r.dunkin) || 0, num(r.starbucks) || 0))));
       const x = scale(0, max, left, w - 40);
       const h = top + rows.length * rh + 30;
@@ -485,7 +508,7 @@
         const words = String(r.step).split(" "); let line = "", ly = y0 + 9, lines = [];
         for (const wd of words) { if (textWidth(line + " " + wd, 12) > left - 12) { lines.push(line); line = wd; } else line = line ? line + " " + wd : wd; }
         lines.push(line);
-        lines.slice(0, 2).forEach((ln, j) => svg.append(sv("text", { class: "lbl", x: left - 8, y: ly + j * 13, "text-anchor": "end", text: ln })));
+        lines.slice(0, 3).forEach((ln, j) => svg.append(sv("text", { class: "lbl", x: left - 8, y: ly + j * 13, "text-anchor": "end", text: ln })));
         BRANDS.forEach((b, j) => {
           const v = num(r[b]);
           const yb = y0 + j * (bh + gap);
@@ -503,7 +526,8 @@
     const groups = [["dunkin_only", "dunkin"], ["both", "both"], ["starbucks_only", "starbucks"], ["neither", "neither"], ["unknown", "unknown"]];
     const accRows = () => rowsOf("access_by_neighborhood").filter((r) => Number(r.minutes) === Number(state.minutes) && r.weight === state.weight && !String(r.neighborhood).startsWith("("));
     figure(g, 7, "Who reaches whom, by neighborhood", "Share of each neighborhood's weight by which chain is within the walk (street entrances)", (host, w) => {
-      const rows = accRows().slice().sort((a, b) => ((num(b.dunkin_only) + num(b.both)) / num(b.total)) - ((num(a.dunkin_only) + num(a.both)) / num(a.total)));
+      const share = (r) => (num(r.total) ? (num(r.dunkin_only) + num(r.both)) / num(r.total) : -1);  // no data sorts last
+      const rows = accRows().slice().sort((a, b) => share(b) - share(a));
       const left = Math.min(170, w * 0.32), bh = 12, rh = 17, top = 4;
       const x = scale(0, 1, left, w - 8);
       const h = top + rows.length * rh + 28;
@@ -598,7 +622,7 @@
       const x = scale(lo < 0 ? -span : 0, span, left, w - 70);
       const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Lead split" });
       const tv = lo < 0 ? [-span, -span / 2, 0, span / 2, span] : ticks(span, 4);
-      xAxis(svg, x, top, top + rows.length * rh, tv, F.compact, state.weight === "jobs" ? "jobs" : "residents");
+      xAxis(svg, x, top, top + rows.length * rh, tv, (v) => (v < 0 ? "−" : "") + axisFmt(span)(Math.abs(v)), state.weight === "jobs" ? "jobs" : "residents");
       svg.append(sv("line", { class: "axisline", x1: x(0), x2: x(0), y1: top, y2: top + rows.length * rh }));
       const names = { lead: "Dunkin' lead", extra_stores: "From extra stores", placement: "From placement" };
       rows.forEach((r, i) => {
@@ -680,7 +704,7 @@
         }
         svg.append(sv("text", { class: r.status === "kept" ? "lbl-strong" : "lbl", x: w - 112, y: cy + 4, text: r.status }));
         const hitr = sv("rect", { x: 0, y: cy - rh / 2, width: w, height: rh, fill: "transparent", tabindex: "0" });
-        bindTip(hitr, () => ({ title: r.model, rows: [{ v: v === null ? "n/a" : F.pct1(v), k: "of resamples, model ahead" }, { v: `${r.model_value} vs ${r.baseline_value}`, k: r.measure },
+        bindTip(hitr, () => ({ title: r.model, rows: [{ v: v === null ? "n/a" : F.pct1(v), k: "of resamples, model ahead" }, { v: `${F.f3(r.model_value)} vs ${num(r.baseline_value) === null ? "no baseline" : F.f3(r.baseline_value)}`, k: r.measure },
           { v: r.status, k: r.resampled }], meta: metaOf(r) }));
         svg.append(hitr);
       });
@@ -699,6 +723,7 @@
       const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Survival curves" });
       yAxis(svg, y, left, w - 130, [0, 0.25, 0.5, 0.75, 1], F.pct0);
       xAxis(svg, x, top + ph, top + ph, ticks(maxX, 5), (t) => t + " y");
+      const ends = [];
       for (const c of cats) {
         const s = rows.filter((r) => bkey(r.category) === c).sort((p, q) => p.years - q.years);
         if (!s.length) continue;
@@ -706,8 +731,9 @@
         for (let i = 1; i < s.length; i++) d += `H${x(s[i].years)}V${y(s[i].survival)}`;
         svg.append(sv("path", { d, fill: "none", stroke: color(c), "stroke-width": 2 }));
         const e = s[s.length - 1];
-        svg.append(sv("text", { class: "lbl", x: x(e.years) + 6, y: y(e.survival) + 4, text: `${NAME[c]} ${F.pct0(e.survival)}` }));
+        ends.push({ x: x(e.years), y: y(e.survival), text: `${NAME[c]} ${F.pct0(e.survival)}` });
       }
+      endLabels(svg, ends);
       const hit = sv("rect", { x: left, y: top, width: w - 130 - left, height: ph, fill: "transparent", tabindex: "0" });
       bindTip(hit, (e) => {
         let yr = 5;
@@ -731,14 +757,15 @@
       const lo = state.pjobs === "all blocks" ? "p10_all" : "p10_set_aside", hi = state.pjobs === "all blocks" ? "p90_all" : "p90_set_aside";
       const rows = rowsOf("sales_set_aside").filter((r) => bkey(r.brand) === b && num(r[src]) !== null).sort((p, q) => q[src] - p[src]).slice(0, 12);
       const usd = b === "starbucks", sf = usd ? F.usd : F.idx;
-      const left = 120, rh = 22, top = 4, h = top + rows.length * rh + 34;
+      const left = Math.min(260, w * 0.46), rh = 22, top = 4, h = top + rows.length * rh + 34;
       const max = niceMax(Math.max(...rows.map((r) => num(r[hi]) || 0)));
       const x = scale(0, max, left, w - 16);
       const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Projected sales intervals" });
       xAxis(svg, x, top, top + rows.length * rh, ticks(max, 4), usd ? (t) => "$" + (t / 1e6).toFixed(1) + "M" : (t) => String(Math.round(t)), usd ? "USD a year" : "index (average existing store = 100)");
       rows.forEach((r, i) => {
         const cy = top + i * rh + rh / 2;
-        svg.append(sv("text", { class: "lbl", x: left - 8, y: cy + 4, "text-anchor": "end", text: r.candidate_id }));
+        const nm = String(r.corridor_id || "").replace(/ #\d+$/, "");
+        svg.append(sv("text", { class: "lbl", x: left - 8, y: cy + 4, "text-anchor": "end", text: `${nm.length > 24 ? nm.slice(0, 23) + "…" : nm} · ${String(r.candidate_id).slice(-7)}` }));
         svg.append(sv("line", { x1: x(r[lo]), x2: x(r[hi]), y1: cy, y2: cy, stroke: color(b), "stroke-width": 2, opacity: 0.5 }));
         svg.append(brandShape(b, x(r[src]), cy, 4.5));
         const hitr = sv("rect", { x: 0, y: cy - rh / 2, width: w, height: rh, fill: "transparent", tabindex: "0" });
@@ -797,8 +824,8 @@
       const mx = niceMax(Math.max(...rows.map((r) => r.new_residents))), my = niceMax(Math.max(...rows.map((r) => r.new_jobs)));
       const x = scale(0, mx, left, w - 14), y = scale(0, my, top + ph, top);
       const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Pareto scatter" });
-      yAxis(svg, y, left, w - 14, ticks(my, 4), F.compact);
-      xAxis(svg, x, top + ph, top + ph, ticks(mx, 4), F.compact, "new residents (modeled)");
+      yAxis(svg, y, left, w - 14, ticks(my, 4), axisFmt(my));
+      xAxis(svg, x, top + ph, top + ph, ticks(mx, 4), axisFmt(mx), "new residents (modeled)");
       svg.append(sv("text", { class: "lbl", x: left, y: top - 2, text: "new jobs" }));
       for (const r of rows) if (!r.pareto || r.pareto === "False") svg.append(sv("circle", { cx: x(r.new_residents), cy: y(r.new_jobs), r: 2, fill: "var(--neither)", opacity: 0.6 }));
       const fr = rows.filter((r) => r.pareto === true || r.pareto === "True").sort((p, q) => p.new_residents - q.new_residents);
@@ -826,11 +853,13 @@
 
     const side = el("figure", { class: "card span-5", "data-shot": "candidate-card" });
     const sideBody = el("div");
-    side.append(el("header", {}, el("div", {}, el("h3", { text: "Candidate card" }), el("p", { class: "sub", text: "Pick a point on the scatter" }))), sideBody);
+    side.append(el("header", {}, el("div", {}, el("h3", { text: "Candidate card" }), el("p", { class: "sub", text: "The base-setting pick until you pick a point on the scatter" }))), sideBody);
     g.append(side);
     renderers.push(() => {
       sideBody.replaceChildren();
-      const r = rowsOf("candidates").find((c) => bkey(c.brand) === state.ebrand && c.candidate_id === state.pick);
+      const base = rowsOf("decision_corridors").find((c) => bkey(c.brand) === state.ebrand && String(c.role).startsWith("base-setting"));
+      const id = state.pick || (base && base.candidate_id);
+      const r = rowsOf("candidates").find((c) => bkey(c.brand) === state.ebrand && c.candidate_id === id);
       if (!r) { sideBody.append(el("p", { class: "sub", text: "No candidate picked yet." })); return; }
       const dl = el("dl");
       const add = (k, v) => dl.append(el("dt", { text: k }), el("dd", { text: v }));
@@ -901,7 +930,7 @@
         svg.append(rect);
       }
       host.append(svg);
-      legend(host, [{ c: "var(--ramp-1)", t: "Rank 1" }, { c: "var(--ramp-2)", t: "Rank 2" }, { c: "var(--ramp-3)", t: "Rank 3" }, { c: "var(--surface-1)", t: "Not in the top three" }]);
+      legend(host, [{ c: "var(--ramp-1)", t: "Rank 1" }, { c: "var(--ramp-2)", t: "Rank 2" }, { c: "var(--ramp-3)", t: "Rank 3" }, { c: "var(--surface-1)", t: "Not in the top three", outline: true }]);
     }, () => ({ cols: [{ h: "Corridor", k: "corridor" }, { h: "Alpha", k: "alpha", num: true }, { h: "Limit", k: "limit_min", num: true }, { h: "Speed", k: "speed", num: true }, { h: "Venues", k: "venue_set" }, { h: "Rank", k: "rank", num: true }],
       rows: rowsOf("rank_heatmap").filter((r) => bkey(r.brand) === state.vbrand && r.resident_baseline === state.vbase) }),
     "Only the 14 corridors with the most top-three runs are drawn; the table view lists every row.");
@@ -912,14 +941,14 @@
       const max = niceMax(Math.max(...rows.map((r) => num(r.jobs) || 0)));
       const x = scale(0, max, left, w - 60);
       const svg = sv("svg", { width: w, height: h, role: "img", "aria-label": "Flagged job blocks" });
-      xAxis(svg, x, top, top + rows.length * rh, ticks(max, 3), F.compact, "jobs");
+      xAxis(svg, x, top, top + rows.length * rh, ticks(max, 3), axisFmt(max), "jobs");
       rows.forEach((r, i) => {
         const y0 = top + i * rh + (rh - bh) / 2;
         svg.append(sv("text", { class: "lbl", x: left - 8, y: y0 + 10, "text-anchor": "end", text: `${r.neighborhood} · …${String(r.geoid20).slice(-6)}` }));
         const p = sv("path", { d: barPath(x(0), x(num(r.jobs)), y0, bh), fill: "var(--ramp-2)", class: "mark-hover", tabindex: "0" });
         bindTip(p, () => ({ title: `Block ${r.geoid20}`, rows: [{ v: F.int(r.jobs), k: "jobs (observed)" }, { v: F.pct1(r.share_city_jobs), k: "of Boston's jobs" },
           { v: String(r.candidates_dominated), k: "candidates whose catchment it dominates" }, { v: F.pct0(r.max_share), k: "largest share of a catchment" }], meta: metaOf(r) }));
-        svg.append(p, sv("text", { class: "lbl", x: x(num(r.jobs)) + 5, y: y0 + 10, text: F.compact(r.jobs) }));
+        svg.append(p, sv("text", { class: "lbl", x: x(num(r.jobs)) + 5, y: y0 + 10, text: F.int(r.jobs) }));
       });
       host.append(svg);
     }, () => ({ cols: [{ h: "Block", k: "geoid20" }, { h: "Neighborhood", k: "neighborhood" }, { h: "Jobs", num: true, f: (r) => F.int(r.jobs) }, { h: "City share", num: true, f: (r) => F.pct1(r.share_city_jobs) },
@@ -930,7 +959,8 @@
       const tb = el("table", { class: "data" });
       tb.append(el("thead", {}, el("tr", {}, ["Source", "File", "Source date", "License"].map((h) => el("th", { text: h })))));
       const body = el("tbody");
-      for (const r of rowsOf("source_dates")) body.append(el("tr", {}, [r.source_id, r.file_label, String(r.source_date || r.fetched_utc || "n/a").slice(0, 10), r.license_note || "n/a"].map((v) => el("td", { text: v }))));
+      const iso = (s) => { const d = new Date(s); return s && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : String(s || "n/a"); };
+      for (const r of rowsOf("source_dates")) body.append(el("tr", {}, [r.source_id, r.file_label, iso(r.source_date || r.fetched_utc), r.license_note || "n/a"].map((v) => el("td", { text: v }))));
       tb.append(body);
       host.append(el("div", { class: "tablewrap" }, tb));
     }, () => ({ cols: [{ h: "Source", k: "source_id" }, { h: "File", k: "file_label" }, { h: "Date", k: "source_date" }, { h: "License", k: "license_note" }], rows: rowsOf("source_dates") }));

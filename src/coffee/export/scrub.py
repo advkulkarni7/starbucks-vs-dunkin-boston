@@ -57,27 +57,26 @@ def _tag(name: str) -> str:
     return hashlib.sha256(name.encode()).hexdigest()[:8]
 
 
-def _files() -> list[str]:
-    tracked = _git("ls-files").splitlines()
-    untracked = _git("ls-files", "--others", "--exclude-standard").splitlines()
+BINARY = {".png", ".jpg", ".xlsx", ".gpkg", ".parquet", ".zip", ".gz", ".mp4", ".webm", ".ico"}
+NOREPLY = "@users.noreply.github.com"  # GitHub's private commit address (D72)
+
+
+def _files(repo=None) -> list[str]:
+    tracked = _git("ls-files", repo=repo).splitlines()
+    untracked = _git("ls-files", "--others", "--exclude-standard", repo=repo).splitlines()
     return sorted(set(tracked) | set(untracked))
 
 
-def scan_tree(names: list[str]) -> dict:
+def scan_tree(names: list[str], repo=None) -> dict:
+    """Every tracked or untracked (not ignored) file of a checkout: this one, or a clone (D72)."""
+    root = repo or ROOT
     hits, emails, secrets, forbidden = {}, {}, {}, []
-    for f in _files():
+    files = _files(repo)
+    for f in files:
         if FORBIDDEN.match(f):
             forbidden.append(f)
-        p = ROOT / f
-        if not p.is_file() or p.suffix.lower() in {
-            ".png",
-            ".jpg",
-            ".xlsx",
-            ".gpkg",
-            ".parquet",
-            ".zip",
-            ".gz",
-        }:
+        p = root / f
+        if not p.is_file() or p.suffix.lower() in BINARY:
             continue
         if f.endswith(".lock.txt"):
             continue
@@ -95,14 +94,17 @@ def scan_tree(names: list[str]) -> dict:
             emails[f] = len(e)
         if SECRET.search(t):
             secrets[f] = len(SECRET.findall(t))
-    return {"files_scanned": len(_files()), "name_hits": {k: sorted(v) for k, v in hits.items()},
+    return {"files_scanned": len(files), "name_hits": {k: sorted(v) for k, v in hits.items()},
             "email_hits": emails, "secret_hits": secrets, "forbidden_tracked": forbidden}  # fmt: skip
 
 
-def scan_public(names: list[str]) -> dict:
+def scan_public(names: list[str], root=None) -> dict:
+    """`public_data/` and the dashboard in `site/` (D71): what a reader of the release sees."""
+    root = root or ROOT
     out = {"files": 0, "name_hits": {}, "email_or_phone_hits": {}, "owner_like_columns": {}}
-    for p in sorted((ROOT / "public_data").glob("*")):
-        if not p.is_file() or p.name == ".gitkeep":
+    files = sorted((root / "public_data").glob("*")) + sorted(x for x in (root / "site").rglob("*") if x.is_file())
+    for p in files:
+        if not p.is_file() or p.name == ".gitkeep" or p.suffix.lower() in BINARY:
             continue
         out["files"] += 1
         t = p.read_text(encoding="utf-8", errors="replace")
@@ -116,7 +118,7 @@ def scan_public(names: list[str]) -> dict:
             cols = [c for c in pd.read_csv(p, nrows=0).columns if OWNER_COLS.search(c)]
             if cols:
                 out["owner_like_columns"][p.name] = cols
-    attr = ROOT / "public_data" / "ATTRIBUTION.md"
+    attr = root / "public_data" / "ATTRIBUTION.md"
     text = attr.read_text(encoding="utf-8") if attr.exists() else ""
     out["attribution_missing"] = [a for a in ATTRIBUTION if a not in text]
     return out
@@ -148,16 +150,22 @@ def scan_history(names: list[str], repo=None) -> dict:
             buf.append(line)
     flush()
     msgs = _git("log", "--all", "--format=%H%x00%B%x00", repo=repo)
-    msg_hits = 0
+    msg_hits = msg_mail = 0
     for chunk in msgs.split("\x00\n"):
         if any(n in chunk.lower() for n in names):
             msg_hits += 1
+        if any(m.lower() not in ALLOWED_EMAIL and not m.lower().endswith(RESERVED) for m in EMAIL.findall(chunk)):
+            msg_mail += 1
     authors = {a for a in _git("log", "--all", "--format=%ae", repo=repo).splitlines() if a}
+    idents = {a for a in _git("log", "--all", "--format=%ae%n%ce", repo=repo).splitlines() if a}
+    tagger = {a for a in _git("for-each-ref", "--format=%(taggeremail:trim)", "refs/tags", repo=repo).splitlines() if a}
+    private = {a for a in idents | tagger if not a.lower().endswith(NOREPLY) and a.lower() not in ALLOWED_EMAIL}
     total = len(_git("rev-list", "--all", repo=repo).splitlines())
     return {"commits": total, "commits_with_names": len([c for c in commits.values() if c["names"]]),
             "commits_with_secret_pattern": len([c for c in commits.values() if c["secret_pattern"]]),
             "commits_with_email": len([c for c in commits.values() if c["email"]]),
-            "commit_messages_with_names": msg_hits, "distinct_author_emails": len(authors),
+            "commit_messages_with_names": msg_hits, "commit_messages_with_email": msg_mail,
+            "distinct_author_emails": len(authors), "identity_emails_not_noreply": len(private),
             }  # fmt: skip
 
 

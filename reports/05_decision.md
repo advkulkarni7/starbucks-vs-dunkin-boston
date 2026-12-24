@@ -1,8 +1,8 @@
 # Phase 5J: the decision, per brand
 
-Run `r20261224T111623Z`. **Every call here is decided by the automated process, not human-reviewed (D51).** Walk times, gains, scores and model outputs are **modeled**; sales are **projected** from stated assumptions (Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are **observed**. No site was visited: the field review is a desk check (D63).
+Run `r20261224T205518Z`. **Every call here is decided by the automated process, not human-reviewed (D51).** Walk times, gains, scores and model outputs are **modeled**; sales are **projected** from stated assumptions (Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are **observed**. No site was visited: the field review is a desk check (D63).
 
-Population model kept: yes (it decides whether corridors robust only under modeled current residents can be eligible, D31).
+Population model kept: yes (it decides whether corridors robust only under modeled current residents can be eligible, D31). Model status under the D70 margin: Dunkin survival kept, suitability kept; Starbucks survival kept, suitability tied (context only).
 
 ## Dunkin' 
 
@@ -70,7 +70,7 @@ Earlier opening reaches 20,062 people (1,203,720 person-minutes, best outlet O-b
 
 - Site K-0500828000 (Warren Avenue, Warren Avenue #1): top site in only 4 of 180 runs; 8 single setting changes each move the top site (below).
 - Zoning (S13, desk check): Multifamily Residential (MFR, South End Neighborhood) (zoning question) → **hold** until the use is confirmed as allowed.
-- Suitability percentile 15.256 (modeled; low means the site looks little like where the brand has opened) and 5-year survival 0.895 (modeled).
+- Suitability percentile 15.256 (modeled, model kept; low means the site looks little like where the brand has opened) and 5-year survival 0.895 (modeled, Cox kept).
 - Desk field review: 5 major-road crossings within 100 m; 2 coffee-first, 0 Dunkin', 0 Starbucks within 400 m; storefront availability not observable at a desk.
 - Decision change from the desk review: hold (zoning question); both rankings are kept.
 
@@ -173,7 +173,7 @@ Earlier opening reaches 14,773 people (886,380 person-minutes, best outlet O-8f4
 
 - Site K-0801948000 (Washington Street, Washington Street #2): top site in only 6 of 180 runs; 8 single setting changes each move the top site (below).
 - Zoning (S13, desk check): Industrial (NEWMARKET IDA, Roxbury Neighborhood) (zoning question) → **hold** until the use is confirmed as allowed.
-- Suitability percentile 30.340 (modeled; low means the site looks little like where the brand has opened) and 5-year survival 0.869 (modeled).
+- Suitability percentile 30.340 (modeled, model tied, context only; low means the site looks little like where the brand has opened) and 5-year survival 0.869 (modeled, Cox kept).
 - Desk field review: 2 major-road crossings within 100 m; 0 coffee-first, 0 Dunkin', 0 Starbucks within 400 m; storefront availability not observable at a desk.
 - Decision change from the desk review: hold (zoning question); both rankings are kept.
 
@@ -209,6 +209,17 @@ Drop a corridor if its frontage is inaccessible, its route is invalid, a missed 
 | Ball Street #1 | K-0901710000 | not robust | no | no | no | yes | yes |
 
 "Missed store covers it" uses the uncertain-inventory check: the new reach left if every plausible unresolved outlet of the brand were real. Under half the new reach left → drop.
+
+## Post hoc: per strategy and with flagged job blocks set aside (D69)
+
+Labeled **post hoc**: asked for after the D27 result. It informs the reading of the result and fills no shortlist slot. Full tables in `05_strategy.md`.
+
+| Brand | Robust within one weighting (13 of 18, both baselines) | Same, flagged blocks set aside | Base pick's rank with flagged blocks set aside | Leader with them set aside |
+| --- | --- | --- | ---: | --- |
+| Dunkin | Braves Field Way #1 (mostly jobs, alpha 0.25) | none | 1 | K-0500828000 (Warren Avenue #1) |
+| Starbucks | none | none | 64 | K-0901063000 (Camden Street #1) |
+
+Flagged job blocks: 23 (142,433 jobs, observed).
 
 ## H3: wrong side of the tracks
 

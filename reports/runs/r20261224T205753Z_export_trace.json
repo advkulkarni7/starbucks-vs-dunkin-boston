@@ -1,0 +1,15 @@
+{
+  "run_id": "r20261224T205753Z",
+  "docs": {
+    "documents": 6,
+    "numbers_checked": 207,
+    "problems": [
+      "reports/06_memo.md: untraced number 200"
+    ]
+  },
+  "extracts": {
+    "files": 21,
+    "problems": []
+  },
+  "pass": false
+}

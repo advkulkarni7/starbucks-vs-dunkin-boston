@@ -188,6 +188,12 @@ LOGS = [  # (metric_id, label, unit, scenario, universe, step, key)
      "d27_set_aside_best.Starbucks.runs_2020"),
     ("d27_set_aside_robust_dunkin", "modeled", "corridors", "phase5_grid", "Dunkin", "scenarios_strategy",
      "d27_set_aside_robust.Dunkin"),
+    ("strategy_one_block_runs_2020", "modeled", "runs of 18", "phase5_grid_per_alpha", "Dunkin", "scenarios_strategy",
+     "single_block_check.0.runs_2020_without"),
+    ("strategy_one_block_pairs_left", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "all",
+     "scenarios_strategy", "single_block_check.0.robust_pairs_without"),
+    ("strategy_one_block_jobs", "observed", "jobs", "phase5_grid_per_alpha", "Dunkin", "scenarios_strategy",
+     "single_block_check.0.block_jobs"),
     ("d27_set_aside_robust_starbucks", "modeled", "corridors", "phase5_grid", "Starbucks", "scenarios_strategy",
      "d27_set_aside_robust.Starbucks"),
 ]  # fmt: skip

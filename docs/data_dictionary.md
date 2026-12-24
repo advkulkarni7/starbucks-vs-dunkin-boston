@@ -82,6 +82,8 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `runs_2020` | float64 | top-three runs of 90, 2020 residents |
 | `runs_modeled` | float64 | top-three runs of 90, modeled residents |
 | `robust_label` | object |  |
+| `survival_status` | object |  |
+| `suitability_status` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |
@@ -151,6 +153,49 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `scenario` | object | the scenario or setting the row was computed under |
 | `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
 
+## `headline_metrics.csv`
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `metric_id` | object | report_metric family the row belongs to |
+| `value` | int64 | the metric's latest value |
+| `unit` | object |  |
+| `scenario` | object | the scenario or setting the row was computed under |
+| `run_id` | object |  |
+| `label` | object | observed, modeled or projected (honesty rules) |
+| `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
+
+## `job_blocks.csv`
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `geoid20` | int64 | 2020 census block |
+| `neighborhood` | object |  |
+| `jobs` | int64 | LODES 2024 jobs at the block (observed) |
+| `share_city_jobs` | float64 |  |
+| `candidates_dominated` | int64 |  |
+| `max_share` | float64 | largest share of a candidate's 10-minute jobs held by the block |
+| `label` | object | observed, modeled or projected (honesty rules) |
+| `metric_id` | object | report_metric family the row belongs to |
+| `scenario` | object | the scenario or setting the row was computed under |
+| `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
+
+## `model_status.csv`
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `model` | object |  |
+| `measure` | object |  |
+| `model_value` | float64 |  |
+| `baseline_value` | float64 |  |
+| `beats_share` | float64 | share of 4,000 paired resamples in which the model beats its baseline (D70) |
+| `resampled` | object |  |
+| `status` | object | kept, tied (context only) or dropped |
+| `metric_id` | object | report_metric family the row belongs to |
+| `label` | object | observed, modeled or projected (honesty rules) |
+| `scenario` | object | the scenario or setting the row was computed under |
+| `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
+
 ## `model_validation.csv`
 
 | Column | Type | Meaning |
@@ -214,6 +259,20 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `scenario` | object | the scenario or setting the row was computed under |
 | `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
 
+## `robust_counts.csv`
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `brand` | object |  |
+| `corridor_id` | object |  |
+| `runs_2020` | int64 |  |
+| `runs_modeled` | int64 |  |
+| `robust_label` | object | D27: robust, baseline-sensitive or not robust (63 of 90) |
+| `label` | object | observed, modeled or projected (honesty rules) |
+| `metric_id` | object | report_metric family the row belongs to |
+| `scenario` | object | the scenario or setting the row was computed under |
+| `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
+
 ## `sales_finalists.csv`
 
 | Column | Type | Meaning |
@@ -226,6 +285,28 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `net_p90` | float64 |  |
 | `gross_p50` | float64 |  |
 | `cannibalized_share_p50` | float64 |  |
+| `label` | object | observed, modeled or projected (honesty rules) |
+| `metric_id` | object | report_metric family the row belongs to |
+| `scenario` | object | the scenario or setting the row was computed under |
+| `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
+
+## `sales_set_aside.csv`
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `candidate_id` | object |  |
+| `brand` | object |  |
+| `corridor_id` | object |  |
+| `p10_all` | float64 |  |
+| `p50_all` | float64 |  |
+| `p90_all` | float64 |  |
+| `p10_set_aside` | float64 |  |
+| `p50_set_aside` | float64 | P50 with the flagged job blocks set aside (D69) |
+| `p90_set_aside` | float64 |  |
+| `rank_all` | int64 |  |
+| `rank_set_aside` | int64 |  |
+| `top_block_share` | float64 | largest block's share of the candidate's 10-minute jobs |
+| `unit` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |
@@ -261,6 +342,24 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |
 | `source_dates` | float64 | source IDs and their source dates (docs/plan.md, Data sources) |
+
+## `strategy_robust.csv`
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `brand` | object |  |
+| `alpha` | int64 | residents' weight (1 residents only, 0 jobs only) |
+| `jobs` | object | all blocks, or flagged job blocks set aside |
+| `corridor_id` | object |  |
+| `runs_2020` | int64 |  |
+| `runs_modeled` | int64 |  |
+| `runs_per_baseline` | int64 |  |
+| `bar` | int64 |  |
+| `robust_label` | object | 13 of 18 runs under each resident baseline (post hoc) |
+| `label` | object | observed, modeled or projected (honesty rules) |
+| `metric_id` | object | report_metric family the row belongs to |
+| `scenario` | object | the scenario or setting the row was computed under |
+| `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
 
 ## `survival_curves.csv`
 

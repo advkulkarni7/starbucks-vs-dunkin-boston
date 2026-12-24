@@ -132,3 +132,12 @@ question changes slightly; the eligible base stays 3,346 origins and 407,575 res
 | 5 minutes | 49.1% → **50.3%** | 12.7% → **13.8%** |
 
 The tag `phase-4` keeps the original report; the figures above supersede the signature table in it.
+
+## Addendum (D70, 24 Dec 2026, after the `phase-4` tag)
+
+Decided by the automated process, not human-reviewed (D51). Both Phase 4 models were rerun with the D70 margin (beat
+the baseline in at least 80% of 4,000 paired bootstrap resamples). Population beats baseline A in
+**100.0%** of block resamples (99.95% when whole neighborhoods are resampled); foot traffic beats the
+log-linear model in **99.6%** of resamples of the 74 count locations. Both stay **kept**. Their
+predictions are identical to the tagged run (`pred_population` and `pred_foot_traffic` compared row by
+row), so nothing downstream moves. Run `r20261224T202657Z`.

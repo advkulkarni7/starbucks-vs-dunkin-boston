@@ -1,6 +1,6 @@
 # Phase 5 gate: Excel pair audit and independent cross-checks
 
-Run `r20261224T111623Z`. Run by the automated process, not human-reviewed (D51). Walk times are **modeled**.
+Run `r20261224T205518Z`. Run by the automated process, not human-reviewed (D51). Walk times are **modeled**.
 
 ## Pair audit (base setting: 10 minutes, 80 m/min, alpha 0.5, primary set, 2020 residents)
 

@@ -152,3 +152,13 @@ The labeled pairs come from reviews 4 to 7 and the short checklist.
 2. **Locator checks were not possible.** The Starbucks terms bar automated access, and the Dunkin' terms page could not be read. Brand presence without a license stays "evidence only" (106 candidates). The task 11 sensitivity check shows the effect.
 3. **D50 versus labels.** Three review 6 pairs labeled unsure (R6-008, R6-059, R6-082) would now be auto-accepted by the rule; their labels stand (D46).
 4. **Same-system checks.** The blind audit, the competitor audits and all D51 calls were made by the same system that wrote the rules. They measure consistency, not independent validity.
+
+## Erratum (D70, 24 Dec 2026, after the `phase-2` tag)
+
+Decided by the automated process, not human-reviewed (D51). The v1 review added a margin to every keep rule (D70): a
+model is kept only if it beats its baseline in at least 80% of 4,000 paired bootstrap resamples of its
+test set. On the 40 sure, non-Logan test pairs, the logistic matching model (F1 0.955) beats the
+name-plus-75 m rule (F1 0.952) in **53.3%** of resamples (tied 12.6%, lower 34.1%). It is now
+**tied, context only**, not kept. Nothing downstream moves: under D46 the rule decides links, and the
+review 6 lines were each decided on their own evidence. Run `r20261224T202657Z`
+(`models --steps matching_margin`); card: `models/matching/model_card.md`. Phase 2 was not rerun.

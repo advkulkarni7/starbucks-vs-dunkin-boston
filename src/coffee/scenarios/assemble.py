@@ -341,6 +341,8 @@ def run(con, run_id: str) -> dict:
             lines += field_site_lines(x)
         text = path.read_text(encoding="utf-8").split("## Added at assembly")[0].rstrip("\n")
         path.write_text(text + "\n\n" + "\n".join(lines), encoding="utf-8", newline="\n")
+    out["strategy"] = _strategy(con)
+    out["model_status"] = _model_status(suit, surv)
     mart = pd.DataFrame(cards)
     con.register("_m", mart)
     con.execute("CREATE OR REPLACE TABLE mart_candidate_card AS SELECT * FROM _m")
@@ -352,6 +354,36 @@ def run(con, run_id: str) -> dict:
                                             "closest_not_robust": [x["corridor_id"] for x in out[b]["closest_not_robust"]],
                                             "jobs_concentration": out[b]["jobs_concentration"]}
                                         for b in ("Dunkin", "Starbucks")}}  # fmt: skip
+
+
+def _strategy(con) -> dict | None:
+    """[D69] The post hoc per-strategy labels and the job-block set-aside, if the step has run."""
+    have = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall()}
+    if not {"opt_strategy_robust", "diag_rank_set_aside", "diag_job_block"} <= have:
+        return None
+    sr = con.execute("SELECT * FROM opt_strategy_robust WHERE label = 'robust'").df()
+    rs = con.execute("SELECT * FROM diag_rank_set_aside").df()
+    blk = con.execute("SELECT COUNT(*), SUM(jobs) FROM diag_job_block").fetchall()[0]
+    out = {"flagged_blocks": int(blk[0]), "flagged_jobs": float(blk[1] or 0)}
+    for b in ("Dunkin", "Starbucks"):
+        s, r = sr[sr["brand"] == b], rs[rs["brand"] == b]
+        pick = r.loc[r["rank_all"].idxmin()]
+        out[b] = {"robust_all": [(float(x.alpha), x.corridor_id) for x in s[s["jobs"] == "all blocks"].itertuples()],
+                  "robust_set_aside": [(float(x.alpha), x.corridor_id) for x in s[s["jobs"] != "all blocks"].itertuples()],
+                  "pick": pick["candidate_id"], "pick_rank_set_aside": int(pick["rank_set_aside"]),
+                  "leader_set_aside": r.loc[r["rank_set_aside"].idxmin(), "candidate_id"],
+                  "leader_set_aside_corridor": r.loc[r["rank_set_aside"].idxmin(), "corridor_id"]}  # fmt: skip
+    return out
+
+
+def _model_status(suit: pd.DataFrame, surv: pd.DataFrame) -> dict:
+    """[D70] Status of the models whose outputs sit on the cards."""
+    st = {}
+    for b in ("Dunkin", "Starbucks"):
+        s = suit.loc[suit["brand"] == b, "status"] if "status" in suit else pd.Series(dtype=str)
+        v = surv.loc[surv["brand"] == b, "status"] if "status" in surv else pd.Series(dtype=str)
+        st[b] = {"suitability": s.iloc[0] if len(s) else "kept", "survival": v.iloc[0] if len(v) else "kept"}
+    return st
 
 
 def _num(df, cid, brand, col):

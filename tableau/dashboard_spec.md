@@ -1,10 +1,11 @@
 # Tableau Public dashboard: build spec (10 views in 6 chapters)
 
-Written by the automated process, not human-reviewed (D51). **Not built and not published (D68):** Tableau is not
-installed on the build machine, building a workbook needs its GUI, and nothing is published until the
-user says so. This spec is what a builder needs: every view names its extract in `public_data/`,
-its marks, filters and tooltip, so the workbook can be assembled without new analysis. Static
-previews of four views are in `reports/figures/06_*.png`.
+Written by the automated process, not human-reviewed (D51). **Optional build (D71).** The v1 dashboard is the static web
+dashboard in `site/`, built in code from `public_data/` by `python -m coffee export --steps site` with these
+same views, design rules and metric IDs (D71 replaces the Tableau deliverable for v1; D68 had left it unbuilt
+because Tableau is not installed and the build needs its GUI). This spec stays for anyone who wants a Tableau
+Public workbook: every view names its extract in `public_data/`, its marks, filters and tooltip, so the workbook
+can be assembled without new analysis. Static previews of four views are in `reports/figures/06_*.png`.
 
 ## Design rules (docs/plan.md, Phase 6)
 
@@ -104,8 +105,19 @@ previews of four views are in `reports/figures/06_*.png`.
   dates; desk review notes (labeled "desk check, decided by the automated process, not human-reviewed").
 - Interaction: filter failures; flip the main assumption (alpha 1 against alpha 0).
 
+## Differences in the web build (D71)
+
+- View 1 adds the post hoc per-strategy panel (D69, `strategy_robust.csv`) and a job-block toggle; the
+  objective toggle is not built, because the exported cards are the base-setting pick, the near misses and
+  the rejection, not one card set per objective.
+- View 2 shows no completeness bar: no completeness measure was exported.
+- View 4 omits the remove-one-outlet bars (they live in `reports/06_export.md`, not in `public_data/`).
+- View 6 shows each model's bootstrap margin (D70, `model_status.csv`) instead of a plain validation table.
+- View 7 can set the flagged job blocks aside (D69, `sales_set_aside.csv`).
+- View 10 adds the flagged job blocks (`job_blocks.csv`).
+
 ## Before publishing (the user's call)
 
-1. Install Tableau Public, connect the CSVs, build the views above.
+1. Optional: install Tableau Public, connect the CSVs, build the views above.
 2. Run `python -m coffee export --steps trace,scrub` again; both must pass for the files used.
-3. Publish only when the user says so (D51); then fill the last resume bullet's "published" wording.
+3. Publish only when the user says so (D51, D72); then fill the last resume bullet's "published" wording.

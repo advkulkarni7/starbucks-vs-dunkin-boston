@@ -1,0 +1,13 @@
+{
+  "run_id": "r20261224T210516Z",
+  "duration_s": 150.0,
+  "cues": 12,
+  "segments": 7,
+  "bytes": 2341588,
+  "site": {
+    "tables": 18,
+    "headline_metrics": 13,
+    "data_js_bytes": 1669534,
+    "video": true
+  }
+}

@@ -296,7 +296,11 @@ def decision_report(out: dict, mart, run_id: str) -> None:
          "(Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are "
          "**observed**. No site was visited: the field review is a desk check (D63).", "",
          f"Population model kept: {'yes' if out['population_model_kept'] else 'no'} (it decides whether corridors "
-         "robust only under modeled current residents can be eligible, D31).", ""]  # fmt: skip
+         "robust only under modeled current residents can be eligible, D31). Model status under the D70 margin: "
+         + "; ".join(f"{b} survival {v['survival']}, suitability {v['suitability']}"
+                     + (" (context only)" if "tied" in (v["survival"], v["suitability"]) else "")
+                     for b, v in out.get("model_status", {}).items())
+         + ".", ""]  # fmt: skip
     for b in ("Dunkin", "Starbucks"):
         o = out[b]
         L += [f"## {b}' " if b == "Dunkin" else f"## {b}", ""]
@@ -397,14 +401,17 @@ def decision_report(out: dict, mart, run_id: str) -> None:
         if len(pk):
             x = pk.iloc[0]
             zq = "zoning question" in str(x["field_zoning"])
+            ms = out.get("model_status", {}).get(b, {})
+            sst = ms.get("suitability", "kept")
             L += ["### Challenge: why the base-setting pick might be wrong", "",
                   f"- Site {o['pick']} ({x['street']}, {x['corridor_id']}): top site in only {o['pick_top_in_runs']} of "
                   f"180 runs; {len(o['reversal'])} single setting changes each move the top site (below).",
                   f"- Zoning (S13, desk check): {x['field_zoning']}"
                   + (" → **hold** until the use is confirmed as allowed." if zq else "."),
-                  f"- Suitability percentile {_fmt3(x['suitability_pct_modeled'])} (modeled; low means the site looks "
-                  "little like where the brand has opened) and 5-year survival "
-                  f"{_fmt3(x['survival_5y_modeled'])} (modeled).",
+                  f"- Suitability percentile {_fmt3(x['suitability_pct_modeled'])} (modeled, model {sst}"
+                  + (", context only" if sst == "tied" else "")
+                  + "; low means the site looks little like where the brand has opened) and 5-year survival "
+                  f"{_fmt3(x['survival_5y_modeled'])} (modeled, Cox {ms.get('survival', 'kept')}).",
                   f"- Desk field review: {x['field_barriers']}; {x['field_nearby_cafes']}; storefront availability "
                   "not observable at a desk.",
                   f"- Decision change from the desk review: {'hold (zoning question)' if zq else 'none'}; both "
@@ -433,6 +440,20 @@ def decision_report(out: dict, mart, run_id: str) -> None:
                 for x in o["stop_condition"]], "",
               "\"Missed store covers it\" uses the uncertain-inventory check: the new reach left if every plausible "
               "unresolved outlet of the brand were real. Under half the new reach left → drop.", ""]  # fmt: skip
+    s = out.get("strategy")
+    if s:
+        def _pairs(xs):
+            return ", ".join(f"{c} ({STRATEGY_NAMES.get(a, a)}, alpha {a:g})" for a, c in xs) or "none"
+
+        L += ["## Post hoc: per strategy and with flagged job blocks set aside (D69)", "",
+              "Labeled **post hoc**: asked for after the D27 result. It informs the reading of the result and fills no "
+              "shortlist slot. Full tables in `05_strategy.md`.", "",
+              "| Brand | Robust within one weighting (13 of 18, both baselines) | Same, flagged blocks set aside | "
+              "Base pick's rank with flagged blocks set aside | Leader with them set aside |",
+              "| --- | --- | --- | ---: | --- |",
+              *[f"| {b} | {_pairs(s[b]['robust_all'])} | {_pairs(s[b]['robust_set_aside'])} | {s[b]['pick_rank_set_aside']} "
+                f"| {s[b]['leader_set_aside']} ({s[b]['leader_set_aside_corridor']}) |" for b in ("Dunkin", "Starbucks")],
+              "", f"Flagged job blocks: {s['flagged_blocks']} ({s['flagged_jobs']:,.0f} jobs, observed).", ""]  # fmt: skip
     h = out["h3"]
     L += ["## H3: wrong side of the tracks", "",
           f"Candidates within 400 m (straight line) of a rapid-transit entrance: {h['near_station']} "
@@ -570,6 +591,11 @@ def strategy_report(res, lab, blocks, ranks, sales_all, sales_u, run_id) -> None
             L.append(f"| {STRATEGY_NAMES[a]} ({a:g}) | {cell(b, a, LABEL_ALL)} | {cell(b, a, LABEL_SET_ASIDE)} |")
         L += ["", f"Robust corridor-strategy pairs: {res[b]['robust_any_alpha_all']} with all blocks, "
               f"{res[b]['robust_any_alpha_set_aside']} with the flagged blocks set aside.", ""]  # fmt: skip
+    for c in res.get("single_block_check", []):
+        L += [f"**One block at a time.** {c['corridor_id']} ({c['brand']}, alpha {c['alpha']:g}) with only its largest "
+              f"job block set aside ({c['block']}, {c['block_jobs']:,.0f} jobs): {c['runs_2020_without']} and "
+              f"{c['runs_modeled_without']} of 18 runs → {'still robust' if c['still_robust'] else 'not robust'}; "
+              f"robust corridor-strategy pairs left for both brands: {c['robust_pairs_without']}.", ""]  # fmt: skip
     L += ["## Job blocks that dominate a catchment", "",
           f"A block is flagged when it holds at least {res['flag_rule']['share']:.0%} of the jobs in some "
           f"candidate's 10-minute catchment and at least {res['flag_rule']['min_jobs']:,.0f} jobs (LODES 2024, "

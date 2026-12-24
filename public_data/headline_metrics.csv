@@ -1,0 +1,14 @@
+metric_id,value,unit,scenario,run_id,label,source_dates
+strategy_robust_pairs_starbucks,0,corridor-strategy pairs,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+opt_best_runs_modeled_dunkin,39,runs of 90,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+strategy_robust_pairs_dunkin,1,corridor-strategy pairs,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+strategy_robust_pairs_set_aside_total,0,corridor-strategy pairs,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+job_blocks_flagged,23,blocks,headline,r20261224T205626Z,observed,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+opt_robust_dunkin,0,corridors,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+job_blocks_flagged_jobs,142433,jobs,headline,r20261224T205626Z,observed,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+opt_best_runs_2020_dunkin,38,runs of 90,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+opt_best_runs_modeled_starbucks,20,runs of 90,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+job_candidates_dominated,181,candidates,headline,r20261224T205626Z,observed,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+opt_robust_starbucks,0,corridors,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+job_blocks_flagged_share,0.217807,share of Boston jobs,headline,r20261224T205626Z,observed,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21
+opt_best_runs_2020_starbucks,20,runs of 90,headline,r20261224T205626Z,modeled,N01 2026-12-23; S01 2026-12-24; S10 2023-01-24; S11 2026-12-24; S12 2026-12-24; S17 2026-10-14; S27 2023-08-21

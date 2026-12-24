@@ -1,0 +1,5 @@
+{
+  "run_id": "r20261224T204734Z",
+  "status": "failed",
+  "error": "ResourceInUseException('Resource In Use Error: connection has an unfinished result from execute(); call complete() or abort(), or fetch until a fetch returns no rows, before other work on this connection, or use a separate connection from cursor()')"
+}

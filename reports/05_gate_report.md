@@ -125,3 +125,43 @@ Tests: **260 passed**, 5 network tests deselected (`python -m pytest`); `ruff ch
 3. **The BU West jobs block** drives the jobs-weighted and sales leaders. A finer job placement (for example, campus buildings) would be a modeled redistribution and needs a decision.
 4. **Same-system checks.** Every call is the automated process's. The numbers are reproducible from the code and seed 20261223, but no person has reviewed them.
 5. **Massport feed and locators**: unchanged from Phase 2 (see `02_gate_report.md`).
+
+## Erratum (D69, D70, 24 Dec 2026, after the `phase-5` tag)
+
+Decided by the automated process, not human-reviewed (D51). Asked for in the user's v1 review; full tables in
+`reports/05_strategy.md`, the model cards and `reports/05_decision.md`.
+
+**D70, keep rules with a margin** (beat the baseline in at least 80% of 4,000 paired bootstrap
+resamples):
+
+| Model | Point result | Ahead in resamples | Was | Now |
+| --- | --- | ---: | --- | --- |
+| Survival, Cox vs Kaplan–Meier | 0.645 vs 0.618 | 81.2% | kept | **kept** (only just) |
+| Survival, forest vs Cox | 0.609 vs 0.645 | 16.8% | dropped | dropped |
+| Suitability, Dunkin' | 0.670 vs 0.498 | 98.7% | kept | **kept** |
+| Suitability, Starbucks | 0.731 vs 0.730 | 48.8% | kept by the letter of the rule | **tied, context only** |
+| Corridor types (no baseline) | median ARI 0.94 | 90% of 50 refits stable | kept | **kept** |
+
+Starbucks suitability scores stay on the evidence cards, labeled "tied, context only". No ranking,
+pick, pair or projection used them, so nothing else moves.
+
+**D69, post hoc per-strategy robustness.** D27's result is unchanged: no corridor reaches 63 of 90.
+Rerun within each residents/jobs weighting (13 of that weighting's 18 runs under each resident
+baseline), one corridor-strategy pair holds: Dunkin' at Braves Field Way under the mostly-jobs
+weighting (13 and 13 of 18). Starbucks has none. With only the BU West job block (17,908 jobs) set
+aside, Braves Field Way leaves every top three and no pair holds.
+
+**D69, job-block concentration on every candidate.** 23 blocks hold at least half of some candidate's
+10-minute jobs and at least 1,000 jobs (142,433 jobs, 21.8% of Boston's; 181 of 1,734 candidates).
+With them set aside (placement unknown):
+- the Dunkin' base pick stays first;
+- the Starbucks base pick (K-0801948000) falls to rank 64, and Camden Street (K-0901063000) leads;
+- the top projected-sales site (K-2100404000, BU West) falls to rank 173 of 200 for Dunkin' and 190
+  for Starbucks (Spearman of the P50s 0.57 and 0.56);
+- the full D27 grid still finds no robust corridor (best 21 and 14 of 90).
+
+The tagged Phase 5 tables are unchanged: `opt_runs`, `opt_robust`, `proj_sales` and the prediction
+tables were compared row by row after the optimizer was refactored. The new tables are
+`opt_strategy_robust`, `opt_runs_set_aside`, `opt_robust_set_aside`, `diag_job_block`,
+`diag_candidate_jobs`, `diag_rank_set_aside` and `proj_sales_set_aside`. Runs: `r20261224T202811Z`,
+then a rerun of `strategy` that adds the single-block check.

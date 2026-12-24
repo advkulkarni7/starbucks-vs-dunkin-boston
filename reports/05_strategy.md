@@ -1,6 +1,6 @@
 # Post hoc: robustness per strategy, and the job-block test (D69)
 
-Run `r20261224T202811Z`. Decided by the automated process, not human-reviewed (D51). **Post hoc**: this analysis was asked for after the D27 result was seen. D27 stands exactly as reported: no corridor is in the top three in 63 of 90 runs under each resident baseline, and the D31 shortlist stays empty. Scores are **modeled**; sales are **projected**.
+Run `r20261224T204734Z`. Decided by the automated process, not human-reviewed (D51). **Post hoc**: this analysis was asked for after the D27 result was seen. D27 stands exactly as reported: no corridor is in the top three in 63 of 90 runs under each resident baseline, and the D31 shortlist stays empty. Scores are **modeled**; sales are **projected**.
 
 The residents/jobs weighting (alpha) is a strategy the director chooses, so each alpha's own 18 runs (3 walk limits x 3 speeds x 2 venue sets) get the same 70% bar: robust = top three in at least 13 of 18 runs under the 2020 residents and under the modeled current residents.
 
@@ -27,6 +27,8 @@ Robust corridor-strategy pairs: 1 with all blocks, 0 with the flagged blocks set
 | jobs only (0) | none | Northampton Street #2 (6 and 6 of 18) | none | Northampton Street #2 (5 and 5 of 18) |
 
 Robust corridor-strategy pairs: 0 with all blocks, 0 with the flagged blocks set aside.
+
+**One block at a time.** Braves Field Way #1 (Dunkin, alpha 0.25) with only its largest job block set aside (250250008071004, 17,908 jobs): 0 and 0 of 18 runs → not robust; robust corridor-strategy pairs left for both brands: 0.
 
 ## Job blocks that dominate a catchment
 

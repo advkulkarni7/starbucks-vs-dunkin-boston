@@ -27,6 +27,9 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 "src/coffee/models/*.py" = ["E501"]
 "src/coffee/scenarios/*.py" = ["E501"]
 "src/coffee/export/*.py" = ["E501"]
+# v1 review (D71, D72): release scripts and their tests carry long command lines
+"scripts/*.py" = ["E501"]
+"tests/test_release.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

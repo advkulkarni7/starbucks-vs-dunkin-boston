@@ -47,10 +47,24 @@ HEADLINE = [  # metric IDs the dashboard prints (D71); each must be in report_me
 DESCRIPTIONS: dict[str, dict[str, str]] = {}
 
 
+def _iso(v) -> str:
+    """A source date as YYYY-MM-DD: manifests hold ISO stamps and HTTP Last-Modified strings."""
+    from email.utils import parsedate_to_datetime
+
+    s = str(v)
+    try:
+        return pd.Timestamp(s).strftime("%Y-%m-%d")
+    except (ValueError, TypeError):
+        try:
+            return parsedate_to_datetime(s).strftime("%Y-%m-%d")
+        except (TypeError, ValueError):
+            return s
+
+
 def source_dates(con) -> dict[str, str]:
-    df = con.execute("""SELECT source_id, MAX(coalesce(source_date, fetched_utc)) AS d
+    df = con.execute("""SELECT source_id, list(coalesce(source_date, fetched_utc)) AS d
                         FROM source_manifest WHERE status = 'accepted' GROUP BY 1""").df()
-    return dict(zip(df["source_id"], df["d"].astype(str), strict=True))
+    return {sid: max(_iso(x) for x in ds) for sid, ds in zip(df["source_id"], df["d"], strict=True)}
 
 
 def _write(name: str, df: pd.DataFrame, label, metric_id: str, scenario: str, dates: dict,

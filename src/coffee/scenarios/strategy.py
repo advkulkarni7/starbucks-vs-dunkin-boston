@@ -172,6 +172,21 @@ def run(con, run_id: str) -> dict:
                                               & (lab["label"] == "robust")).sum())  # fmt: skip
         res[b]["robust_any_alpha_set_aside"] = int(((lab["brand"] == b) & (lab["jobs"] == LABEL_SET_ASIDE)
                                                     & (lab["label"] == "robust")).sum())  # fmt: skip
+    # each robust corridor-strategy pair: does it survive with only its own largest job block set aside?
+    checks = []
+    for r in lab[(lab["jobs"] == LABEL_ALL) & (lab["label"] == "robust")].itertuples():
+        ids = rk.loc[(rk["brand"] == r.brand) & (rk["corridor_id"] == r.corridor_id), "candidate_id"]
+        cc = cand[cand["candidate_id"].isin(ids)].sort_values("jobs_10min", ascending=False)
+        blk = cc["top_block"].iloc[0]
+        one = strategy_labels(O.grid(catch, mart, rk, set_aside_jobs(mart, {blk})))
+        hit = one[(one["brand"] == r.brand) & (one["alpha"] == r.alpha) & (one["corridor_id"] == r.corridor_id)]
+        checks.append({"brand": r.brand, "alpha": float(r.alpha), "corridor_id": r.corridor_id, "block": blk,
+                       "block_jobs": float(mart.loc[mart["geoid20"] == blk, "jobs"].sum()),
+                       "runs_2020_without": int(hit["runs_2020"].iloc[0]) if len(hit) else 0,
+                       "runs_modeled_without": int(hit["runs_modeled"].iloc[0]) if len(hit) else 0,
+                       "still_robust": bool(len(hit) and hit["label"].iloc[0] == "robust"),
+                       "robust_pairs_without": int((one["label"] == "robust").sum())})  # fmt: skip
+    res["single_block_check"] = checks
     blocks["flagged"] = True
     for name, df in (("opt_strategy_robust", lab), ("opt_robust_set_aside", d27_u),
                      ("opt_runs_set_aside", runs_u), ("diag_job_block", blocks),

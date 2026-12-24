@@ -20,7 +20,8 @@ DOCS = ["reports/06_memo.md", "reports/06_resume_bullets.md", "docs/walkthrough_
         "docs/technical_appendix.md", "README.md", "tableau/dashboard_spec.md"]  # fmt: skip
 NUM = re.compile(r"(?<![\w.\-/#`$:])\$?\d[\d,]*(?:\.\d+)?(?:%|M)?(?![\w/])")
 SETTINGS = {"0", "1", "2", "3", "4", "5", "6", "7", "10", "15", "20", "60", "63", "80", "90", "96", "100", "150", "180", "400",
-            "800", "2018", "2020", "2024", "2030", "10,000"}  # fmt: skip
+            "800", "2018", "2020", "2024", "2030", "10,000",
+            "13", "18", "200", "4,000", "1,000", "50%", "70%", "80%"}  # fmt: skip  [D69, D70 settings]
 ROW = re.compile(
     r"^\| (?P<shown>[^|]+) \| `(?P<mid>[^`]+)` \| (?P<fmt>\w+) \| (?P<label>[^|]+) \| `(?P<run>[^`]+)` \|$"
 )
