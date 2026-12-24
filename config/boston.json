@@ -1,0 +1,473 @@
+{
+  "version": "2026-12-23",
+  "project": {
+    "name": "Boston's Morning Coffee Run",
+    "city": "Boston",
+    "brands": ["Dunkin'", "Starbucks"],
+    "seed": 20261223,
+    "crs_analysis": "EPSG:26986",
+    "crs_exchange": "EPSG:4326",
+    "timezone": "America/New_York",
+    "user_agent": "coffee-pipeline/0.1",
+    "raw_dir": "data/raw",
+    "database": "data/marts/coffee.duckdb"
+  },
+  "sources": [
+    {
+      "id": "S01", "name": "Boston active food licenses (Analyze Boston)", "tier": "core", "phases": [1, 2],
+      "vintage": "Live; snapshot in Phase 1", "used_for": "Brand lists, license audit, competitor leads",
+      "phase1": "download",
+      "access": {"method": "ckan", "base": "https://data.boston.gov",
+                 "resources": [
+                   {"resource_id": "f1e13724-284d-478c-b8bc-ef042aa5b70b", "label": "licenses", "expect": "csv"},
+                   {"resource_id": "6dd036ea-cc30-4c30-9a07-efb5fa425d6b", "label": "dictionary", "expect": "xlsx"}]},
+      "license_note": "Open Data Commons PDDL (Analyze Boston)", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "N01", "name": "Boston food establishment inspections, including inactive licenses", "tier": "required", "phases": [1, 2, 5],
+      "vintage": "History to date; coverage confirmed in Phase 1", "used_for": "Store openings and closures for the survival model; history start for left truncation [D21]",
+      "phase1": "download",
+      "access": {"method": "ckan", "base": "https://data.boston.gov",
+                 "resources": [
+                   {"resource_id": "4582bec6-2b4f-4f9e-bc55-cbaa73117f4c", "label": "inspections", "expect": "csv"},
+                   {"resource_id": "a1d30fd7-6b66-485a-8c05-00318634c012", "label": "dictionary", "expect": "xlsx"}]},
+      "license_note": "Open Data Commons PDDL (Analyze Boston)", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S02", "name": "Overture Maps Places", "tier": "core", "phases": [2],
+      "vintage": "Release 2026-12-16.0; older releases if still hosted", "used_for": "Missed outlets, competitors, closure cross-check",
+      "phase1": "download",
+      "access": {"method": "overture", "release": "2026-12-16.0", "older_release": "2026-11-18.0",
+                 "s3_path": "s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*", "s3_region": "us-west-2",
+                 "boundary_source": "S08", "buffer_m": 4000},
+      "license_note": "Overture places: CDLA Permissive 2.0; keep source-specific credits (docs.overturemaps.org/attribution)", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S03", "name": "Dunkin' store locator", "tier": "core", "phases": [2, 5],
+      "vintage": "Manual, dated checks", "used_for": "Outlet verification, posted hours",
+      "phase1": "manual",
+      "access": {"method": "manual", "url": "https://www.dunkindonuts.com/locations/us/ma/boston/",
+                 "instructions": "Manual, dated checks only (outlet_review and posted_hours forms). No bulk copies."},
+      "license_note": "Proprietary locator: manual dated observations only", "confirmed": null
+    },
+    {
+      "id": "S04", "name": "Starbucks store locator", "tier": "core", "phases": [2, 5],
+      "vintage": "Manual, dated checks", "used_for": "Outlet verification, posted hours",
+      "phase1": "manual",
+      "access": {"method": "manual", "url": "https://www.starbucks.com/store-locator",
+                 "instructions": "Manual, dated checks only (outlet_review and posted_hours forms). No bulk copies."},
+      "license_note": "Proprietary locator: manual dated observations only", "confirmed": null
+    },
+    {
+      "id": "S05", "name": "MassGIS address points", "tier": "core", "phases": [2],
+      "vintage": "Current release", "used_for": "Recover missing coordinates",
+      "phase1": "download",
+      "access": {"method": "http", "files": [
+        {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/gdbs/MassGIS_AddressPoints.zip", "name": "MassGIS_AddressPoints.zip", "expect": "zip"}]},
+      "notes": "mass.gov pages refuse automated requests; the MassGIS public download bucket serves the file.",
+      "license_note": "MassGIS: public, attribution required", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S06", "name": "Massport Logan terminal maps", "tier": "core", "phases": [2],
+      "vintage": "Manual, dated checks", "used_for": "Terminal, gate and security side",
+      "phase1": "manual",
+      "access": {"method": "manual", "url": "https://maps.massport.com/",
+                 "instructions": "Record terminal, concourse, gate, security side and level with the check date."},
+      "license_note": "Manual dated observations only", "confirmed": null
+    },
+    {
+      "id": "S07", "name": "Boston street address management (SAM)", "tier": "optional", "phases": [2],
+      "vintage": "Manual lookups", "used_for": "Address exceptions",
+      "phase1": "later", "disables": "Address-exception lookups (manual fallback: MassGIS address points)",
+      "access": {"method": "manual", "url": "https://sam.boston.gov/", "instructions": "Manual lookups for ambiguous addresses."},
+      "license_note": "City lookup tool; manual use", "confirmed": null
+    },
+    {
+      "id": "S08", "name": "Boston city boundary", "tier": "core", "phases": [1],
+      "vintage": "Snapshot", "used_for": "City membership of outlets and candidates",
+      "phase1": "download",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "water_included", "url": "https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/Boston_Outline/FeatureServer/0", "out_fields": "*"},
+        {"label": "water_excluded", "url": "https://gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/9", "out_fields": "*"}]},
+      "notes": "The playbook endpoint (CityServices/COBBoundary/MapServer/0) no longer exists. Analyze Boston lists these two layers; water_included is the municipal polygon used for membership.",
+      "license_note": "City of Boston open data (PDDL)", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S09", "name": "Boston planning neighborhoods", "tier": "core", "phases": [1],
+      "vintage": "Snapshot", "used_for": "Summaries, cross-validation folds",
+      "phase1": "download",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "neighborhoods", "url": "https://gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5", "out_fields": "*"}]},
+      "license_note": "City of Boston / BPDA open data", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S10", "name": "MassGIS 2020 Census blocks (POP20, HOUSING20)", "tier": "core", "phases": [1, 4],
+      "vintage": "2020", "used_for": "Resident baseline, origins, population-model target",
+      "phase1": "download",
+      "access": {"method": "http", "files": [
+        {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/census2020/CENSUS2020_BLK_BG_TRCT.zip", "name": "CENSUS2020_BLK_BG_TRCT.zip", "expect": "zip"}]},
+      "license_note": "MassGIS (Census 2020): public, attribution required", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "N02", "name": "2020 Census P.L. 94-171 table P5 (group quarters)", "tier": "required", "phases": [4],
+      "vintage": "2020", "used_for": "Separate group quarters from household population",
+      "phase1": "check",
+      "access": {"method": "http", "files": [
+        {"url": "https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Massachusetts/ma2020.pl.zip", "name": "ma2020.pl.zip", "expect": "zip"}]},
+      "license_note": "U.S. Census Bureau: public domain", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "N09", "name": "2010 Census blocks and the Census 2010-2020 block relationship file", "tier": "optional", "phases": [1, 4, 5],
+      "vintage": "2010", "used_for": "Population backtest [D19]; nearest-Census residents for survival features [D20]",
+      "phase1": "check", "disables": "The 2010-to-2020 population backtest (baseline B is then reported side by side) and 2010 residents for survival features",
+      "access": {"method": "http", "files": [
+        {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/census2010/CENSUS2010_BLK_BG_TRCT_SHP.zip", "name": "CENSUS2010_BLK_BG_TRCT_SHP.zip", "expect": "zip"},
+        {"url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/t10t20/TAB2010_TAB2020_ST25.zip", "name": "TAB2010_TAB2020_ST25.zip", "expect": "zip"}]},
+      "license_note": "MassGIS and U.S. Census Bureau: public", "confirmed": "2026-12-23", "decisions": ["D19", "D20"]
+    },
+    {
+      "id": "S11", "name": "OpenStreetMap Massachusetts extract (Geofabrik)", "tier": "core", "phases": [3],
+      "vintage": "Frozen at download", "used_for": "Walking graph, entrances, cafe tags",
+      "phase1": "download",
+      "access": {"method": "http", "files": [
+        {"url": "https://download.geofabrik.de/north-america/us/massachusetts-latest.osm.pbf", "name": "massachusetts.osm.pbf", "expect": "pbf",
+         "md5_url": "https://download.geofabrik.de/north-america/us/massachusetts/massachusetts-latest.osm.pbf.md5"}]},
+      "license_note": "OpenStreetMap contributors, ODbL 1.0; attribution required", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S12", "name": "Boston FY26 parcels", "tier": "core", "phases": [5],
+      "vintage": "Assessed 1 Jan 2025", "used_for": "Candidate frontages",
+      "phase1": "download",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "parcels_fy26", "url": "https://gis.bostonplans.org/hosting/rest/services/FY26_Parcels_Detailed/FeatureServer/0",
+         "out_fields": ["PID", "GIS_ID", "BLDG_SEQ", "LU", "LU_DESC", "LUC", "BLDG_TYPE", "FULL_ADDRESS"]}]},
+      "notes": "Only the listed fields are requested, so owner names are never downloaded. Service caps responses at 2,000 features.",
+      "license_note": "City of Boston / BPDA open data; owner names never exported", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "N03", "name": "Boston property assessment, FY21 and FY26; FY11 for the backtest", "tier": "required", "phases": [4],
+      "vintage": "Assessed 1 Jan 2020 and 1 Jan 2025 (1 Jan 2010 for FY11)", "used_for": "Population-model features; 2010-to-2020 backtest [D19]",
+      "phase1": "download",
+      "access": {"method": "ckan", "base": "https://data.boston.gov",
+                 "resources": [
+                   {"resource_id": "c4b7331e-e213-45a5-adda-052e4dd31d41", "label": "FY21", "expect": "csv"},
+                   {"resource_id": "ee73430d-96c0-423e-ad21-c4cfb54c8961", "label": "FY26", "expect": "csv"},
+                   {"resource_id": "110e8ded-d7cd-40d2-a72c-e4f3c7e9c541", "label": "FY11", "expect": "csv"}]},
+      "notes": "Owner-name columns stay in restricted staging and never reach public_data.",
+      "license_note": "Open Data Commons PDDL (Analyze Boston)", "confirmed": "2026-12-23", "decisions": ["D19"]
+    },
+    {
+      "id": "S13", "name": "Boston zoning subdistricts", "tier": "core", "phases": [5],
+      "vintage": "Snapshot", "used_for": "Candidate flags",
+      "phase1": "download",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "zoning_subdistricts", "url": "https://gis.bostonplans.org/hosting/rest/services/Zoning_Subdistricts_Data/FeatureServer/0", "out_fields": "*"}]},
+      "license_note": "City of Boston / BPDA open data", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S14", "name": "Boston Main Street districts", "tier": "optional", "phases": [5],
+      "vintage": "Snapshot", "used_for": "Corridor labels",
+      "phase1": "later", "disables": "Main Street corridor labels",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "main_streets", "url": "https://gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/0", "out_fields": "*"}]},
+      "license_note": "City of Boston open data", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S15", "name": "Boston sidewalk inventory", "tier": "optional", "phases": [3, 4],
+      "vintage": "Update date checked", "used_for": "Route checks, foot-traffic feature",
+      "phase1": "later", "disables": "Sidewalk-width feature and sidewalk route checks",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "sidewalks", "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/0", "out_fields": "*"}]},
+      "license_note": "City of Boston open data", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S16", "name": "MassGIS municipalities", "tier": "optional", "phases": [4],
+      "vintage": "Latest", "used_for": "Naming cross-border stores",
+      "phase1": "later", "disables": "Naming the municipality of cross-border stores",
+      "access": {"method": "http", "files": [
+        {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip", "name": "townssurvey_shp.zip", "expect": "zip"}]},
+      "license_note": "MassGIS: public, attribution required", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "N04", "name": "MassGIS statewide orthoimagery", "tier": "optional", "phases": [2, 5],
+      "vintage": "Latest release", "used_for": "Entrance and frontage review in QGIS",
+      "phase1": "later", "disables": "Imagery-based entrance and frontage review",
+      "access": {"method": "manual", "url": "https://www.mass.gov/info-details/massgis-data-orthoimagery",
+                 "instructions": "Add the MassGIS imagery tile service in QGIS (Phase 2). Not downloaded."},
+      "license_note": "MassGIS: public, attribution required", "confirmed": null
+    },
+    {
+      "id": "S35", "name": "Boston coastal flood resilience overlay", "tier": "optional", "phases": [5],
+      "vintage": "Effective vintage", "used_for": "Candidate due-diligence flag",
+      "phase1": "later", "disables": "Coastal flood due-diligence flag",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "coastal_flood_overlay", "url": "https://gis.bostonplans.org/hosting/rest/services/Coastal_Flood_Resilience_Overlay_District/FeatureServer/0", "out_fields": "*"}]},
+      "license_note": "City of Boston / BPDA open data", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S17", "name": "LODES workplace jobs (WAC, primary jobs)", "tier": "core", "phases": [1, 4, 5],
+      "vintage": "2024, version 8.5; earlier LODES8 years as published [D20]", "used_for": "Jobs weight, ML features; opening-year jobs for survival [D20]",
+      "phase1": "download",
+      "access": {"method": "lodes", "base": "https://lehd.ces.census.gov/data/lodes/LODES8/ma/wac/",
+                 "file_pattern": "ma_wac_S000_JT01_{year}.csv.gz", "years": [2024], "available_years_from": 2002},
+      "license_note": "U.S. Census Bureau LEHD: public domain", "confirmed": "2026-12-23", "decisions": ["D20"]
+    },
+    {
+      "id": "S18", "name": "LODES geographic crosswalk", "tier": "core", "phases": [1],
+      "vintage": "Matches the LODES release", "used_for": "Job reconciliation",
+      "phase1": "download",
+      "access": {"method": "http", "files": [
+        {"url": "https://lehd.ces.census.gov/data/lodes/LODES8/ma/ma_xwalk.csv.gz", "name": "ma_xwalk.csv.gz", "expect": "gzip",
+         "sha256_url": "https://lehd.ces.census.gov/data/lodes/LODES8/ma/ma_xwalk.csv.sha256sum"}]},
+      "license_note": "U.S. Census Bureau LEHD: public domain", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S19", "name": "ACS 5-year detailed tables", "tier": "required", "phases": [4, 5],
+      "vintage": "2020-2024; 2021-2025 due 21 Jan 2027; earlier 5-year releases for survival features [D20]",
+      "used_for": "Household size, occupancy, renters, cars, clustering features; B08301 transit-commuting share for the Huff pass-by occasion [D22]",
+      "phase1": "download",
+      "access": {"method": "census_api", "base": "https://api.census.gov/data", "dataset": "acs/acs5", "year": 2024,
+                 "groups": ["B08301"], "for": "tract:*", "in": "state:25 county:025", "available_years_from": 2009,
+                 "summary_file": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/"},
+      "notes": "Phase 1 fetches one table (B08301, Suffolk County tracts) keyless to prove access; full pulls come in Phase 4.",
+      "license_note": "U.S. Census Bureau: public domain", "confirmed": "2026-12-23", "decisions": ["D20", "D22"]
+    },
+    {
+      "id": "N05", "name": "Census Bureau city population estimate", "tier": "required", "phases": [4],
+      "vintage": "Latest vintage (Vintage 2025)", "used_for": "Check on the population model",
+      "phase1": "check",
+      "access": {"method": "http", "files": [
+        {"url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv", "name": "sub-est2025.csv", "expect": "csv"}]},
+      "license_note": "U.S. Census Bureau: public domain", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S20", "name": "LODES employed residents (RAC)", "tier": "optional", "phases": [4],
+      "vintage": "2024", "used_for": "Comparison of where workers live",
+      "phase1": "later", "disables": "Residence-versus-workplace comparison",
+      "access": {"method": "lodes", "base": "https://lehd.ces.census.gov/data/lodes/LODES8/ma/rac/",
+                 "file_pattern": "ma_rac_S000_JT01_{year}.csv.gz", "years": [2024]},
+      "license_note": "U.S. Census Bureau LEHD: public domain", "confirmed": null
+    },
+    {
+      "id": "S23", "name": "MBTA GTFS schedules (archive)", "tier": "core", "phases": [3, 4, 5],
+      "vintage": "Version matched to the 2025 data; archived versions for opening-year entrances [D20]",
+      "used_for": "Station entrances; opening-year entrances for survival where archived [D20]",
+      "phase1": "download",
+      "access": {"method": "gtfs_archive", "index_url": "https://cdn.mbta.com/archive/archived_feeds.txt", "reference_date": "2025-10-01"},
+      "notes": "The MBTA archive index lists every published feed version back to 2009. Phase 1 pins the version in effect on the reference date (fall 2025, matching the bus season).",
+      "license_note": "MassDOT/MBTA developer license; attribution", "confirmed": "2026-12-23", "decisions": ["D20"]
+    },
+    {
+      "id": "S24", "name": "MBTA historic faregate entries", "tier": "required", "phases": [4, 5],
+      "vintage": "Calendar 2025", "used_for": "Weekday 7-9 a.m. station entries: foot-traffic feature only [D23]; Huff attractiveness input [D22]",
+      "phase1": "download",
+      "access": {"method": "http", "files": [
+        {"url": "https://www.arcgis.com/sharing/rest/content/items/7859894afb5641ce91a2bb03599fdf5b/data", "name": "GSE_by_year.zip", "expect": "zip"}]},
+      "license_note": "MassDOT/MBTA open data", "confirmed": "2026-12-23", "decisions": ["D22", "D23"]
+    },
+    {
+      "id": "S26", "name": "MBTA bus ridership", "tier": "required", "phases": [4],
+      "vintage": "Fall 2025", "used_for": "Bus boardings feature",
+      "phase1": "later",
+      "access": {"method": "http", "files": [
+        {"url": "https://www.arcgis.com/sharing/rest/content/items/8daf4a33925a4df59183f860826d29ee/data", "name": "bus_ridership.zip", "expect": "zip"}]},
+      "license_note": "MassDOT/MBTA open data", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S27", "name": "Boston Region MPO pedestrian counts", "tier": "required", "phases": [1, 4],
+      "vintage": "Varies by location and year; recent years only, excluding 2020-2021, or count year as a feature [D24]",
+      "used_for": "The only foot-traffic label [D23]",
+      "phase1": "download",
+      "access": {"method": "http", "files": [
+        {"url": "https://www.ctps.org/geoserver/www/apps/bp-counts-app-01262024/data/csv/bp_counts.csv", "name": "bp_counts.csv", "expect": "csv"},
+        {"url": "https://www.ctps.org/geoserver/www/apps/bp-counts-app-01262024/data/json/ctps_bp_count_locations_pt.geo.json", "name": "ctps_bp_count_locations_pt.geo.json", "expect": "json"}]},
+      "notes": "The counts app (www.ctps.org/bike-ped-counts-app) loads these two files.",
+      "license_note": "Boston Region MPO (CTPS) public data", "confirmed": "2026-12-23", "decisions": ["D23", "D24"]
+    },
+    {
+      "id": "S31", "name": "Boston Article 80 development projects", "tier": "required", "phases": [4, 5],
+      "vintage": "Snapshot", "used_for": "Completed-housing check; pipeline for the growth projection",
+      "phase1": "later",
+      "access": {"method": "arcgis", "layers": [
+        {"label": "article80", "url": "https://gis.bostonplans.org/hosting/rest/services/Hosted/A80_project_points_display/FeatureServer/0", "out_fields": "*"}]},
+      "license_note": "City of Boston / BPDA open data", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S32", "name": "MassGIS colleges and universities", "tier": "optional", "phases": [4, 5],
+      "vintage": "Metadata date", "used_for": "Features, campus checks",
+      "phase1": "later", "disables": "College proximity feature and campus checks",
+      "access": {"method": "http", "files": [
+        {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/colleges.zip", "name": "colleges.zip", "expect": "zip"}]},
+      "license_note": "MassGIS: public, attribution required", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S34", "name": "MassGIS hospitals", "tier": "optional", "phases": [4, 5],
+      "vintage": "Metadata date", "used_for": "Features, Longwood case",
+      "phase1": "later", "disables": "Hospital proximity feature and the Longwood host list",
+      "access": {"method": "http", "files": [
+        {"url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/hospitals.zip", "name": "hospitals.zip", "expect": "zip"}]},
+      "license_note": "MassGIS: public, attribution required", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "S39", "name": "Dunkin' iced coffee menu page, plus your price checks", "tier": "required", "phases": [5],
+      "vintage": "Dated observations", "used_for": "Average ticket, price study",
+      "phase1": "manual",
+      "access": {"method": "manual", "url": "https://www.dunkindonuts.com/menu/categories/iced-coffee-cold-brew-espresso/coffee/original-blend-iced-coffee/",
+                 "instructions": "Product reference only; prices come from dated price_check observations."},
+      "license_note": "Proprietary menu: reference and manual observations only", "confirmed": null
+    },
+    {
+      "id": "S40", "name": "Starbucks iced coffee menu page, plus your price checks", "tier": "required", "phases": [5],
+      "vintage": "Dated observations", "used_for": "Average ticket, price study",
+      "phase1": "manual",
+      "access": {"method": "manual", "url": "https://www.starbucks.com/menu/product/2123863/iced",
+                 "instructions": "Product reference only; prices come from dated price_check observations."},
+      "license_note": "Proprietary menu: reference and manual observations only", "confirmed": null
+    },
+    {
+      "id": "N06", "name": "Starbucks annual report (Form 10-K)", "tier": "required", "phases": [5],
+      "vintage": "Latest fiscal year (FY2026, ended 27 Sep 2026; filed 12 Nov 2026)", "used_for": "Average store revenue benchmark",
+      "phase1": "check",
+      "access": {"method": "http", "files": [
+        {"url": "https://www.sec.gov/Archives/edgar/data/829224/000082922426000162/sbux-20260927.htm", "name": "sbux-20260927.htm", "expect": "html"}],
+        "index_url": "https://data.sec.gov/submissions/CIK0000829224.json"},
+      "license_note": "SEC EDGAR public filing", "confirmed": "2026-12-23"
+    },
+    {
+      "id": "N07", "name": "Dunkin' franchise disclosure document, Item 19", "tier": "optional", "phases": [5],
+      "vintage": "Latest, if publicly obtainable", "used_for": "Sales benchmark",
+      "phase1": "check", "disables": "The Dunkin' sales benchmark (projection falls back to a relative index for Dunkin')",
+      "access": {"method": "manual", "url": "https://www.dfi.wi.gov/Pages/BusinessServices/Franchises/Default.aspx",
+                 "instructions": "Search public state franchise registries (Wisconsin DFI, California DFPI, Minnesota CARDS) for the current Dunkin' FDD and record whether Item 19 is published."},
+      "license_note": "Public regulatory filing, if obtainable", "confirmed": null
+    },
+    {
+      "id": "N08", "name": "National Coffee Association published data summaries", "tier": "optional", "phases": [5],
+      "vintage": "Latest", "used_for": "Purchase-rate assumption range",
+      "phase1": "check", "disables": "The published purchase-rate range (occasion probabilities then rest on stated assumptions only)",
+      "access": {"method": "manual", "url": "https://www.ncausa.org/",
+                 "instructions": "Record publicly released summary figures (press releases) with dates; the full report is paywalled."},
+      "license_note": "Published summaries only; full report not copied", "confirmed": null
+    },
+    {
+      "id": "S37", "name": "Open Streets and Open Newbury dates", "tier": "phase7", "phases": [7],
+      "vintage": "2025", "used_for": "Back Bay/Newbury comparison",
+      "phase1": "later",
+      "access": {"method": "manual", "url": "https://content.boston.gov/news/mayor-wu-announces-2025-open-streets-and-open-newbury-events",
+                 "instructions": "Verify which dates actually happened (Phase 7)."},
+      "license_note": "City of Boston announcement", "confirmed": null
+    },
+    {
+      "id": "S38", "name": "NOAA Boston Logan daily weather", "tier": "phase7", "phases": [7],
+      "vintage": "Daily", "used_for": "Weather matching",
+      "phase1": "later",
+      "access": {"method": "manual", "url": "https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND%3AUSW00014739/detail",
+                 "instructions": "GHCN daily, station USW00014739 (Phase 7)."},
+      "license_note": "NOAA: public domain", "confirmed": null
+    }
+  ],
+  "settings": {
+    "walking_speed_m_per_min": {"value": {"base": 80, "sensitivity": [60, 96]}, "origin": "Playbook"},
+    "walk_thresholds_s": {"value": {"thresholds": [300, 600, 900], "cache_to": 1200}, "origin": "Playbook"},
+    "routing_buffer_km": {"value": {"primary": 2.5, "check": 4.0, "city_only_diagnostic": true}, "origin": "Playbook"},
+    "snap_limits_m": {"value": {"flag_over": 50, "quarantine_over": 100}, "origin": "Playbook"},
+    "merge_candidates_m": {"value": {"same_brand_within": 75, "merge_on_distance_alone": false}, "origin": "Playbook"},
+    "candidate_spacing_m": {"value": {"base": 100, "test": 50}, "origin": "Playbook"},
+    "strategy_weights_alpha": {"value": [1.0, 0.75, 0.5, 0.25, 0.0], "origin": "Playbook"},
+    "equal_footprint": {"value": {"draws": 1000, "seed": 20261223}, "origin": "Playbook"},
+    "detour_budgets_min": {"value": {"budgets": [1, 2, 3, 5], "service_time_shown_separately": [0, 2, 5]}, "origin": "Playbook"},
+    "station_eligibility_min": {"value": 15, "origin": "Playbook"},
+    "tie_band_s": {"value": 60, "origin": "Playbook"},
+    "robust_label": {"value": {"top_k": 3, "min_runs": 63, "of_runs": 90, "per_resident_baseline": true}, "origin": "Playbook; D27"},
+    "shortlist_rule": {"value": {
+      "both_baselines": "shortlist",
+      "modeled_only": "eligible if the population model met its keep rule; recommend only after a field check confirms the housing change; label baseline-sensitive",
+      "census_2020_only": "reserve at most, unless the population model was dropped",
+      "population_model_dropped": "the 2020 baseline decides alone"}, "origin": "D31"},
+    "transit_window": {"value": {"start": "06:30", "end": "09:30", "days": "weekdays", "timezone": "America/New_York", "min_valid_weekdays_per_month": 10}, "origin": "Playbook"},
+    "hour_snapshots": {"value": ["Tue 06:30", "Tue 07:30", "Tue 12:30", "Tue 17:30", "Sat 09:30", "Sun 08:30"], "origin": "Playbook"},
+    "earlier_opening_window": {"value": {"window": "the hour before each store's verified opening", "step_min": 15}, "origin": "D28"},
+    "foot_traffic_station_feature": {"value": {"start": "07:00", "end": "09:00", "half_hour_slots": 4}, "origin": "D23"},
+    "foot_traffic_count_years": {"value": {"exclude_years": [2020, 2021], "alternative": "count year as a feature", "choice": null}, "origin": "D24"},
+    "crossing_penalty_s": {"value": 15, "origin": "Playbook"},
+    "routing_target": {"value": {"min_share_reviewed_route_state": 0.98}, "origin": "Playbook"},
+    "cross_validation": {"value": {"folds": 5, "group": "neighborhood", "seed": 20261223}, "origin": "Proposed"},
+    "survival_horizons_years": {"value": [3, 5], "origin": "Proposed"},
+    "model_keep_thresholds": {"value": {"c_index_min": 0.60, "temporal_auc_min": 0.60, "beat_baseline": true}, "origin": "Proposed"},
+    "monte_carlo_draws": {"value": 10000, "origin": "Proposed"},
+    "relocation_rule": {"value": {"same_brand_within_m": 400, "within_months": 12}, "origin": "Proposed"},
+    "population_check": {"value": {"city_total_tolerance": 0.03}, "origin": "Proposed"},
+    "label_feasibility": {"value": {"min_closures": 50, "min_count_locations": 40}, "origin": "Proposed"}
+  },
+  "controls": {
+    "license_audit_2026_12_23": {
+      "source": "Playbook section 2: screen observation of the live table; no raw snapshot attached",
+      "table_rows": 3368,
+      "business_name_matches": {"dunkin": 107, "starbucks": 42, "both": 149},
+      "missing_both_coordinates": {"dunkin": 15, "starbucks": 3, "both": 18},
+      "coordinate_pairs_present": {"dunkin": 92, "starbucks": 39, "both": 131},
+      "distinct_address_strings": {"dunkin": 102, "starbucks": 37},
+      "terminal_or_logan_rows": {"dunkin": 11, "starbucks": 7, "both": 18},
+      "terminal_or_logan_missing_coordinates": {"dunkin": 5, "starbucks": 2, "both": 7},
+      "label": "107 / 42 / 18 = Dunkin' / Starbucks / missing coordinates [D29]"
+    },
+    "license_audit_earlier": {
+      "source": "Earlier check recorded in the playbook handoff; no raw export",
+      "business_name_matches": {"dunkin": 109, "starbucks": 44},
+      "missing_coordinates": {"both": 20}
+    },
+    "resident_control": {"boston_pop20": 675647, "source": "Census 2020 published count for Boston (playbook section 3)"}
+  },
+  "forms": {
+    "outlet_review": {"grain": "One dated evidence decision", "columns": [
+      ["review_id", "string"], ["date", "date"], ["source_id", "string"], ["source_record_id", "string"], ["outlet_id", "string"],
+      ["venue_id", "string"], ["brand", "string"], ["host", "string"], ["format", "string"], ["access_tier", "string"],
+      ["entrance_description", "string"], ["entrance_lat", "number"], ["entrance_lon", "number"], ["evidence_note", "string"],
+      ["decision", "string"], ["reason", "string"], ["review_method", "string"], ["confidence", "string"]]},
+    "posted_hours": {"grain": "One outlet, channel, weekday and interval", "columns": [
+      ["outlet_id", "string"], ["channel", "string"], ["weekday", "string"], ["open", "time"], ["close", "time"],
+      ["closes_next_day", "boolean"], ["valid_from", "date"], ["valid_to", "date"], ["host_limits", "string"],
+      ["source", "string"], ["observed_date", "date"]]},
+    "field_observation": {"grain": "One timed session at one screenline", "columns": [
+      ["session_id", "string"], ["location_id", "string"], ["screenline", "string"], ["direction", "string"], ["date", "date"],
+      ["start", "time"], ["end", "time"], ["count", "integer"], ["interruptions", "string"], ["weather", "string"],
+      ["events", "string"], ["construction", "string"], ["notes", "string"]]},
+    "price_check": {"grain": "One product at one outlet on one date", "columns": [
+      ["check_id", "string"], ["date", "date"], ["outlet_id", "string"], ["brand", "string"], ["channel", "string"],
+      ["product", "string"], ["size_name", "string"], ["listed_ounces", "number"], ["recipe", "string"],
+      ["pretax_price", "number"], ["promotion", "boolean"], ["available", "boolean"]]},
+    "site_review": {"grain": "One candidate review", "columns": [
+      ["review_id", "string"], ["candidate_id", "string"], ["corridor_id", "string"], ["date", "date"], ["frontage", "string"],
+      ["public_entrance", "string"], ["barriers", "string"], ["availability_signs", "string"], ["nearby_cafes", "string"],
+      ["zoning_questions", "string"], ["decision", "string"], ["next_test", "string"]]},
+    "privacy_rule": "Field forms record no faces, plates, names, device identifiers or individual movements."
+  },
+  "fixture": {
+    "note": "Fictional eight-origin fixture from the plan Appendix. Isolated from Boston results.",
+    "totals": {"residents": 450, "jobs": 370},
+    "already_served": {"residents": 50, "jobs": 115},
+    "origins": [
+      {"id": "O1", "reached_by": ["X"], "residents": 70, "jobs": 5, "already_served": false},
+      {"id": "O2", "reached_by": ["X", "Y"], "residents": 100, "jobs": 25, "already_served": false},
+      {"id": "O3", "reached_by": ["X", "Y"], "residents": 80, "jobs": 15, "already_served": false},
+      {"id": "O4", "reached_by": ["Y", "Z"], "residents": 60, "jobs": 80, "already_served": false},
+      {"id": "O5", "reached_by": ["Z"], "residents": 90, "jobs": 30, "already_served": false},
+      {"id": "O6", "reached_by": ["Z"], "residents": 0, "jobs": 100, "already_served": false},
+      {"id": "O7", "reached_by": ["X"], "residents": 30, "jobs": 35, "already_served": true},
+      {"id": "O8", "reached_by": [], "residents": 20, "jobs": 80, "already_served": true}
+    ],
+    "expected": [
+      {"selection": ["X"], "new_residents": 250, "new_jobs": 45},
+      {"selection": ["Y"], "new_residents": 240, "new_jobs": 120},
+      {"selection": ["Z"], "new_residents": 150, "new_jobs": 210},
+      {"selection": ["X", "Y"], "new_residents": 310, "new_jobs": 125},
+      {"selection": ["X", "Z"], "new_residents": 400, "new_jobs": 255},
+      {"selection": ["Y", "Z"], "new_residents": 330, "new_jobs": 250},
+      {"selection": ["X", "Y", "Z"], "new_residents": 400, "new_jobs": 255}
+    ],
+    "known_wrong": [
+      {"selection": ["X"], "new_residents": 280, "meaning": "already-served residents were counted"},
+      {"selection": ["X", "Y"], "new_residents": 490, "meaning": "the overlap was counted twice"}
+    ]
+  }
+}

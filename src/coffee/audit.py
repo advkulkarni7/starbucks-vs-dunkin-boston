@@ -19,11 +19,15 @@ def parse_steps(value: str) -> list[str]:
 
 
 def run(args) -> int:
+    from coffee.config import load_config
+
     config_path = Path(args.config)
     if not config_path.exists():
         print(f"config not found: {config_path}", file=sys.stderr)
         return 1
     steps = parse_steps(args.steps)
-    print(f"audit: config {config_path}; steps {', '.join(steps)}")
-    print("audit steps are added task by task in Phase 1; none is built yet.")
+    cfg = load_config(config_path)
+    print(f"audit: config {config_path} (version {cfg.version}, {len(cfg.sources)} sources)")
+    print(f"steps: {', '.join(steps)}")
+    print("audit steps are added task by task in Phase 1.")
     return 0
