@@ -1,0 +1,10 @@
+{
+  "run_id": "r20261224T084739Z",
+  "records": 884,
+  "missing": 0,
+  "waterfall_sums": true,
+  "qualified": {
+    "Dunkin": 65,
+    "Starbucks": 24
+  }
+}
