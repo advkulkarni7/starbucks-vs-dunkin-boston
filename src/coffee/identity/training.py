@@ -289,3 +289,26 @@ def d45_threshold(rows: list[dict], key: str) -> dict:
             break
     return {"agreeing_test_pairs": len(agree), "matches_among_them": sum(r["label"] == "match"
             for r in agree), "choice": best}  # fmt: skip
+
+
+def paired_bootstrap(
+    rows: list[dict], model_key: str = "lr_p", n: int = 4000, seed: int = SEED
+) -> dict:
+    """Share of paired resamples in which the model's F1 is higher, equal or lower than the
+    rule's (same resampled pairs for both)."""
+    rng = random.Random(seed)
+    y = [int(r["label"] == "match") for r in rows]
+    a = [int(r["rule_match"]) for r in rows]
+    b = [int((r[model_key] or 0) >= KEEP_THRESHOLD) for r in rows]
+    wins = ties = 0
+    for _ in range(n):
+        s = [rng.randrange(len(y)) for _ in y]
+        fa = metrics([y[i] for i in s], [a[i] for i in s])["f1"] or 0
+        fb = metrics([y[i] for i in s], [b[i] for i in s])["f1"] or 0
+        wins += fb > fa
+        ties += fb == fa
+    return {
+        "higher": round(wins / n, 3),
+        "tied": round(ties / n, 3),
+        "lower": round(1 - (wins + ties) / n, 3),
+    }

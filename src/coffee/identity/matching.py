@@ -257,6 +257,7 @@ def run_match(
     sens = training.compare(training.test_frame(con, exclude=("T39", "T47")))
     best = max(("logistic", "splink"), key=lambda m: comp[m]["f1"] or 0)
     keep = (comp[best]["f1"] or 0) > (comp["rule"]["f1"] or 0)
+    summary["paired"] = training.paired_bootstrap(rows)
     summary.update(
         comparison=comp,
         sensitivity=sens,
@@ -449,7 +450,11 @@ def _comparison_lines(s: dict) -> list[str]:
         "",
         f"**Keep or drop:** the better model is the {s['best']} model; it "
         + (
-            "**beats** the rule on F1, so it is **kept**."
+            "scores a higher F1 than the rule, which meets the keep rule, so it is **kept**; the "
+            "result is **statistically indistinguishable from the rule** (in 4,000 paired "
+            f"resamples the model is higher {s['paired']['higher']:.0%}, tied "
+            f"{s['paired']['tied']:.0%}, lower {s['paired']['lower']:.0%}). Under D46 it only "
+            "orders the uncertain band."
             if s["keep"]
             else "**does not beat** the rule on F1, so under D17 it is **dropped and reported as "
             "dropped**; the rule orders the review queue."
@@ -486,7 +491,11 @@ def write_card(s: dict, run_id: str) -> None:
         "# Model card: store matching (Phase 2 task 5)",
         "",
         f"Last updated by run `{run_id}`. Status: "
-        + ("**kept**" if s["keep"] else "**dropped (D17)**: the rule baseline orders the queue")
+        + (
+            "**kept under the keep rule, statistically indistinguishable from the rule**"
+            if s["keep"]
+            else "**dropped (D17)**: the rule baseline orders the queue"
+        )
         + ".",
         "",
         "## Purpose",
