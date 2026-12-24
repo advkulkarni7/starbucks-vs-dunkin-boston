@@ -1,6 +1,6 @@
 # Phase 1 vintage matrix
 
-Run `r20261224T015322Z`. One row per source in config/boston.json. “Status” is the Phase 1 outcome; release, publisher date and retrieval time come from source_manifest or source_check. The CSV twin is `reports/01_vintage_matrix.csv`.
+Run `r20261224T041452Z`. One row per source in config/boston.json. “Status” is the Phase 1 outcome; release, publisher date and retrieval time come from source_manifest or source_check. The CSV twin is `reports/01_vintage_matrix.csv`.
 
 | ID | Source | Tier | Phase 1 status | Release | Publisher date | Retrieved (UTC) | Pinned or live | Refresh plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Run `r20261224T015322Z`. One row per source in config/boston.json. “Status” 
 | S08 | Boston city boundary | core | loaded (2 file(s)) | — | 2024-05-01T14:01:03Z | 2026-12-24T01:36:40Z | live (snapshotted) | Snapshot at download; re-pull before the phase that uses it. |
 | S09 | Boston planning neighborhoods | core | loaded (1 file(s)) | — | 2026-01-21T18:01:28Z | 2026-12-24T01:36:41Z | live (snapshotted) | Snapshot at download; re-pull before the phase that uses it. |
 | S10 | MassGIS 2020 Census blocks (POP20, HOUSING20) | core | loaded (1 file(s)) | — | Tue, 24 Jan 2023 07:42:04 GMT | 2026-12-24T01:40:27Z | pinned | Fixed 2020 vintage; no refresh. |
-| N02 | 2020 Census P.L. 94-171 table P5 (group quarters) | required | available | — | Thu, 12 Aug 2021 17:19:00 GMT | 2026-12-24T01:40:28Z | pinned | Fixed 2020 vintage; no refresh. |
+| N02 | 2020 Census P.L. 94-171 table P5 (group quarters) | required | loaded (1 file(s)) | — | Thu, 12 Aug 2021 17:19:00 GMT | 2026-12-24T04:11:01Z | pinned | Fixed 2020 vintage; no refresh. |
 | N09 | 2010 Census blocks and the Census 2010-2020 block relationship file | optional | available | — | Mon, 08 Feb 2021 15:10:36 GMT; Wed, 08 Sep 2021 15:54:23 GMT | 2026-12-24T01:40:28Z | pinned | Fixed 2010 vintage; no refresh. |
 | S11 | OpenStreetMap Massachusetts extract (Geofabrik) | core | loaded (1 file(s)) | 20261223 | Thu, 24 Dec 2026 00:47:26 GMT | 2026-12-24T01:48:34Z | pinned | Frozen at download (Geofabrik updates daily); refresh only by a logged decision. |
 | S12 | Boston FY26 parcels | core | loaded (1 file(s)) | — | — | 2026-12-24T01:49:38Z | live (snapshotted) | Snapshot at download; re-pull before the phase that uses it. |

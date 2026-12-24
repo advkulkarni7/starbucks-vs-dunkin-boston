@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import zipfile
 from pathlib import Path
 
 from coffee import ROOT
@@ -12,6 +13,11 @@ from coffee.sqlrun import run_sql_file
 SQL = ROOT / "sql" / "04_origins.sql"
 BOSTON_TOWN = "BOSTON"
 BOSTON_MCD = "2502507000"  # Boston city (Suffolk, MA), county subdivision in the LODES crosswalk
+PL_MEMBERS = {
+    "pl_geo_path": "mageo2020.pl",
+    "pl_seg1_path": "ma000012020.pl",
+    "pl_seg2_path": "ma000022020.pl",
+}
 
 
 def _one(con, sql: str) -> dict:
@@ -20,11 +26,26 @@ def _one(con, sql: str) -> dict:
     return dict(zip([d[0] for d in cur.description], row, strict=True))
 
 
+def extract_pl(n02: dict) -> dict[str, str]:
+    """[D40] Extract the three N02 members once, into data/interim/N02/<sha16>/."""
+    out_dir = ROOT / "data" / "interim" / "N02" / n02["sha256"][:16]
+    paths = {}
+    with zipfile.ZipFile(ROOT / n02["path"]) as z:
+        for param, member in PL_MEMBERS.items():
+            target = out_dir / member
+            if not target.exists():
+                z.extract(member, out_dir)  # fixed member names only: no path traversal
+            paths[param] = target.as_posix()
+    return paths
+
+
 def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> dict:
     s10 = latest_accepted(con, "S10", "CENSUS2020_BLK_BG_TRCT")
     s17 = latest_accepted(con, "S17", "wac_2024")
     s18 = latest_accepted(con, "S18", "ma_xwalk")
-    missing = [k for k, v in {"S10": s10, "S17": s17, "S18": s18}.items() if v is None]
+    n02 = latest_accepted(con, "N02", "ma2020")
+    needed = {"S10": s10, "S17": s17, "S18": s18, "N02": n02}
+    missing = [k for k, v in needed.items() if v is None]
     if missing:
         raise RuntimeError(f"controls need accepted inputs for {missing}; run acquire first")
     blocks_src = f"/vsizip/{(ROOT / s10['path']).as_posix()}/CENSUS2020BLOCKS_POLY.shp"
@@ -40,11 +61,12 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
             "boston_town": BOSTON_TOWN,
             "boston_mcd": BOSTON_MCD,
             "boston_pop_control": control,
+            **extract_pl(n02),
         },
     )
     res = _one(con, "SELECT * FROM control_residents")
     jobs = _one(con, "SELECT * FROM control_jobs")
-    # SUM(pop20) stays NULL for blocks absent from the MassGIS layer: not observed, not zero.
+    # Blocks absent from the MassGIS layer take their 2020 residents from N02 [D40].
     assign = con.execute(
         "SELECT CASE WHEN ctycsubname IS NULL THEN 'MassGIS town only' "
         "ELSE 'LODES subdivision only' END, "
@@ -53,14 +75,16 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
         "FROM control_boston_assignment GROUP BY 1 ORDER BY 1"
     ).fetchall()
     origins = con.execute(
-        "SELECT point_source, COUNT(*), SUM(pop20), SUM(jobs), COUNT(*) FILTER (WHERE jobs > 0) "
+        "SELECT point_source, COUNT(*), SUM(pop20), SUM(jobs), COUNT(*) FILTER (WHERE jobs > 0), "
+        "string_agg(DISTINCT pop20_source, '/'), SUM(housing20) "
         "FROM origin_block_point GROUP BY 1 ORDER BY 1"
     ).fetchall()
     origin_total = _one(
         con,
         "SELECT COUNT(*) AS blocks, SUM(pop20) AS pop20, SUM(jobs) AS jobs, "
         "COUNT(*) FILTER (WHERE NOT in_s10) AS xwalk_only_blocks, "
-        "SUM(jobs) FILTER (WHERE NOT in_s10) AS xwalk_only_jobs "
+        "SUM(jobs) FILTER (WHERE NOT in_s10) AS xwalk_only_jobs, "
+        "SUM(pop20) FILTER (WHERE NOT in_s10) AS xwalk_only_pop20 "
         "FROM origin_block_point",
     )
     xwalk_job_blocks = con.execute(
@@ -91,6 +115,24 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
             "FROM origin_block_point o, b GROUP BY 1 ORDER BY 1"
         ).fetchall()
     statewide = _one(con, "SELECT COUNT(*) AS blocks, SUM(pop20) AS pop20 FROM stg_block2020")
+    # [D40] The N02 block file as an independent check on S10 and on the crosswalk-only blocks.
+    in_boston = f"county = '{BOSTON_MCD[2:5]}' AND cousub = '{BOSTON_MCD[5:]}'"
+    absent = "geoid20 NOT IN (SELECT geoid20 FROM stg_block2020)"
+    pl = _one(
+        con,
+        f"""
+        SELECT COUNT(*) AS ma_blocks, SUM(pop20) AS ma_pop20,
+               COUNT(*) FILTER (WHERE {in_boston}) AS boston_blocks,
+               SUM(pop20) FILTER (WHERE {in_boston}) AS boston_pop20,
+               SUM(housing20) FILTER (WHERE {in_boston}) AS boston_housing20,
+               COUNT(*) FILTER (WHERE {absent}) AS ma_absent_from_s10,
+               SUM(pop20) FILTER (WHERE {absent}) AS ma_absent_pop20
+        FROM stg_pl_block""",
+    )
+    pl["s10_block_mismatches"] = con.execute(
+        "SELECT COUNT(*) FROM origin_block_point o JOIN stg_pl_block p USING (geoid20) "
+        "WHERE o.in_s10 AND (o.pop20 <> p.pop20 OR o.housing20 <> p.housing20)"
+    ).fetchone()[0]
     xwalk_blocks = con.execute("SELECT COUNT(*) FROM stg_lodes_xwalk").fetchone()[0]
     wac_schema = json.loads(s17["schema"]) if s17["schema"] else []
     n09 = con.execute(
@@ -153,6 +195,18 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
     )
     metric("jobs_boston_origins_2024", origin_total["jobs"], "jobs", universe, lim)
     metric(
+        "res_boston_pop20_n02",
+        pl["boston_pop20"],
+        "people",
+        "2020 P.L. 94-171 blocks, Suffolk county subdivision 07000 (N02)",
+    )
+    metric(
+        "res_xwalk_only_blocks_pop20",
+        origin_total["xwalk_only_pop20"],
+        "people",
+        "Crosswalk Boston blocks absent from the MassGIS layer (N02) [D40]",
+    )
+    metric(
         "jobs_xwalk_only_blocks_2024",
         origin_total["xwalk_only_jobs"] or 0,
         "jobs",
@@ -169,11 +223,12 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
         "xwalk_job_blocks": xwalk_job_blocks,
         "agreement": agreement,
         "in_boundary": in_boundary,
+        "pl": pl,
         "xwalk_blocks": xwalk_blocks,
         "checks": [(c.name, c.passed) for c in checks],
         "wac_schema": wac_schema,
         "n09": n09,
-        "inputs": {"S10": s10, "S17": s17, "S18": s18},
+        "inputs": {"S10": s10, "S17": s17, "S18": s18, "N02": n02},
     }
     write_report(out, report_path or ROOT / "reports" / "01_controls.md", run_id)
     return out
@@ -238,7 +293,11 @@ def write_report(c: dict, path: Path, run_id: str) -> None:
         "| --- | ---: | ---: | ---: | ---: |",
     ]
     for label, n, pop, nj, absent in c["assignment"]:
-        shown = f"{pop:,}" if pop is not None else "not in S10"
+        shown = (
+            f"{pop:,} (N02)"
+            if absent and pop is not None
+            else (f"{pop:,}" if pop is not None else "unknown")
+        )
         lines.append(f"| {label} | {n:,} | {shown} | {nj:,} | {absent:,} |")
     ot = c["origin_total"]
     same = (
@@ -248,8 +307,9 @@ def write_report(c: dict, path: Path, run_id: str) -> None:
     )
     lines += [
         "",
-        "Residents in blocks absent from the MassGIS layer are not observed there; the MassGIS "
-        f"Boston blocks alone already sum to the {res['control_pop20']:,} control.",
+        "Residents in blocks absent from the MassGIS layer come from the 2020 P.L. 94-171 block "
+        "file (N02) [D40]. They are 0, as the control implies: the MassGIS Boston blocks alone "
+        f"already sum to {res['control_pop20']:,}.",
         "",
         "## Origin points (Phase 1 seed of dim\\_origin)",
         "",
@@ -261,8 +321,10 @@ def write_report(c: dict, path: Path, run_id: str) -> None:
         "| Point source | Blocks | 2020 residents | 2024 jobs | Blocks with jobs |",
         "| --- | ---: | ---: | ---: | ---: |",
     ]
-    for src, n, pop, nj, nwith in c["origins"]:
-        shown = f"{pop:,}" if pop is not None else "not in S10"
+    for src, n, pop, nj, nwith, pop_src, _housing in c["origins"]:
+        shown = (f"{pop:,}" if pop is not None else "unknown") + (
+            " (N02)" if pop_src == "N02" else ""
+        )
         lines.append(f"| {src} | {n:,} | {shown} | {nj:,} | {nwith:,} |")
     lines += [
         f"| **Total** | **{ot['blocks']:,}** | {ot['pop20']:,} | **{ot['jobs']:,}** | |",
@@ -301,6 +363,21 @@ def write_report(c: dict, path: Path, run_id: str) -> None:
             "point and flags long snaps.",
         ]
     lines += [
+        "",
+        "## N02 cross-check (2020 P.L. 94-171 block file) [D40]",
+        "",
+        f"N02 lists {c['pl']['ma_blocks']:,} Massachusetts blocks with "
+        f"{c['pl']['ma_pop20']:,} residents. Boston (Suffolk, county subdivision 07000) has "
+        f"{c['pl']['boston_blocks']:,} blocks, {c['pl']['boston_pop20']:,} residents and "
+        f"{c['pl']['boston_housing20']:,} housing units. The "
+        f"{ot['blocks'] - ot['xwalk_only_blocks']:,} "
+        "MassGIS Boston blocks differ from N02 in residents or housing units in "
+        f"{c['pl']['s10_block_mismatches']:,} blocks. The {ot['xwalk_only_blocks']:,} "
+        f"crosswalk-only blocks have {ot['xwalk_only_pop20']:,} residents. Statewide, the "
+        f"{c['pl']['ma_absent_from_s10']:,} blocks absent from the MassGIS layer hold "
+        f"{c['pl']['ma_absent_pop20'] or 0:,} residents.",
+        "",
+        f"Input: `{inp['N02']['path']}`, SHA-256 `{inp['N02']['sha256'][:16]}…`.",
         "",
         "## Massachusetts WAC file schema (first-milestone acceptance)",
         "",

@@ -1,6 +1,6 @@
 # Phase 1 controls: residents and jobs
 
-Run `r20261224T035412Z`. Every number here is **observed** in the published files.
+Run `r20261224T041536Z`. Every number here is **observed** in the published files.
 
 ## Resident control (S10, 2020 Census blocks from MassGIS)
 
@@ -39,9 +39,9 @@ The LODES crosswalk lists 107,278 Massachusetts blocks; the MassGIS layer has 10
 
 | Assigned by | Blocks | 2020 residents | 2024 jobs | Absent from the MassGIS layer |
 | --- | ---: | ---: | ---: | ---: |
-| LODES subdivision only | 102 | not in S10 | 69 | 102 |
+| LODES subdivision only | 102 | 0 (N02) | 69 | 102 |
 
-Residents in blocks absent from the MassGIS layer are not observed there; the MassGIS Boston blocks alone already sum to the 675,647 control.
+Residents in blocks absent from the MassGIS layer come from the 2020 P.L. 94-171 block file (N02) [D40]. They are 0, as the control implies: the MassGIS Boston blocks alone already sum to 675,647.
 
 ## Origin points (Phase 1 seed of dim\_origin)
 
@@ -50,7 +50,7 @@ Every block that either source assigns to Boston gets one origin point. MassGIS 
 | Point source | Blocks | 2020 residents | 2024 jobs | Blocks with jobs |
 | --- | ---: | ---: | ---: | ---: |
 | S10 internal point | 5,975 | 675,647 | 653,873 | 3,691 |
-| S18 crosswalk internal point | 102 | not in S10 | 69 | 1 |
+| S18 crosswalk internal point | 102 | 0 (N02) | 69 | 1 |
 | **Total** | **6,077** | 675,647 | **653,942** | |
 
 Boston job weight: 653,942 jobs = 653,873 in MassGIS town blocks + 69 in crosswalk-only blocks. The crosswalk's own Boston total is 653,942 (the same). The 102 crosswalk-only blocks hold 69 jobs (LODES lists only blocks with jobs, so a block with no WAC row has zero primary jobs):
@@ -62,6 +62,12 @@ Boston job weight: 653,942 jobs = 653,873 in MassGIS town blocks + 69 in crosswa
 Point check: where both sources give a point (5,975 Boston blocks), the crosswalk point is within 1 m of the MassGIS internal point for 4,560 blocks and within 50 m for 5,563; median 0.0 m, 95th percentile 69.1 m, maximum 922 m. The crosswalk points are therefore close to, but not always the same as, the MassGIS internal points.
 
 Inside the S08 water-included polygon [D37]: S10 internal point: 5,924 of 5,975; S18 crosswalk internal point: 5 of 102. That polygon takes in inland water and islands but not the harbor, so harbor and pier blocks fall outside it. Origins are assigned to Boston by block, not by polygon; Phase 3 snaps every point and flags long snaps.
+
+## N02 cross-check (2020 P.L. 94-171 block file) [D40]
+
+N02 lists 107,278 Massachusetts blocks with 7,029,917 residents. Boston (Suffolk, county subdivision 07000) has 6,077 blocks, 675,647 residents and 301,702 housing units. The 5,975 MassGIS Boston blocks differ from N02 in residents or housing units in 0 blocks. The 102 crosswalk-only blocks have 0 residents. Statewide, the 1,114 blocks absent from the MassGIS layer hold 0 residents.
+
+Input: `data/raw/N02/r20261224T041057Z/ma2020.pl.zip`, SHA-256 `9857362fbc1162d3…`.
 
 ## Massachusetts WAC file schema (first-milestone acceptance)
 
@@ -87,3 +93,7 @@ Inside the S08 water-included polygon [D37]: S10 internal point: 5,924 of 5,975;
 - xwalk_boston_blocks_not_in_another_town: passed
 - no_boston_job_weight_dropped: passed
 - origin_residents_match_control: passed
+- no_origin_with_unknown_residents: passed
+- crosswalk_only_blocks_have_zero_residents: passed
+- n02_boston_blocks_match_control: passed
+- s10_matches_n02_per_block: passed

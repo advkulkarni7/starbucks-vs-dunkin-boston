@@ -72,7 +72,51 @@ def csvs(tmp_path, b4_mcd="2501711000"):
     return xwalk, wac
 
 
-def run(tmp_path, control=150, **kw):
+PL_BLOCKS = {  # [D40] synthetic N02 rows: county, county subdivision, residents, housing units
+    B1: ("025", "07000", 100, 40),
+    B2: ("025", "07000", 0, 0),
+    B3: ("025", "07000", 50, 20),
+    B4: ("017", "11000", 70, 30),
+    B5: ("025", "07000", 0, 0),
+}
+
+
+def pl_files(tmp_path, blocks):
+    """Write N02-shaped pipe files: a geo header (97 fields) and segments 1 and 2."""
+    geo, seg1, seg2 = [], [], []
+    rows = [("040", "25", "", "", 7029917, 2998537)] + [
+        ("750", g, c, s, p, h) for g, (c, s, p, h) in blocks.items()
+    ]
+    for n, (sumlev, geoid, county, cousub, pop, housing) in enumerate(rows, start=1):
+        rec = f"{n:07d}"
+        f = [""] * 97
+        f[0], f[1], f[2], f[7], f[9], f[14], f[17] = (
+            "PLST",
+            "MA",
+            sumlev,
+            rec,
+            geoid,
+            county,
+            cousub,
+        )
+        geo.append("|".join(f))
+        seg1.append("|".join(["PLST", "MA", "000", "01", rec, str(pop)] + ["0"] * 143))
+        s2 = ["PLST", "MA", "000", "02", rec] + ["0"] * 147
+        s2[149] = str(housing)
+        seg2.append("|".join(s2))
+    paths = {}
+    for key, name, lines in (
+        ("pl_geo_path", "mageo2020.pl", geo),
+        ("pl_seg1_path", "ma000012020.pl", seg1),
+        ("pl_seg2_path", "ma000022020.pl", seg2),
+    ):
+        path = tmp_path / name
+        path.write_text("\n".join(lines) + "\n", encoding="latin-1")
+        paths[key] = path
+    return paths
+
+
+def run(tmp_path, control=150, pl_blocks=None, **kw):
     con = connect(":memory:")
     xwalk, wac = csvs(tmp_path, **kw)
     checks = run_sql_file(
@@ -86,6 +130,7 @@ def run(tmp_path, control=150, **kw):
             "boston_town": "BOSTON",
             "boston_mcd": "2502507000",
             "boston_pop_control": control,
+            **pl_files(tmp_path, PL_BLOCKS if pl_blocks is None else pl_blocks),
         },
     )
     return con, {c.name: c.passed for c in checks}
@@ -125,7 +170,7 @@ def test_assignment_disagreement_is_listed(tmp_path):
     rows = con.execute(
         "SELECT geoid20, in_s10, pop20, jobs FROM control_boston_assignment ORDER BY geoid20"
     ).fetchall()
-    assert rows == [(B3, True, 50, 30), (B5, False, None, 7)]  # B5 residents: not observed
+    assert rows == [(B3, True, 50, 30), (B5, False, 0, 7)]  # B5 residents: 0, from N02 [D40]
 
 
 def test_geoids_stay_strings_with_leading_zeros(tmp_path):
@@ -146,7 +191,7 @@ def test_crosswalk_only_blocks_get_origin_points(tmp_path):
     ).fetchall()
     assert [r[0] for r in rows] == [B1, B2, B3, B5]  # B3 by MassGIS town; B5 by the crosswalk
     b5 = rows[-1]
-    assert b5[1:] == ("S18 crosswalk internal point", False, None, 7, 42.35, -71.05)
+    assert b5[1:] == ("S18 crosswalk internal point", False, 0, 7, 42.35, -71.05)
     total = one(con, "SELECT SUM(jobs) AS jobs, SUM(pop20) AS pop20 FROM origin_block_point")
     assert total == {"jobs": 247, "pop20": 150}  # 240 MassGIS town + 7 crosswalk-only
     x, y = con.execute(
@@ -159,3 +204,40 @@ def test_crosswalk_boston_block_in_another_town_is_flagged(tmp_path):
     _, checks = run(tmp_path, b4_mcd="2502507000")  # crosswalk says Boston, MassGIS says Cambridge
     assert checks["xwalk_boston_blocks_not_in_another_town"] is False
     assert checks["no_boston_job_weight_dropped"] is False  # B4's 40 jobs have no origin point
+
+
+def test_d40_crosswalk_only_residents_are_zero_from_n02(tmp_path):
+    con, checks = run(tmp_path)
+    for name in (
+        "no_origin_with_unknown_residents",
+        "crosswalk_only_blocks_have_zero_residents",
+        "n02_boston_blocks_match_control",
+        "s10_matches_n02_per_block",
+    ):
+        assert checks[name], name
+    got = con.execute(
+        f"SELECT pop20, housing20, pop20_source FROM origin_block_point WHERE geoid20 = '{B5}'"
+    ).fetchone()
+    assert got == (0, 0, "N02")  # observed 0, never NULL, so never the "unknown" access group
+    nulls = con.execute("SELECT COUNT(*) FROM origin_block_point WHERE pop20 IS NULL").fetchone()
+    assert nulls == (0,)
+
+
+def test_d40_flags_residents_in_a_crosswalk_only_block(tmp_path):
+    blocks = dict(PL_BLOCKS) | {B5: ("025", "07000", 3, 1)}
+    _, checks = run(tmp_path, pl_blocks=blocks)
+    assert checks["crosswalk_only_blocks_have_zero_residents"] is False
+    assert checks["n02_boston_blocks_match_control"] is False  # 153, not 150
+
+
+def test_d40_flags_a_crosswalk_only_block_missing_from_n02(tmp_path):
+    blocks = {k: v for k, v in PL_BLOCKS.items() if k != B5}
+    _, checks = run(tmp_path, pl_blocks=blocks)
+    assert checks["no_origin_with_unknown_residents"] is False
+
+
+def test_n02_disagreeing_with_s10_is_flagged(tmp_path):
+    blocks = dict(PL_BLOCKS) | {B1: ("025", "07000", 99, 40), B2: ("025", "07000", 1, 0)}
+    _, checks = run(tmp_path, pl_blocks=blocks)
+    assert checks["s10_matches_n02_per_block"] is False
+    assert checks["n02_boston_blocks_match_control"]  # same total, different blocks

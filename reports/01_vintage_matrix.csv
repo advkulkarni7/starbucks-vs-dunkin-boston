@@ -10,7 +10,7 @@ S07,Boston street address management (SAM),optional,later,not used in Phase 1,Ma
 S08,Boston city boundary,core,download,loaded (2 file(s)),Snapshot,,2024-05-01T14:01:03Z,2026-12-24T01:36:40Z,live (snapshotted),Snapshot at download; re-pull before the phase that uses it.
 S09,Boston planning neighborhoods,core,download,loaded (1 file(s)),Snapshot,,2026-01-21T18:01:28Z,2026-12-24T01:36:41Z,live (snapshotted),Snapshot at download; re-pull before the phase that uses it.
 S10,"MassGIS 2020 Census blocks (POP20, HOUSING20)",core,download,loaded (1 file(s)),2020,,"Tue, 24 Jan 2023 07:42:04 GMT",2026-12-24T01:40:27Z,pinned,Fixed 2020 vintage; no refresh.
-N02,2020 Census P.L. 94-171 table P5 (group quarters),required,check,available,2020,,"Thu, 12 Aug 2021 17:19:00 GMT",2026-12-24T01:40:28Z,pinned,Fixed 2020 vintage; no refresh.
+N02,2020 Census P.L. 94-171 table P5 (group quarters),required,download,loaded (1 file(s)),2020,,"Thu, 12 Aug 2021 17:19:00 GMT",2026-12-24T04:11:01Z,pinned,Fixed 2020 vintage; no refresh.
 N09,2010 Census blocks and the Census 2010-2020 block relationship file,optional,check,available,2010,,"Mon, 08 Feb 2021 15:10:36 GMT; Wed, 08 Sep 2021 15:54:23 GMT",2026-12-24T01:40:28Z,pinned,Fixed 2010 vintage; no refresh.
 S11,OpenStreetMap Massachusetts extract (Geofabrik),core,download,loaded (1 file(s)),Frozen at download,20261223,"Thu, 24 Dec 2026 00:47:26 GMT",2026-12-24T01:48:34Z,pinned,Frozen at download (Geofabrik updates daily); refresh only by a logged decision.
 S12,Boston FY26 parcels,core,download,loaded (1 file(s)),Assessed 1 Jan 2025,,,2026-12-24T01:49:38Z,live (snapshotted),Snapshot at download; re-pull before the phase that uses it.

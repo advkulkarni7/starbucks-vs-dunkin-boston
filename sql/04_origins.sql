@@ -1,7 +1,7 @@
 -- 04_origins.sql, Phase 1 part: the 2020 block spine, the resident control, the job control and
 -- one origin point per Boston block. Phase 4 extends this file with weighted origins.
 -- Parameters: {{blocks_src}}, {{xwalk_path}}, {{wac_path}}, {{wac_year}}, {{boston_town}},
--- {{boston_mcd}}, {{boston_pop_control}}.
+-- {{boston_mcd}}, {{boston_pop_control}}, {{pl_geo_path}}, {{pl_seg1_path}}, {{pl_seg2_path}}.
 -- IDs stay 15-character strings. Zero-resident blocks are kept (they can hold jobs).
 
 CREATE OR REPLACE TABLE stg_block2020 AS
@@ -23,6 +23,26 @@ CREATE OR REPLACE TABLE stg_lodes_wac AS
 SELECT w_geocode AS geoid20, {{wac_year}} AS year, CAST(C000 AS BIGINT) AS c000,
        CAST(COLUMNS('^CNS\d\d$') AS INTEGER)
 FROM read_csv('{{wac_path}}', all_varchar = true, header = true);
+
+-- [D40] 2020 P.L. 94-171 block counts (N02): P1 total population and H1 housing units.
+-- The files have no header row. Positions follow the 2020 P.L. 94-171 documentation:
+-- geo header #3 SUMLEV, #8 LOGRECNO, #10 GEOCODE (15-digit block GEOID), #15 COUNTY,
+-- #18 COUSUB; segment 1 #5 LOGRECNO, #6 P0010001; segment 2 #5 LOGRECNO, #150 H0010001.
+CREATE OR REPLACE TABLE stg_pl_block AS
+WITH geo AS (
+    SELECT #8 AS logrecno, #10 AS geoid20, #15 AS county, #18 AS cousub
+    FROM read_csv('{{pl_geo_path}}', delim = '|', header = false, all_varchar = true,
+                  encoding = 'latin-1', quote = '', escape = '')
+    WHERE #3 = '750'
+), s1 AS (
+    SELECT #5 AS logrecno, CAST(#6 AS BIGINT) AS pop20
+    FROM read_csv('{{pl_seg1_path}}', delim = '|', header = false, all_varchar = true)
+), s2 AS (
+    SELECT #5 AS logrecno, CAST(#150 AS BIGINT) AS housing20
+    FROM read_csv('{{pl_seg2_path}}', delim = '|', header = false, all_varchar = true)
+)
+SELECT g.geoid20, g.county, g.cousub, s1.pop20, s2.housing20
+FROM geo g JOIN s1 USING (logrecno) JOIN s2 USING (logrecno);
 
 CREATE OR REPLACE TABLE control_residents AS
 SELECT
@@ -57,42 +77,48 @@ SELECT
 FROM control_jobs_joined;
 
 -- Blocks where the MassGIS town and the LODES county subdivision disagree about Boston.
--- in_s10 asks whether the block is anywhere in the MassGIS layer, under any town. pop20 stays
--- NULL for blocks absent from the layer: their residents are not observed there.
+-- in_s10 asks whether the block is anywhere in the MassGIS layer, under any town. Blocks absent
+-- from the layer take their 2020 residents from N02 [D40]; pop20_source says which file.
 -- jobs: LODES lists only blocks with jobs, so a block with no WAC row has zero primary jobs.
 CREATE OR REPLACE TABLE control_boston_assignment AS
 SELECT
     coalesce(b.geoid20, x.geoid20) AS geoid20,
-    coalesce(b.town, s.town) AS town, x.ctycsubname, s.pop20, s.awater_m2, s.aland_m2,
+    coalesce(b.town, s.town) AS town, x.ctycsubname,
+    coalesce(s.pop20, pl.pop20) AS pop20,
+    CASE WHEN s.geoid20 IS NOT NULL THEN 'S10' WHEN pl.geoid20 IS NOT NULL THEN 'N02' END
+      AS pop20_source,
+    s.awater_m2, s.aland_m2,
     coalesce(w.c000, 0) AS jobs,
     s.geoid20 IS NOT NULL AS in_s10
 FROM (SELECT * FROM stg_block2020 WHERE town = '{{boston_town}}') b
 FULL OUTER JOIN (SELECT * FROM stg_lodes_xwalk WHERE ctycsub = '{{boston_mcd}}') x USING (geoid20)
 LEFT JOIN stg_block2020 s ON s.geoid20 = coalesce(b.geoid20, x.geoid20)
+LEFT JOIN stg_pl_block pl ON pl.geoid20 = coalesce(b.geoid20, x.geoid20)
 LEFT JOIN stg_lodes_wac w ON w.geoid20 = coalesce(b.geoid20, x.geoid20)
 WHERE b.geoid20 IS NULL OR x.geoid20 IS NULL;
 
 -- One origin point per Boston 2020 block: the Phase 1 seed of dim_origin (Phase 4 adds weights).
 -- Blocks in the MassGIS layer with TOWN = BOSTON use the MassGIS internal point. Blocks the LODES
 -- crosswalk assigns to Boston that are absent from the MassGIS layer use the crosswalk's
--- internal-point coordinates, so no job weight is dropped. pop20 and housing20 stay NULL for
--- those blocks (not observed in S10). lon, lat: NAD83 degrees as published (EPSG:4269);
--- geom: EPSG:26986.
+-- internal-point coordinates, so no job weight is dropped. Their 2020 residents and housing
+-- units come from N02 (0 in 2020) [D40], so none of them can fall into the "unknown" access
+-- group. lon, lat: NAD83 degrees as published (EPSG:4269); geom: EPSG:26986.
 CREATE OR REPLACE TABLE origin_block_point AS
 WITH pts AS (
     SELECT geoid20, 'S10 internal point' AS point_source, TRUE AS in_s10,
-           intpt_lon AS lon, intpt_lat AS lat, pop20, housing20
+           intpt_lon AS lon, intpt_lat AS lat, pop20, housing20, 'S10' AS pop20_source
     FROM stg_block2020 WHERE town = '{{boston_town}}'
     UNION ALL
     SELECT x.geoid20, 'S18 crosswalk internal point', FALSE, x.lon, x.lat,
-           CAST(NULL AS BIGINT), CAST(NULL AS BIGINT)
+           pl.pop20, pl.housing20, 'N02'
     FROM stg_lodes_xwalk x
+    LEFT JOIN stg_pl_block pl USING (geoid20)
     WHERE x.ctycsub = '{{boston_mcd}}'
       AND NOT EXISTS (SELECT 1 FROM stg_block2020 s WHERE s.geoid20 = x.geoid20)
 )
 SELECT p.geoid20, p.point_source, p.in_s10, p.lon, p.lat,
        ST_Transform(ST_Point(p.lon, p.lat), 'EPSG:4269', 'EPSG:26986') AS geom,
-       p.pop20, p.housing20,
+       p.pop20, p.housing20, p.pop20_source,
        coalesce(w.c000, 0) AS jobs, {{wac_year}} AS jobs_year, w.geoid20 IS NOT NULL AS in_wac
 FROM pts p
 LEFT JOIN stg_lodes_wac w USING (geoid20);
@@ -143,3 +169,19 @@ WHERE (x.ctycsub = '{{boston_mcd}}' OR s.town = '{{boston_town}}')
 
 -- @check origin_residents_match_control
 SELECT SUM(pop20) FROM origin_block_point HAVING SUM(pop20) <> {{boston_pop_control}};
+
+-- [D40] Every origin has observed 2020 residents; crosswalk-only blocks have exactly 0.
+-- @check no_origin_with_unknown_residents
+SELECT geoid20, point_source FROM origin_block_point WHERE pop20 IS NULL LIMIT 5;
+
+-- @check crosswalk_only_blocks_have_zero_residents
+SELECT geoid20, pop20 FROM origin_block_point WHERE NOT in_s10 AND pop20 <> 0 LIMIT 5;
+
+-- @check n02_boston_blocks_match_control
+SELECT SUM(pop20) FROM stg_pl_block
+WHERE county = substr('{{boston_mcd}}', 3, 3) AND cousub = substr('{{boston_mcd}}', 6, 5)
+HAVING SUM(pop20) IS DISTINCT FROM {{boston_pop_control}};
+
+-- @check s10_matches_n02_per_block
+SELECT o.geoid20, o.pop20, p.pop20 FROM origin_block_point o JOIN stg_pl_block p USING (geoid20)
+WHERE o.in_s10 AND (o.pop20 <> p.pop20 OR o.housing20 <> p.housing20) LIMIT 5;
