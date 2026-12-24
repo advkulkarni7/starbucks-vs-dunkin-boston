@@ -44,6 +44,13 @@ The second evaluation followed a correction to the labeling rule (D47): batch 2 
 Margin: the kept model and the rule differ on two test pairs. The model catches T39 (a real match 145 m apart) and wrongly matches T48 (283 vs 300 Longwood, two counters). In 4,000 paired resamples (seed 20261223) the model's F1 is higher in 53% of them, tied in 12% and lower in 35%: statistically indistinguishable from the rule, not a win. Under D46 the kept model only orders the uncertain band; links are accepted and rejected by rule.
 
 
+## Changes after the last evaluation
+
+- 2026-12-24: B2-13, B2-31, B2-35, B2-40 relabeled match to unsure under D48 (campus and venue parcels). Each pair is more than 75 m apart on a campus or venue parcel (440 McClellan Hwy; Northeastern; Wentworth, twice). They were relabeled so the labeled set follows one rule. The kept model was trained on these four lines as matches; the evaluation above reflects the labels as they stood when it ran.
+  - **Not retrained.** The model's only job, ordering review 6, is done, and another evaluation on the same 40 test pairs would just be fishing for a result.
+- 2026-12-24: D50 address parser (directional prefixes spelled out; venue or store words after the street type dropped). The street feature changed from different to same on 47 candidate pairs and address overlap on 60; the stored model scores (idn_pair_score) and the evaluation above were computed on the features as they stood before D50.
+  - **Not retrained.** Same reason: the model only ordered review 6, which is labeled. A later retrain would use the D50 features and count as a new evaluation.
+
 ## D45 auto-accept threshold (chosen on the test set, precision at least 0.95)
 
 - logistic: 12 test pairs agree on house number and street (12 matches). Threshold 0.9007: 12 pairs above it, 12 true matches, precision 1.0.

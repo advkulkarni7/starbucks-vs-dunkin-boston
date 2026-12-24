@@ -1,6 +1,6 @@
 # Phase 2 task 3: evidence for every possible outlet
 
-Run `r20261224T045407Z`. Counts are **observed** records in each source. Nothing is matched or merged here; candidate pairs and the matching model are task 5. Locators enter only as your dated manual checks (review 3).
+Run `r20261224T075044Z`. Counts are **observed** records in each source. Nothing is matched or merged here; candidate pairs and the matching model are task 5. Locators enter only as your dated manual checks (review 3).
 
 ## Observation tables
 
@@ -39,7 +39,7 @@ No franchisee label among the license rows matches a building name, Overture pla
 
 ## Review 3: the locator checklist
 
-`field/review3_locator_checklist.csv` has 286 lines: 153 license rows (127 already have Overture or OSM evidence within 75 m or at the same street address) and 133 evidence-only lines, where Overture or OSM shows a brand place in Boston (or within 100 m of it) with no same-brand license row within 75 m or at the same street address. Evidence-only places of one brand within 60 m share a line.
+`field/review3_locator_checklist.csv` has 281 lines: 153 license rows (127 already have Overture or OSM evidence within 75 m or at the same street address) and 128 evidence-only lines, where Overture or OSM shows a brand place in Boston (or within 100 m of it) with no same-brand license row within 75 m or at the same street address. Evidence-only places of one brand within 60 m share a line.
 
 ## Reconciliation checks (sql/02\_identity\_evidence.sql)
 

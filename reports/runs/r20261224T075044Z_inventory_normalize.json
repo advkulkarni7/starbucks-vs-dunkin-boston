@@ -1,0 +1,81 @@
+{
+  "run_id": "r20261224T075044Z",
+  "summary": {
+    "rows": 153,
+    "by_brand": {
+      "Dunkin": 109,
+      "Starbucks": 44
+    },
+    "in_portal": {
+      "Dunkin": 107,
+      "Starbucks": 42
+    },
+    "outside_portal": 4,
+    "unclassified": 0,
+    "hosts": 14,
+    "operators": 2,
+    "venue_names": 1,
+    "franchisee": 11,
+    "store_numbers": 16,
+    "location_labels": 14,
+    "logan_rows": 18,
+    "format_hints": 3,
+    "plain": 80,
+    "overrides": {
+      "applied": 6,
+      "confirmed": 31,
+      "mismatch": 0,
+      "not_found": 0
+    }
+  },
+  "checks": [
+    [
+      "norm_covers_every_hit",
+      true
+    ],
+    [
+      "norm_keys_unique",
+      true
+    ],
+    [
+      "raw_names_preserved",
+      true
+    ],
+    [
+      "rows_outside_portal_set_are_slash_joined",
+      true
+    ],
+    [
+      "every_row_has_an_address_key",
+      true
+    ],
+    [
+      "logan_fields_only_on_logan_rows",
+      true
+    ],
+    [
+      "franchisee_text_stays_restricted",
+      true
+    ],
+    [
+      "franchisee_flag_matches_restricted_table",
+      true
+    ],
+    [
+      "sql_and_python_address_keys_agree",
+      true
+    ],
+    [
+      "address_key_carries_type_and_zip",
+      true
+    ],
+    [
+      "every_override_applies",
+      true
+    ],
+    [
+      "operators_are_never_hosts",
+      true
+    ]
+  ]
+}

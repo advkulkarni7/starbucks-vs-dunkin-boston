@@ -1,0 +1,151 @@
+{
+  "run_id": "r20261224T075044Z",
+  "summary": {
+    "licenses": 153,
+    "overture": {
+      "all": 428,
+      "wikidata": 4,
+      "name_pattern": 161,
+      "brand_name": 263,
+      "by_brand": {
+        "Dunkin": 275,
+        "Starbucks": 153
+      },
+      "categories": [
+        {
+          "brand": "Dunkin",
+          "category": "coffee_shop",
+          "n": 219
+        },
+        {
+          "brand": "Starbucks",
+          "category": "coffee_shop",
+          "n": 153
+        },
+        {
+          "brand": "Dunkin",
+          "category": "casual_eatery",
+          "n": 47
+        },
+        {
+          "brand": "Dunkin",
+          "category": "fast_food_restaurant",
+          "n": 4
+        },
+        {
+          "brand": "Dunkin",
+          "category": "restaurant",
+          "n": 2
+        },
+        {
+          "brand": "Dunkin",
+          "category": "corporate_or_business_office",
+          "n": 1
+        },
+        {
+          "brand": "Dunkin",
+          "category": "financial_service",
+          "n": 1
+        },
+        {
+          "brand": "Dunkin",
+          "category": "legal_service",
+          "n": 1
+        }
+      ]
+    },
+    "osm": {
+      "brand": 303,
+      "cafe": 487,
+      "by_basis": [
+        {
+          "brand": "(cafe)",
+          "match_basis": "cafe_tag",
+          "n": 487
+        },
+        {
+          "brand": "Dunkin",
+          "match_basis": "brand_tag",
+          "n": 1
+        },
+        {
+          "brand": "Dunkin",
+          "match_basis": "name_pattern",
+          "n": 2
+        },
+        {
+          "brand": "Dunkin",
+          "match_basis": "wikidata",
+          "n": 212
+        },
+        {
+          "brand": "Starbucks",
+          "match_basis": "wikidata",
+          "n": 88
+        }
+      ],
+      "starbucks_wikidata": 88,
+      "dunkin_wikidata": 212
+    },
+    "places": [
+      {
+        "brand": "Dunkin",
+        "source_id": "S02",
+        "in_boston": 149,
+        "shore": 5,
+        "outside": 121
+      },
+      {
+        "brand": "Dunkin",
+        "source_id": "S11",
+        "in_boston": 94,
+        "shore": 3,
+        "outside": 118
+      },
+      {
+        "brand": "Starbucks",
+        "source_id": "S02",
+        "in_boston": 89,
+        "shore": 3,
+        "outside": 61
+      },
+      {
+        "brand": "Starbucks",
+        "source_id": "S11",
+        "in_boston": 46,
+        "shore": 0,
+        "outside": 42
+      }
+    ],
+    "address_points": 449904,
+    "address_points_with_building": 0,
+    "license_lines": 153,
+    "evidence_only_lines": 128,
+    "evidence_only_open": 72,
+    "evidence_only_closed_or_unknown": 56,
+    "license_lines_with_evidence": 127,
+    "franchisee_label_place_hits": []
+  },
+  "checks": [
+    [
+      "obs_license_covers_every_parsed_row",
+      true
+    ],
+    [
+      "observation_ids_unique",
+      true
+    ],
+    [
+      "osm_points_have_coordinates",
+      true
+    ],
+    [
+      "address_points_have_geometry",
+      true
+    ],
+    [
+      "evidence_points_in_massachusetts_meters",
+      true
+    ]
+  ]
+}

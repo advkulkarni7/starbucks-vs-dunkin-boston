@@ -165,7 +165,9 @@ def test_blind_audit_hides_the_decision(tmp_path, monkeypatch):
     assert out["lines"] == 20 and len(out["key_sha256"]) == 64
     with field.open(encoding="utf-8") as f:
         header = next(csv.reader(f))
-    assert not {"decision", "draft_label", "draft_reason", "pair_id", "venue"} & set(header)
+    assert not {"decision", "draft_label", "draft_reason", "pair_id", "venue", "distance_m"} & set(
+        header
+    )
     with key.open(encoding="utf-8") as f:
         keyed = list(csv.DictReader(f))
     assert sum(k["decision"] == "auto_accept" for k in keyed) == 10

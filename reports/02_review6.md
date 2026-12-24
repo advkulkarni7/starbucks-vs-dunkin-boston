@@ -64,7 +64,7 @@ A non_match this close stays only with explicit evidence of two stores (differen
 
 ## D49: same street address once spelling is evened out (2 lines)
 
-The drafts compared addresses by their parsed house number and street, which read '749 E Broadway' and '749 East Broadway', or '750 Washington' and '750 Washington St NE Medical Ctr', as different. Evened out (directions spelled out, a store or host name after the street type dropped, a direction on one side only ignored), these pairs share an address on two parcels, which D49 makes unsure. Lines within 75 m were already settled by the D48 recheck; the lines below are beyond it. **Changed by the automated process after the confirmation; not yet checked by the user.**
+The drafts compared addresses by their parsed house number and street, which read '749 E Broadway' and '749 East Broadway', or '750 Washington' and '750 Washington St NE Medical Ctr', as different. Evened out (directions spelled out, a store or host name after the street type dropped, a direction on one side only ignored), these pairs share an address on two parcels, which D49 makes unsure. Lines within 75 m were already settled by the D48 recheck; the lines below are beyond it. Changed by the automated process after the confirmation; **accepted by the user on 24 Dec 2026** (consistent with B2-11 and B2-39).
 
 | Line | Metres | Record A | Record B | Draft | Written |
 | --- | --- | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ The drafts compared addresses by their parsed house number and street, which rea
 
 ## Review 11: blind audit, built
 
-`field/review11_blind_audit.csv`, 40 lines: 20 auto-accepted and 20 auto-rejected links (D46), 10 per brand on each side, split by venue in proportion to size with at least one per venue, drawn with seed 20261223 and shuffled. Frozen test pairs are left out. The file shows the evidence only: no decision, draft or pair id. Distance is evidence and stays visible, so it hints at the side of the rule; the audit is blind to the decision, not to the evidence. The answer key is `data/interim/review/review11_blind_audit_key.csv` (gitignored), SHA-256 `884f1b0dafb880c9310a5a6f39715ef7932deb305c6e104d66a4d79379fdd787`.
+`field/review11_blind_audit.csv`, 40 lines: 20 auto-accepted and 20 auto-rejected links (D46), 10 per brand on each side, split by venue in proportion to size with at least one per venue, drawn with seed 20261223 and shuffled. Frozen test pairs are left out. The file shows the evidence only: no decision, draft, pair id or distance. The distance was removed at the user's request (24 Dec 2026) because it encodes the rule's own 75 m and 150 m thresholds; the points stay, for the map. The answer key is `data/interim/review/review11_blind_audit_key.csv` (gitignored), SHA-256 `884f1b0dafb880c9310a5a6f39715ef7932deb305c6e104d66a4d79379fdd787`.
 
 | Decision / brand / venue | Drawn | Pool |
 | --- | --- | --- |

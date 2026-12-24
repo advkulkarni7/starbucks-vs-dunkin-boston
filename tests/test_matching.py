@@ -57,3 +57,23 @@ def test_labeled_batch_file_is_never_overwritten(tmp_path):
     path.write_text("batch_id,pair_id,label\nB1-01,p1,match\n", encoding="utf-8")
     assert write_batch(None, [], path) == 0
     assert "match" in path.read_text(encoding="utf-8")
+
+
+def test_label_changes_reach_the_card_without_a_retrain(tmp_path):
+    import json
+
+    from coffee.identity import matching
+
+    changes = tmp_path / "label_changes.json"
+    changes.write_text(json.dumps([{"date": "2026-12-24", "lines": ["B2-13"], "from": "match",
+        "to": "unsure", "rule": "D48", "why": "Far apart on a campus parcel.",
+        "no_retrain": "Ordering is done."}]), encoding="utf-8")  # fmt: skip
+    card = tmp_path / "card.md"
+    card.write_text("# Card\n\n## Evaluation\n\ntext\n\n## D45 auto-accept threshold\n\nx\n")
+    matching.refresh_card_label_changes(card, changes)
+    matching.refresh_card_label_changes(card, changes)  # idempotent
+    text = card.read_text(encoding="utf-8")
+    assert text.count(matching.CHANGES_HEAD) == 1
+    assert "**Not retrained.** Ordering is done." in text
+    assert text.index(matching.CHANGES_HEAD) < text.index("## D45 auto-accept threshold")
+    assert matching.label_change_lines(tmp_path / "missing.json") == []

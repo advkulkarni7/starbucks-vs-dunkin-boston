@@ -25,6 +25,9 @@ STREET_TYPES = {
     "court": "ct", "wy": "way", "way": "way", "pl": "pl", "place": "pl", "plz": "plz",
     "plaza": "plz", "row": "row", "wharf": "wharf", "whf": "wharf",
 }  # fmt: skip
+# [D50] directional prefixes and suffixes are spelled out: E Broadway = East Broadway
+DIRECTIONS = {"e": "east", "w": "west", "n": "north", "s": "south",
+              "east": "east", "west": "west", "north": "north", "south": "south"}  # fmt: skip
 WORD_MAP = {
     "trmnl": "terminal",
     "term": "terminal",
@@ -103,6 +106,12 @@ def norm_address(address: str | None, zip_code: str | None = None) -> dict:
     address_key_norm = house number + street core + street type (when given) + ZIP, so Dorchester
     St and Dorchester Ave never merge (review 2). street_key = house number + street core: a
     blocking key for candidate pairs only, never evidence of a match on its own.
+
+    [D50] A directional prefix is spelled out (E Broadway = East Broadway) unless a street type
+    follows it, where it is the street's own name (North St, E St). The first street type after
+    the name ends the street: the words after it are a venue, store or unit and are dropped
+    (63-65 Court St Steaming Kettle = 63-65 Court St), except a directional suffix, which stays
+    part of the name (Charles St S = Charles South St).
     """
     tokens = [WORD_MAP.get(t, t) for t in norm_text(address).split()]
     house = house_end = None
@@ -111,10 +120,17 @@ def norm_address(address: str | None, zip_code: str | None = None) -> dict:
         house = tokens.pop(0)
         if len(tokens) >= 2 and number.fullmatch(tokens[0]):  # a range such as 1100-1102
             house_end = tokens.pop(0)
+    if len(tokens) >= 2 and tokens[0] in DIRECTIONS and tokens[1] not in STREET_TYPES:
+        tokens[0] = DIRECTIONS[tokens[0]]
     tokens = _join_letters(tokens)
     street_type = None
-    if len(tokens) >= 2 and tokens[-1] in STREET_TYPES:
-        street_type = STREET_TYPES[tokens.pop()]
+    for i in range(1, len(tokens)):
+        if tokens[i] in STREET_TYPES:
+            street_type = STREET_TYPES[tokens[i]]
+            rest, tokens = tokens[i + 1 :], tokens[:i]
+            if rest and rest[0] in DIRECTIONS:
+                tokens.append(DIRECTIONS[rest[0]])
+            break
     core = " ".join(tokens)
     base = " ".join(x for x in (house, core) if x)
     zip5 = norm_zip(zip_code)

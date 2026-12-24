@@ -1,6 +1,6 @@
 # Phase 2 task 2: license name and address parse (review 2 applied)
 
-Run `r20261224T050846Z`. Input: the S01 substring set from the Phase 1 snapshot, 153 rows (109 Dunkin’, 44 Starbucks). Raw strings are kept unchanged in `stg_license_norm`; this file shows the parse beside them. Franchisee labels are masked here and stored only in restricted staging; the unmasked review copy is local, at `data/interim/review/02_license_parse_full.csv`.
+Run `r20261224T075044Z`. Input: the S01 substring set from the Phase 1 snapshot, 153 rows (109 Dunkin’, 44 Starbucks). Raw strings are kept unchanged in `stg_license_norm`; this file shows the parse beside them. Franchisee labels are masked here and stored only in restricted staging; the unmasked review copy is local, at `data/interim/review/02_license_parse_full.csv`.
 
 ## Summary
 

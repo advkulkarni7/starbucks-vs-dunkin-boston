@@ -68,6 +68,39 @@ def test_dorchester_st_and_ave_never_share_a_key():
     assert norm_address("100 Dorchester", "02125")["address_key_norm"] != ave["address_key_norm"]
 
 
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ("749 E Broadway", "749 East Broadway"),
+        ("11 W Broadway", "11 West Broadway"),
+        ("209 N Harvard St", "209 North Harvard Street"),
+        ("37 S Huntington Ave Unit #2", "37 South Huntington Avenue"),
+        ("63-65 Court St Steaming Kettle", "63-65 Court Street"),
+        ("75-101 Federal St Federal St", "75-101 Federal Street"),
+        ("750 Washington St NE Medical Ctr", "750 Washington Street"),
+        ("296 State St Boston Long Wharf Marrio Tt", "296 State St"),
+        ("8 Park Plz City Place", "8 Park Plaza"),
+        ("360 Huntington Ave, Northeastern University", "360 Huntington Avenue"),
+    ],
+)
+def test_d50_same_street_once_spelling_is_evened_out(a, b):
+    assert norm_address(a, "02127")["address_key_norm"] == norm_address(b, "02127")[
+        "address_key_norm"]  # fmt: skip
+
+
+def test_d50_keeps_streets_that_differ():
+    key = lambda a: norm_address(a, "02127")["address_key_norm"]  # noqa: E731
+    assert key("749 Broadway") != key("749 E Broadway")  # a missing direction is not guessed
+    assert key("37 Huntington Ave") != key("37 S Huntington Ave")
+    assert key("20 North St") == "20 north st|02127"  # North is the street's name here
+    assert key("898 South St") == "898 south st|02127"
+    assert key("1 E St") == "1 e st|02127"  # a lettered street, not a direction
+    assert key("12 Charles St S (City Place - Boston)") == "12 charles south st|02127"
+    assert key("12 Charles St S") != key("12 Charles St")
+    assert key("1 Long Wharf") == "1 long wharf|02127"
+    assert key("1 St James Ave") == "1 st james ave|02127"  # a leading St is a name
+
+
 def test_address_ranges_keep_both_numbers():
     got = norm_address("1100-1102 Massachusetts Ave")
     assert (got["house_number"], got["house_number_end"], got["address_key_norm"]) == (

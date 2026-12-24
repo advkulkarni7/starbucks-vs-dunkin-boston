@@ -42,7 +42,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 
 ## Decisions log
 
-49 decisions are fixed: D01–D43 on 23 Dec 2026 (D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate, D39–D41 at the Phase 2 plan approval, D42–D43 at Phase 2 review 2) and D44–D49 on 24 Dec 2026 (reviews 3 to 6). To change one, add a new row with the reason; never edit an old row. Text changed by D19–D49 carries its decision ID in square brackets, for example [D19].
+50 decisions are fixed: D01–D43 on 23 Dec 2026 (D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate, D39–D41 at the Phase 2 plan approval, D42–D43 at Phase 2 review 2) and D44–D50 on 24 Dec 2026 (reviews 3 to 6). To change one, add a new row with the reason; never edit an old row. Text changed by D19–D50 carries its decision ID in square brackets, for example [D19].
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -95,6 +95,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 | D47 | Far-apart rule, corrected (replaces the review 5 parcel rule). A point on no parcel takes the nearest parcel within 30 m. A second counter is signaled only by two or more same-brand licenses on the parcel, since every counter needs its own food license. Same brand on the same parcel with no such signal: match, even if more than 75 m apart or the house numbers differ. With the signal, or on different parcels: unsure. Frozen test labels are not changed; T39 and T47 appear under D47 only as a sensitivity reading. | The first rule read a third same-brand record on a parcel as a second counter, when the usual case is one store listed by the license, Overture and OSM, and it failed sidewalk points; it removed exactly the same-address, far-apart matches the 75 m rule misses |
 | D48 | Campus and venue parcels. On a parcel that is a college or hospital (a S32 or S34 point lies on it) or that is larger than 2 ha, counters are often licensed under the operator's or institution's name, so the D47 license signal cannot see a second counter. A pair more than 75 m apart on such a parcel is unsure, not match, and goes to the short locator checklist (D45). Within 75 m, a non_match draft needs explicit evidence of two stores (two same-brand licenses, or differently named counters); without it, the pair is match when no other same-brand record is nearby, otherwise unsure. | The 14 far-apart draft matches on the Northeastern, UMass Boston, Prudential and Copley Place parcels; and the test set found no false match within 75 m |
 | D49 | Clarifies D47: "different parcels: unsure" applies only to same-address pairs. A far-apart pair on different parcels whose addresses differ stays non_match. D47's other terms stand. | D47's wording was looser than intended; the seven far-apart batch 2 pairs with different addresses stay non_match |
+| D50 | Address parser, street spelling. A directional prefix is spelled out (E/East, N/North, S/South, W/West) unless a street type follows it, where it is the street's own name (North St, E St). The first street type after the name ends the street: the venue, store or unit words after it are dropped from the street field (63-65 Court St Steaming Kettle = 63-65 Court St); a directional suffix stays part of the name (Charles St S). A missing direction is never guessed (749 Broadway stays apart from 749 E Broadway). Pairs labeled in reviews 4-6 keep their labels (D46); the blind audit is redrawn only if an auto-accept or auto-reject decision changes. | Review 6 found same-address pairs read as different streets (749 E Broadway vs 749 East Broadway); fixed before the blind audit is labeled |
 
 ## Questions and how each is answered
 
@@ -560,7 +561,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
 ### Tasks
 
 1. Standardize names and addresses.
-   - Normalize Unicode, punctuation, apostrophes, abbreviations and case; keep every raw string.
+   - Normalize Unicode, punctuation, apostrophes, abbreviations and case; keep every raw string. Spell out directional prefixes and drop venue or store words after the street type. [D50]
    - Parse unit, gate, floor and host into their own fields. Check both businessname and dbaname.
    - An operator (such as Sodexo or Hudson) gets its own field and is never a host; the host comes from the address and locator evidence. An airline label at Logan is a terminal area. [D43]
 2. Gather evidence for every possible outlet.

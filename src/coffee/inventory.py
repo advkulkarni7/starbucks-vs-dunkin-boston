@@ -71,8 +71,12 @@ def _parcels(cfg, con, run_id, args):
 
 
 def _decisions(cfg, con, run_id, args):
-    from coffee.identity import decisions
+    from coffee.identity import decisions, training
 
+    # labels as the field files stand now (a relabel needs no retrain to be the decision)
+    labels, problems = training.load_labels(con)
+    if problems:
+        print(f"decisions: label problems: {problems}")
     out = decisions.run_decisions(cfg, con, run_id, args)
     order = {
         r[0]: r[1]

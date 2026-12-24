@@ -537,6 +537,7 @@ def write_card(s: dict, run_id: str) -> None:
         "",
         *_history_lines(s),
         "",
+        *label_change_lines(),
         "## D45 auto-accept threshold (chosen on the test set, precision at least 0.95)",
         "",
         *_d45_lines(s),
@@ -558,6 +559,43 @@ def write_card(s: dict, run_id: str) -> None:
     path = ROOT / "models" / "matching" / "model_card.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+LABEL_CHANGES = ROOT / "models" / "matching" / "label_changes.json"
+CHANGES_HEAD = "## Changes after the last evaluation"
+OLD_HEADS = ("## Label changes after the last evaluation",)
+
+
+def label_change_lines(path: Path = LABEL_CHANGES) -> list[str]:
+    """The model card section for what changed after the last evaluation without a retrain:
+    relabeled lines (which, from what to what, under which rule) and other changes (``text``),
+    each with why there was no retrain."""
+    if not path.exists():
+        return []
+    out = [CHANGES_HEAD, ""]
+    for c in json.loads(path.read_text(encoding="utf-8")):
+        if "text" in c:
+            out.append(f"- {c['date']}: {c['text']}")
+        else:
+            out.append(
+                f"- {c['date']}: {', '.join(c['lines'])} relabeled {c['from']} to {c['to']} under "
+                f"{c['rule']}. {c['why']}"
+            )
+        out.append(f"  - **Not retrained.** {c['no_retrain']}")
+    return out + [""]
+
+
+def refresh_card_label_changes(card: Path | None = None, path: Path = LABEL_CHANGES) -> None:
+    """Put the label-change section into the current card without rerunning the evaluation."""
+    card = card or ROOT / "models" / "matching" / "model_card.md"
+    text = card.read_text(encoding="utf-8")
+    nxt = "## D45 auto-accept threshold"
+    for head in (CHANGES_HEAD, *OLD_HEADS):
+        if head in text:
+            text = text[: text.index(head)] + text[text.index(nxt) :]
+    section = "\n".join(label_change_lines(path))
+    text = text.replace(nxt, section + "\n" + nxt if section else nxt, 1)
+    card.write_text(text, encoding="utf-8", newline="\n")
 
 
 def write_labeled_report(s: dict, run_id: str, report_dir: Path) -> None:

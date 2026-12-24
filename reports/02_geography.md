@@ -1,6 +1,6 @@
 # Phase 2 task 4: coordinates and city membership
 
-Run `r20261224T063303Z`. Membership follows D37, D41 and D44: inside the S08 water-included polygon is Boston; outside it, a point inside another MassGIS town (S16) is a cross-border store (context set), a point inside S16’s Boston but not S08 goes to boundary review, and a point inside no town within 100 m goes to shore review. Nothing is excluded automatically.
+Run `r20261224T075044Z`. Membership follows D37, D41 and D44: inside the S08 water-included polygon is Boston; outside it, a point inside another MassGIS town (S16) is a cross-border store (context set), a point inside S16’s Boston but not S08 goes to boundary review, and a point inside no town within 100 m goes to shore review. Nothing is excluded automatically.
 
 ## Membership
 
@@ -51,8 +51,8 @@ Cross-border places by town (context set):
 - evidence Dunkin: WINTHROP (4)
 - evidence Dunkin: BELMONT (3)
 - evidence Starbucks: EVERETT (3)
-- evidence Dunkin: MILTON (3)
 - evidence Starbucks: MILTON (3)
+- evidence Dunkin: MILTON (3)
 - evidence Starbucks: QUINCY (3)
 - evidence Starbucks: ARLINGTON (2)
 - evidence Starbucks: MALDEN (2)

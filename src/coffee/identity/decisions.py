@@ -63,7 +63,30 @@ def logan_decision(a: dict, b: dict) -> tuple[str, str]:
     return "review_7", "Logan: no shared gate or terminal named on both records"
 
 
-def decide(con) -> list[dict]:
+def rule_decision(p: dict, recs: dict) -> tuple[str, str]:
+    """What the D46 rule says about a pair, labels aside."""
+    if p["logan_pair"]:
+        return logan_decision(recs[p["a_id"]], recs[p["b_id"]])
+    if p["rule_match"] and p["house_number"] == "same" and p["street"] == "same":
+        return "auto_accept", "within 75 m, same house number and street"
+    if p["distance_m"] is not None and p["distance_m"] > 150 and p["house_number"] != "same":
+        return "auto_reject", "more than 150 m apart, house numbers differ"
+    return "review_6", "uncertain band"
+
+
+def review6_labels(path: Path | None = None) -> dict[str, str]:
+    """The user's review 6 labels by pair id. D46: labeled pairs keep their labels, so a pair the
+    user labeled in review 6 is never moved by a later rule change."""
+    path = path or ROOT_FIELD / "review6_uncertain_band.csv"
+    if not path.exists():
+        return {}
+    return {r["pair_id"]: r["label"].strip() for r in _read_csv(path)
+            if (r.get("label") or "").strip()}  # fmt: skip
+
+
+def decide(con, review6: Path | None = None) -> list[dict]:
+    """idn_decision: a pair's decision (a human label wins, else the D46 rule) and, in ``rule``,
+    what the rule alone says."""
     recs = {
         r["record_id"]: r
         for r in _rows(
@@ -78,19 +101,17 @@ def decide(con) -> list[dict]:
         )
     }
     labeled = {r["pair_id"]: r["label"] for r in _rows(con, "SELECT pair_id, label FROM lbl_pair")}
+    band = review6_labels(review6)
     out = []
     for p in _rows(con, "SELECT * FROM idn_pair ORDER BY pair_id"):
+        rule, rule_why = rule_decision(p, recs)
         if p["pair_id"] in labeled:
             d, why = f"labeled_{labeled[p['pair_id']]}", "human label (reviews 4-5)"
-        elif p["logan_pair"]:
-            d, why = logan_decision(recs[p["a_id"]], recs[p["b_id"]])
-        elif p["rule_match"] and p["house_number"] == "same" and p["street"] == "same":
-            d, why = "auto_accept", "within 75 m, same house number and street"
-        elif p["distance_m"] is not None and p["distance_m"] > 150 and p["house_number"] != "same":
-            d, why = "auto_reject", "more than 150 m apart, house numbers differ"
+        elif p["pair_id"] in band:
+            d, why = f"labeled_{band[p['pair_id']]}", "human label (review 6)"
         else:
-            d, why = "review_6", "uncertain band"
-        out.append({"pair_id": p["pair_id"], "decision": d, "basis": why})
+            d, why = rule, rule_why
+        out.append({"pair_id": p["pair_id"], "decision": d, "basis": why, "rule": rule})
     con.register("_d", pd.DataFrame(out))
     con.execute("CREATE OR REPLACE TABLE idn_decision AS SELECT * FROM _d")
     con.unregister("_d")
@@ -349,8 +370,12 @@ def run_decisions(cfg, con, run_id: str, args=None) -> dict:
 
     out = decide(con)
     counts = dict(Counter(d["decision"] for d in out))
+    rule = dict(Counter(d["rule"] for d in out))
     print(f"decisions: {counts}")
-    return {"counts": counts}
+    print(f"decisions: the rule alone: {rule}")
+    if counts.get("review_6"):
+        print(f"decisions: {counts['review_6']} band pairs are not in the labeled review 6 file")
+    return {"counts": counts, "rule_counts": rule}
 
 
 ROOT_FIELD = ROOT / "field"
@@ -510,8 +535,10 @@ def build_blind_audit(con, path: Path, key_path: Path, per_decision: int = 20) -
     as many auto-rejected pairs, drawn with the project seed, split evenly by brand and then by
     venue (Logan, campus or venue parcel, street) in proportion to size, at least one per
     non-empty venue. Pairs in the frozen test set are left out (already labeled). The field file
-    shows the evidence only, in shuffled order: no decision, draft or pair id. The answer key
-    goes to ``key_path`` (gitignored); its SHA-256 is returned so the report can pin it."""
+    shows the evidence only, in shuffled order: no decision, draft, pair id or distance (the
+    distance encodes the rule's own 75 m and 150 m cuts; the points stay for the map). The
+    answer key goes to ``key_path`` (gitignored); its SHA-256 is returned so the report can pin
+    it."""
     import hashlib
     import random
 
@@ -550,11 +577,8 @@ def build_blind_audit(con, path: Path, key_path: Path, per_decision: int = 20) -
         a, b = _side(recs[p["a_id"]], labels), _side(recs[p["b_id"]], labels)
         side = {f"a_{k}": a[k] for k in ("source", "name", "address", "detail", "point")}
         side |= {f"b_{k}": b[k] for k in ("source", "name", "address", "detail", "point")}
-        dist = "" if p["distance_m"] is None else round(p["distance_m"])
-        rows.append(
-            {"audit_id": f"BA-{i:02d}", "brand": p["brand"], "distance_m": dist, **side}
-            | {c: "" for c in LABEL_COLS}
-        )
+        rows.append({"audit_id": f"BA-{i:02d}", "brand": p["brand"], **side}
+                    | {c: "" for c in LABEL_COLS})  # fmt: skip
         key.append({"audit_id": f"BA-{i:02d}", "pair_id": p["pair_id"], "decision": decision,
                     "venue": v, "brand": p["brand"]})  # fmt: skip
     _write_csv(path, rows)
@@ -668,8 +692,13 @@ def write_review6_report(con, review6: Path, queue: Path, audit: dict, target: P
         "Medical Ctr', as different. Evened out (directions spelled out, a store or host name "
         "after the street type dropped, a direction on one side only ignored), these pairs share "
         "an address on two parcels, which D49 makes unsure. Lines within 75 m were already "
-        "settled by the D48 recheck; the lines below are beyond it. **Changed by the automated process after the "
-        "confirmation; not yet checked by the user.**",
+        "settled by the D48 recheck; the lines below are beyond it. Changed by the automated process after the "
+        "confirmation; "
+        + (
+            "**accepted by the user on 24 Dec 2026** (consistent with B2-11 and B2-39)."
+            if d49 and all("accepted by the user" in r["notes"] for r in d49)
+            else "**not yet checked by the user.**"
+        ),
         "",
         *_md_table(
             ["Line", "Metres", "Record A", "Record B", "Draft", "Written"],
@@ -707,9 +736,10 @@ def write_review6_report(con, review6: Path, queue: Path, audit: dict, target: P
         f"`field/review11_blind_audit.csv`, {audit['lines']} lines: 20 auto-accepted and 20 "
         "auto-rejected links (D46), 10 per brand on each side, split by venue in proportion to "
         "size with at least one per venue, drawn with seed 20261223 and shuffled. Frozen test "
-        "pairs are left out. The file shows the evidence only: no decision, draft or pair id. "
-        "Distance is evidence and stays visible, so it hints at the side of the rule; the audit "
-        "is blind to the decision, not to the evidence. The answer key is "
+        "pairs are left out. The file shows the evidence only: no decision, draft, pair id or "
+        "distance. The distance was removed at the user's request (24 Dec 2026) because it "
+        "encodes the rule's own 75 m and 150 m thresholds; the points stay, for the map. The "
+        "answer key is "
         "`data/interim/review/review11_blind_audit_key.csv` (gitignored), "
         f"SHA-256 `{audit['key_sha256']}`.",
         "",
