@@ -126,7 +126,7 @@ cross-checks. The Phase 5 pair audit and cross-checks pass.
 
 ### Checks on the publishable copy (`scripts/scrub_history.py --keep`)
 
-Fresh clone of `main` and the six phase tags, 68 commits, no remote. Zero hits in every check:
+Fresh clone of every commit on `main` and the six phase tags, with no remote. Zero hits in every check:
 - restricted names in any commit, message or file;
 - secret patterns (the presigned S3 credential IDs are rewritten);
 - personal emails in patches, messages or the tree;
