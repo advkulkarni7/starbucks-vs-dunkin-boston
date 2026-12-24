@@ -101,7 +101,7 @@ def _edge() -> Path:
 
 
 def screenshot(shot: str, extra: str, out: Path) -> Path:
-    url = (ROOT / "site" / "index.html").as_uri() + f"?shot={shot}&theme=light{extra}"
+    url = (ROOT / "site" / "index.html").as_uri() + f"?shot={shot}{extra}"
     prof = WORK / "edge-profile"
     prof.mkdir(parents=True, exist_ok=True)
     cmd = [str(_edge()), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",

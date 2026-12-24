@@ -1,5 +1,5 @@
 /* Boston's Morning Coffee Run: static dashboard (D71). Design rules from tableau/dashboard_spec.md;
-   chart specs from the dataviz method. Light colors validated on #fbf7ee, dark steps on #1d1b17. */
+   chart specs from the dataviz method. Light theme only; colors validated on #fbf7ee. */
 .viz-root {
   color-scheme: light;
   --page: #f4efe3;
@@ -23,55 +23,6 @@
   --focus: #2370cd;
   --hatch: rgba(43, 43, 43, 0.35);
 }
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) .viz-root {
-    color-scheme: dark;
-    --page: #121110;
-    --surface-1: #1d1b17;
-    --surface-2: #26231e;
-    --text-primary: #efebe3;
-    --text-secondary: #a59f94;
-    --grid: #322e27;
-    --axis: #4a453c;
-    --border: rgba(255, 255, 255, 0.10);
-    --dunkin: #d9731f;
-    --starbucks: #2fa88a;
-    --both: #a08af0;
-    --neither: #7a7a7a;
-    --unknown: #4a453c;
-    --ramp-1: #84b9f3;
-    --ramp-2: #338ced;
-    --ramp-3: #1757ac;
-    --land: #24211c;
-    --land-stroke: #3a352d;
-    --focus: #84b9f3;
-    --hatch: rgba(255, 255, 255, 0.35);
-  }
-}
-:root[data-theme="dark"] .viz-root {
-  color-scheme: dark;
-  --page: #121110;
-  --surface-1: #1d1b17;
-  --surface-2: #26231e;
-  --text-primary: #efebe3;
-  --text-secondary: #a59f94;
-  --grid: #322e27;
-  --axis: #4a453c;
-  --border: rgba(255, 255, 255, 0.10);
-  --dunkin: #d9731f;
-  --starbucks: #2fa88a;
-  --both: #a08af0;
-  --neither: #7a7a7a;
-  --unknown: #4a453c;
-  --ramp-1: #84b9f3;
-  --ramp-2: #338ced;
-  --ramp-3: #1757ac;
-  --land: #24211c;
-  --land-stroke: #3a352d;
-  --focus: #84b9f3;
-  --hatch: rgba(255, 255, 255, 0.35);
-}
-
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body.viz-root {
@@ -94,7 +45,6 @@ header.top nav a {
   font-size: 14px;
 }
 header.top nav a:hover, header.top nav a:focus-visible { background: var(--surface-2); color: var(--text-primary); }
-.theme { margin-left: auto; }
 main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 64px; }
 .honesty {
   color: var(--text-secondary); font-size: 13px; margin: 14px 0 0;

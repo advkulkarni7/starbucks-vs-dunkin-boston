@@ -1014,22 +1014,8 @@
     ft.append(el("p", { text: "Prohibited uses: no claims of actual sales, customer counts, market share or a chain's intent." }));
   }
 
-  /* ---------- theme ---------- */
-  function theme() {
-    const btns = document.querySelectorAll("[data-theme-set]");
-    const set = (t) => {
-      if (t === "auto") document.documentElement.removeAttribute("data-theme");
-      else document.documentElement.setAttribute("data-theme", t);
-      btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
-    };
-    btns.forEach((b) => b.addEventListener("click", () => set(b.dataset.themeSet)));
-    const q = new URLSearchParams(location.search).get("theme");
-    if (q) set(q);
-  }
-
   const params = new URLSearchParams(location.search);
   for (const k of ["brand", "alpha", "jobs", "pbrand", "pjobs", "ebrand", "vbrand", "vbase", "flip"]) if (params.get(k)) state[k] = params.get(k);
-  theme();
   chapterDecision();
   chapterCompare();
   chapterCommute();
