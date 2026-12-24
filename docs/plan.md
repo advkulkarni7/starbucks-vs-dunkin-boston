@@ -42,7 +42,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 
 ## Decisions log
 
-41 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate and D39–D41 at the Phase 2 plan approval. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D41 carries its decision ID in square brackets, for example [D19].
+43 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning, D19–D33 after the plan review, D34–D38 at the Phase 1 gate, D39–D41 at the Phase 2 plan approval and D42–D43 at Phase 2 review 2. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D43 carries its decision ID in square brackets, for example [D19].
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -87,6 +87,8 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 | D39 | Store openings and history start. Supersedes D34’s history-start and no-issue-date rules; D34’s 12-month store-life rule and 50-closure threshold stand. Opening = the earlier of the issue date and the first inspection; the 3 coffee licenses with no issue date use their first inspection, so none is excluded for that reason. The history starts 2007-01-01 because inspection records begin then. Stores first seen before 2008-01-01 (141 coffee-lead licenses) have unknown opening dates, so delayed entry on the store-age time scale is not possible: they are excluded from the Cox and random survival forest models and kept only in descriptive closure counts by calendar year. The 12-month window’s stated reason is the 304-day 90th-percentile gap between inspections. The go or no-go counts closures only among stores with an observed opening (first seen 2008 or later), using the lower of the two “same business” counts, and that number is reported at the Phase 2 gate. “The same business” is the same brand, or the same normalized name, at the same address; no owner field or hashed owner key is used. | Only 3 of 11,459 licenses carry a 2007-01-01 issue date (none a coffee store), and 542 of 559 coffee-lead licenses were inspected before their issue date, so issue dates are often reissues, not openings |
 | D40 | The 102 crosswalk-only Boston blocks (in the LODES crosswalk, absent from the MassGIS layer) have 0 residents in 2020, not unknown. The 5,975 MassGIS blocks already sum to the 675,647 control; the 2020 P.L. 94-171 block file (N02) confirms it, and a test checks it. | Unknown would wrongly feed the “unknown” access group |
 | D41 | City membership near the shore: S08 excludes the harbor, so any outlet or candidate outside the polygon but within 100 m of it (piers, wharves) is flagged for your review instead of being excluded automatically. | Piers and wharves can sit just outside the land polygon and still be in the city |
+| D42 | Franchisee names are owner information: they stay restricted in everything committed (code, tests, config, reports and docs) and appear masked as [franchisee]. The Phase 6 public-release scrub covers Git history too, so the first public push comes from a clean history. | The playbook treats franchisee corporate names as owner information |
+| D43 | Hosts and operators are separate fields. An operator, a food-service or concession company such as Sodexo or Hudson, is never a host; the host comes from the address and locator evidence. An airline label at Logan is a terminal area. A café that only serves a brand’s coffee is a brand outlet only if the brand’s locator lists it. | An operator name says who runs a counter, not where the public reaches it |
 
 ## Questions and how each is answered
 
@@ -418,7 +420,7 @@ The pipeline builds 39 tables in seven layers. Each table has one stated grain a
 | --- | --- | --- |
 | bridge\_outlet\_evidence | One link between evidence and an outlet | observation\_id + outlet\_id; decision; method; match probability; date; conflict |
 | dim\_venue | One host site or building | venue\_id; host; type; access constraints |
-| dim\_outlet | One counter or store per effective period | outlet\_id; venue\_id; brand; format; access tier; operating state; valid dates; eligibility and city flags |
+| dim\_outlet | One counter or store per effective period | outlet\_id; venue\_id; brand; format; operator [D43]; access tier; operating state; valid dates; eligibility and city flags |
 | dim\_entrance | One public or restricted door | entrance\_id; outlet or host link; point; graph node; restriction; snap result |
 | fact\_hours | One dated schedule interval | outlet + channel + weekday + interval + validity start; open; close; next-day flag; host limits |
 | fact\_store\_history | One store life | store\_life\_id; brand; category; venue type; opened; opening evidence, the earlier of issue date and first inspection [D39]; opening-observed flag and entry date for left truncation [D21]; closed; event (closed, relocated or censored); evidence; review status |
@@ -484,7 +486,7 @@ The pipeline builds 39 tables in seven layers. Each table has one stated grain a
 - Features are point-in-time: each feature row has an as-of date, and training joins only features dated before the label event.
 - A block with several points carries explicit weights that sum to the block total.
 - Raw gate rows, jobs and licenses never meet in one wide join.
-- Personal and owner fields stay in restricted staging and never reach public\_data.
+- Personal and owner fields stay in restricted staging and never reach public\_data. Franchisee names count as owner information and stay out of everything committed. [D42]
 
 ## Phase 1: Setup and source proof
 
@@ -554,6 +556,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
 1. Standardize names and addresses.
    - Normalize Unicode, punctuation, apostrophes, abbreviations and case; keep every raw string.
    - Parse unit, gate, floor and host into their own fields. Check both businessname and dbaname.
+   - An operator (such as Sodexo or Hudson) gets its own field and is never a host; the host comes from the address and locator evidence. An airline label at Logan is a terminal area. [D43]
 2. Gather evidence for every possible outlet.
    - Licenses, Overture (all categories, brand and name aliases), both locators (manual, dated), MassGIS address points and OpenStreetMap.
 3. Build the store-matching model.
@@ -569,6 +572,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
    - Same brand within 75 m: a candidate pair only, merged only with independent confirmation.
    - Same building, different gate or counter: separate outlets under one venue.
    - Two brands in one host: keep both. One store with several doors: one outlet, several entrances.
+   - A café that only serves a brand’s coffee is a brand outlet only if the brand’s locator lists it. [D43]
    - Disputed status: keep both dated observations until adjudicated.
    - No coordinates: match address points, check the unit and door, cross-check a second source.
    - City membership: inside S08’s water-included polygon is Boston. Outside it but within 100 m (piers, wharves) is flagged for your review, never excluded automatically. [D37, D41]
@@ -931,6 +935,7 @@ Phase 6 turns the outputs into a Tableau Public story, a one-page memo and a rep
 
 - README written as a case study, decision first; setup steps and the environment lock.
 - Data dictionary, source manifest, SQL, Python, tests, QA report, model cards, attribution and small sample outputs.
+- Public-release scrub before the first push: the working tree and the whole Git history are checked for franchisee names, personal fields, restricted data and secrets; history is rewritten if any are found. [D42]
 - Technical appendix: the data model, routing assumptions, ML validation tables, one wrong calculation and its correction, limitations, runtime and the sensitivity table.
 
 ### Walkthrough video (150 s) [D29]
@@ -1033,7 +1038,7 @@ A phase gate passes only when its tests pass. A failed test holds the affected o
 | Stability | All 90 runs per resident baseline have unique IDs per brand; failed runs carry an explicit status [D27] | Withhold stability claims |
 | Manual checks | At least 12 varied routes and every shortlisted frontage inspected | Fix errors and rerun the affected areas |
 | Independent cross-check | One city total, one neighborhood, one removal and the best pair agree across SQL, Python and Excel | Hold the affected headline |
-| Public release | No personal fields, secrets, restricted data, unlicensed tiles or unlabeled synthetic numbers | Remove or aggregate, then review attribution |
+| Public release | No personal fields, franchisee names, secrets, restricted data, unlicensed tiles or unlabeled synthetic numbers, in the working tree or the Git history [D42] | Remove or aggregate, then review attribution |
 
 ### ML and projection tests
 

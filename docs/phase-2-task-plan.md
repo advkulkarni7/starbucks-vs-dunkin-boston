@@ -37,7 +37,7 @@ Questions it answers: Logan (counter count), North Station/West End, Longwood (a
   - Double Tree Club Hotel/Starbucks (821 Washington, no coordinates);
   - The Westin Boston Waterfront/Starbucks (425 Summer, no coordinates).
 - **The portal-search set (107 / 42) is a cross-check.** Each row carries an `in_portal_set` flag, and the waterfall shows the four rows that only the substring rule finds. No row matches on `dbaname` alone.
-- **Other slash names carry franchisee companies**, such as [franchisee], [franchisee] and [franchisee]. Following playbook §4.1, they are parsed into a franchisee field that stays in restricted staging, never a host and never public.
+- **Other slash names carry franchisee companies**, shown here as `[franchisee]` [D42]. Following playbook §4.1, they are parsed into a franchisee field that stays in restricted staging, never a host and never in anything committed.
 
 **Evidence already loaded:**
 - S02 Overture: 98,529 places within 4 km.
@@ -140,6 +140,9 @@ Each task ends with its tests passing and one commit. The tests run offline on s
   - two brands in one host: keep both;
   - several doors: one outlet with several entrances;
   - disputed status: both dated observations kept.
+- Operator is its own field (Sodexo, Hudson): the host comes from the address and locator evidence, never from the operator [D43].
+- A café that only serves a brand’s coffee (Cafe 73, row 2704) is a brand outlet only if the brand’s locator lists it (review 3) [D43].
+- CityPlace (row 992, the food-court atrium in the State Transportation Building at Park Plaza) gets its access tier checked here.
 - Format, access tier and operating status are separate fields:
   - primary: a verified public street entrance;
   - secondary: a public counter within its host’s limits;
@@ -154,12 +157,13 @@ Each task ends with its tests passing and one commit. The tests run offline on s
   - For each row: terminal, concourse, gate and security side, from the Massport maps (S06, your dated check).
   - Answers how many counters an ordinary street map would make look available to neighbors. Pre-security counters are flagged.
 - **100 Legends Way (North Station/TD Garden): two Dunkin’ rows, both active, with no coordinates and no property ID.**
-  - The rows are DUNKIN DONUTS/[franchisee] and Dunkin Donuts North Station.
+  - The rows are DUNKIN DONUTS/[franchisee] and Dunkin Donuts North Station. “North Station” is a location label (review 2); this case settles whether that counter is on the public station concourse or inside the arena.
   - Question: two counters, such as a public concourse and an arena-only one, or one outlet listed twice.
   - Evidence: concourse access, entrances, arena-only restrictions and event hours.
 - **300 Longwood (Boston Children’s Hospital): two Starbucks rows, both active, sharing one point (42.33702, −71.10561) and property 87170.**
   - The rows are Starbucks@Boston Children’s Hospital and Starbucks Bike.
   - Questions: is the hospital counter open to a passerby at 6:30 a.m. (host access policy, building entry, posted hours)? Is the “Bike” a mobile or seasonal format?
+- **340 Longwood (Longwood Galleria): one Dunkin’ row, DUNKIN DONUTS/GALLERIA.** Added at review 2. The Galleria is a mall and food court; the question is whether its Dunkin’ is reachable from the street at 6:30 a.m.
 - Each note ends with the counter count, the access tiers and what would change them.
 
 ### Task 8: Entrances in QGIS
@@ -255,3 +259,12 @@ Still open:
 - Posted hours beyond what the locator checks show. Hours are collected only for outlets that can change a result (D13, Phase 5).
 - Survival model fitting (Phase 5). Phase 2 builds the table and the go or no-go only.
 - The regional foot-traffic check (start of Phase 4) [D35].
+
+## 10. Review log
+
+Every review answer becomes a dated row in `config/overrides/license_parse.csv` (row overrides) or a rule change with a test; the plan logs decisions.
+
+| Review | Date | Outcome |
+| --- | --- | --- |
+| 1 | 23 Dec 2026 | Plan approved with D39–D41. |
+| 2 | 23 Dec 2026 | Unplaced labels: 992 and 996 hosts (CityPlace; Longwood Galleria, added to the Longwood case), 1001 location label, 1004 franchisee unless task 3 shows a place. Operator field (D43): Sodexo 2613, Hudson 1015. 985 American Airlines is a Logan terminal area. 2704 Cafe 73 is a café name, an outlet only if on the locator. The other 12 hosts and all franchisee labels accepted. Logan: security side only from explicit words (pre-security, ticketing, baggage claim, landside; airside for post-security), never from a gate code. Franchisee names masked in everything committed (D42). Address keys keep the street type and the ZIP. |
