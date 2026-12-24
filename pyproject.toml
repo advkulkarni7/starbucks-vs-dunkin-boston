@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coffee"
+version = "0.1.0"
+description = "Boston's Morning Coffee Run: Dunkin' vs Starbucks location intelligence pipeline"
+requires-python = ">=3.12,<3.13"
+# Dependencies are managed by conda: environment.yml and conda-win-64.lock.txt (D30).
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not network' --strict-markers"
+markers = [
+    "network: live checks against public sources (opt in with: python -m pytest -m network)",
+]

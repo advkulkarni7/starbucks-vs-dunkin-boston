@@ -1,0 +1,75 @@
+"""Command line: ``python -m coffee <command>``.
+
+Phase 1 builds ``audit``. The other commands from the plan exist so the interface is stable;
+each reports the phase that builds it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from coffee import __version__
+
+LATER = {
+    "inventory": 2,
+    "network": 3,
+    "baseline": 4,
+    "models": 4,
+    "scenarios": 5,
+    "project": 5,
+    "export": 6,
+}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="coffee",
+        description="Boston's Morning Coffee Run: Dunkin' vs Starbucks pipeline",
+    )
+    parser.add_argument("--version", action="version", version=f"coffee {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    audit = sub.add_parser(
+        "audit", help="Phase 1: acquire sources, write the manifest, run the audit and controls"
+    )
+    audit.add_argument("--config", default="config/boston.json", help="path to boston.json")
+    audit.add_argument(
+        "--steps",
+        default="all",
+        help="comma list of steps: acquire, license, controls, vintage, feasibility (default all)",
+    )
+    audit.add_argument("--sources", help="comma list of source IDs for the acquire step")
+    audit.add_argument(
+        "--manual-file",
+        action="append",
+        default=[],
+        metavar="SOURCE_ID=PATH",
+        help="register a manually downloaded official file for a source (repeatable)",
+    )
+    audit.add_argument(
+        "--offline", action="store_true", help="reuse accepted inputs only; make no requests"
+    )
+
+    for name, phase in LATER.items():
+        cmd = sub.add_parser(name, help=f"built in Phase {phase}")
+        cmd.add_argument("rest", nargs=argparse.REMAINDER)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command in LATER:
+        print(
+            f"'{args.command}' is built in Phase {LATER[args.command]}; "
+            "it is not available in Phase 1.",
+            file=sys.stderr,
+        )
+        return 2
+    from coffee.audit import run
+
+    return run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,12 @@
+# Keep LF in the repository and the working tree so file hashes match across machines.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.zip binary
+*.gz binary
+*.pbf binary
+*.parquet binary
+*.duckdb binary
+*.xlsx binary
+*.twbx binary
