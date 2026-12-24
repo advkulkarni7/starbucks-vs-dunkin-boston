@@ -86,6 +86,8 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `runs_2020` | float64 | top-three runs of 90, 2020 residents |
 | `runs_modeled` | float64 | top-three runs of 90, modeled residents |
 | `robust_label` | object |  |
+| `lon` | float64 | frontage point longitude (EPSG:4326) |
+| `lat` | float64 | frontage point latitude (EPSG:4326) |
 | `survival_status` | object |  |
 | `suitability_status` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |
@@ -240,6 +242,9 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `union_score` | float64 | pair score, union of new origins first |
 | `naive_partner` | object |  |
 | `naive_union_score` | float64 |  |
+| `first_site_corridor` | object | corridor of the first site |
+| `best_partner_corridor` | object | corridor of the best partner |
+| `naive_partner_corridor` | object | corridor of the naive partner |
 | `label` | object | observed, modeled or projected (honesty rules) |
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |
@@ -273,6 +278,21 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | Column | Type | Meaning |
 | --- | --- | --- |
 | `brand` | object |  |
+| `corridor_id` | object |  |
+| `runs_2020` | int64 |  |
+| `runs_modeled` | int64 |  |
+| `robust_label` | object | D27: robust, baseline-sensitive or not robust (63 of 90) |
+| `label` | object | observed, modeled or projected (honesty rules) |
+| `metric_id` | object | report_metric family the row belongs to |
+| `scenario` | object | the scenario or setting the row was computed under |
+| `source_dates` | object | source IDs and their source dates (docs/plan.md, Data sources) |
+
+## `robust_readings.csv`
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `brand` | object |  |
+| `jobs` | object | job reading (D73 main: likely administrative set aside) |
 | `corridor_id` | object |  |
 | `runs_2020` | int64 |  |
 | `runs_modeled` | int64 |  |

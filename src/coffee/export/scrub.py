@@ -57,7 +57,7 @@ def _tag(name: str) -> str:
     return hashlib.sha256(name.encode()).hexdigest()[:8]
 
 
-BINARY = {".png", ".jpg", ".xlsx", ".gpkg", ".parquet", ".zip", ".gz", ".mp4", ".webm", ".ico"}
+BINARY = {".png", ".jpg", ".xlsx", ".gpkg", ".parquet", ".zip", ".gz", ".mp4", ".webm", ".ico", ".twbx"}
 NOREPLY = "@users.noreply.github.com"  # GitHub's private commit address (D72)
 
 

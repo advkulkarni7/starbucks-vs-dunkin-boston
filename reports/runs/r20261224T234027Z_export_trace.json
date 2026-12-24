@@ -1,0 +1,13 @@
+{
+  "run_id": "r20261224T234027Z",
+  "docs": {
+    "documents": 6,
+    "numbers_checked": 234,
+    "problems": []
+  },
+  "extracts": {
+    "files": 22,
+    "problems": []
+  },
+  "pass": true
+}

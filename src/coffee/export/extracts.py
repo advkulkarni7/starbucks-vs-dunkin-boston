@@ -32,6 +32,7 @@ SOURCES = {  # which sources each extract rests on
     "field_desk_review": ["S12", "S13", "S11", "S05"],
     "source_dates": [],
     "robust_counts": ["S12", "S10", "S17", "S11"],
+    "robust_readings": ["S12", "S10", "S17", "S11"],
     "strategy_robust": ["S12", "S10", "S17", "S11"],
     "job_blocks": ["S11", "S10"],
     "sales_set_aside": ["S10", "S17", "S19", "S11", "S27", "N06"],
@@ -105,6 +106,12 @@ def build(con) -> dict:
         "SELECT brand, corridor_id, runs_2020, runs_modeled, label AS robust_label FROM opt_robust"
     ).df()
     card = card.merge(rob, on=["brand", "corridor_id"], how="left")
+    # [D75] the candidate's frontage point, so the Tableau map can place each card
+    xy = con.execute("""SELECT candidate_id,
+               round(ST_X(ST_Transform(ST_Point(fx, fy), 'EPSG:26986', 'EPSG:4326')), 6) AS lon,
+               round(ST_Y(ST_Transform(ST_Point(fx, fy), 'EPSG:26986', 'EPSG:4326')), 6) AS lat
+        FROM cand_point""").df()  # fmt: skip
+    card = card.merge(xy, on="candidate_id", how="left")
     # [D70] each model's status travels with its output on the cards
     from coffee.export.metrics import latest_log
 
@@ -117,7 +124,9 @@ def build(con) -> dict:
     out["decision_corridors"] = _write("decision_corridors", card, "modeled (sales: projected)", "mart_candidate_card",
                                        "phase5_base", d, {"role": "card role (pick, near miss, rejection)",
                                                           "runs_2020": "top-three runs of 90, 2020 residents",
-                                                          "runs_modeled": "top-three runs of 90, modeled residents"})  # fmt: skip
+                                                          "runs_modeled": "top-three runs of 90, modeled residents",
+                                                          "lon": "frontage point longitude (EPSG:4326)",
+                                                          "lat": "frontage point latitude (EPSG:4326)"})  # fmt: skip
     # Candidates with gains, Pareto flag and corridor type
     cand = con.execute("""
         SELECT r.brand, r.candidate_id, r.corridor_id, t.corridor_type, p.street, p.status,
@@ -232,8 +241,16 @@ def build(con) -> dict:
     out["growth_corridors"] = _write("growth_corridors", gr, "projected", "growth_city", "phase5_growth_2030", d,
                                      {"growth_p50": "projected residents added in the new reach by 2030"})  # fmt: skip
     # Pick two sites: each top-50 site's best partner (union first)
-    out["pair_partners"] = _write("pair_partners", partners(con), "modeled", "pair_best", "phase5_base", d,
-                                  {"union_score": "pair score, union of new origins first"})  # fmt: skip
+    # [D75] corridor names beside the site IDs, so a chart can label each site
+    pp = partners(con)
+    names = con.execute("SELECT DISTINCT candidate_id, corridor_id FROM cand_rank").df().set_index("candidate_id")["corridor_id"]
+    for c in ("first_site", "best_partner", "naive_partner"):
+        pp[f"{c}_corridor"] = pp[c].map(names)
+    out["pair_partners"] = _write("pair_partners", pp, "modeled", "pair_best", "phase5_base", d,
+                                  {"union_score": "pair score, union of new origins first",
+                                   "first_site_corridor": "corridor of the first site",
+                                   "best_partner_corridor": "corridor of the best partner",
+                                   "naive_partner_corridor": "corridor of the naive partner"})  # fmt: skip
     # Verify: rank heatmap over the 180 runs
     runs = con.execute("SELECT * FROM opt_runs").df()
     runs = runs.assign(corridor=runs["top3_corridors"].str.split("; ")).explode("corridor")
@@ -277,6 +294,13 @@ def review_extracts(con, d: dict) -> dict:
                         ORDER BY brand, runs_2020 + runs_modeled DESC, corridor_id""").df()
     out["robust_counts"] = _write("robust_counts", rc, "modeled", "opt_robust", "phase5_grid", d,
                                   {"robust_label": "D27: robust, baseline-sensitive or not robust (63 of 90)"})  # fmt: skip
+    # [D75] D27 counts under each job reading (D73 main), for the Tableau decision view
+    rr = con.execute("""SELECT brand, jobs, corridor_id, runs_2020, runs_modeled, label AS robust_label
+                        FROM opt_robust_readings
+                        ORDER BY brand, jobs, runs_2020 + runs_modeled DESC, corridor_id""").df()
+    out["robust_readings"] = _write("robust_readings", rr, "modeled", "opt_robust_readings", "phase5_grid", d,
+                                    {"jobs": "job reading (D73 main: likely administrative set aside)",
+                                     "robust_label": "D27: robust, baseline-sensitive or not robust (63 of 90)"})  # fmt: skip
     sr = con.execute("""SELECT brand, alpha, jobs, corridor_id, runs_2020, runs_modeled, runs_per_baseline, bar,
                                label AS robust_label FROM opt_strategy_robust
                         ORDER BY brand, alpha DESC, jobs, runs_2020 + runs_modeled DESC, corridor_id""").df()

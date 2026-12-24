@@ -1,0 +1,497 @@
+brand,jobs,corridor_id,runs_2020,runs_modeled,robust_label,label,metric_id,scenario,source_dates
+Dunkin,all blocks,Braves Field Way #1,38,39,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Harry Agganis Way #1,38,39,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Commonwealth Avenue Frontage Road Eastbound #4,14,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Alcorn Street #1,12,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Saint James Avenue #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Stuart Street #1,10,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Washington Street #5,10,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Columbus Avenue #1,8,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Clarendon Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Geneva Avenue #1,6,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Trinity Place #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Tileston Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Malvern Street #1,2,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Warner Street #1,5,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Brighton Avenue #1,6,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Longwood Avenue #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Prince Street #1,4,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Claybourne Street #1,5,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Jersey Street #1,5,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Harvard Street #2,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Helen Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,North Bennet Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Norwell Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Talbot Avenue #2,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Isabella Street #1,3,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Blue Hill Avenue #2,4,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Columbia Road #1,2,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Warren Avenue #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Berkeley Street #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Blue Hill Avenue #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Boylston Street #1,3,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Brunswick Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Chandler Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Gaston Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Morse Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Waltham Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Gray Street #1,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Peterborough Street #1,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Stanwood Street #1,3,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Appleton Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Commonwealth Avenue Frontage Road Westbound #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,East Broadway #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,East Fourth Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Fleet Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Kilmarnock Street #1,2,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Milford Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Parmenter Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Peterborough Street #2,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Topliff Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Tremont Street #4,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Baker Avenue #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Commonwealth Avenue #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Dwight Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,all blocks,Shawmut Avenue #2,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Stuart Street #1,21,20,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Clarendon Street #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Saint James Avenue #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Washington Street #5,10,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Columbus Avenue #1,9,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Blue Hill Avenue #2,9,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Helen Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Jeffries Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Trinity Place #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Geneva Avenue #1,7,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,John E. Pfeifer Way #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Norwell Street #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Warner Street #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Columbia Road #1,5,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Harvard Street #2,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Talbot Avenue #2,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Tileston Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Claybourne Street #1,6,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Boylston Street #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Gray Street #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Prince Street #1,4,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Warren Avenue #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Berkeley Street #1,4,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Blackfan Street #1,5,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Peterborough Street #2,5,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Chandler Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Isabella Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Jersey Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,North Bennet Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Brookford Street #1,2,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Commonwealth Avenue #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Gaston Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Harrison Avenue #3,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Blue Hill Avenue #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Peterborough Street #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Albany Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Baker Avenue #1,3,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Brunswick Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,East Dedham Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Everett Street #2,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Fayston Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Morse Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Otisfield Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Pilgrim Road #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Queensberry Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Quincy Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Waltham Street #1,1,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Appleton Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Arlington Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,East Concord Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Emerson Place #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Shawmut Avenue #2,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Stanwood Street #1,3,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Thoreau Path #1,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Avenue Louis Pasteur #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,East Broadway #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,East Brookline Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,East Fourth Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Fan Pier Boulevard #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Fleet Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Harbor Shore Drive #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Island Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Kilmarnock Street #1,2,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Northern Avenue #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Parmenter Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Piedmont Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Topliff Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Tremont Street #4,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Washington Street #3,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Bowdoin Street #3,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Commonwealth Avenue Frontage Road Westbound #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Dwight Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Milford Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,flagged blocks set aside,Stanhope Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Stuart Street #1,15,14,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Clarendon Street #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Saint James Avenue #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Mount Vernon Street #2,10,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Washington Street #5,10,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Columbus Avenue #1,8,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Helen Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Trinity Place #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Warner Street #1,7,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Geneva Avenue #1,6,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Tileston Street #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Harvard Street #2,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Mount Vernon Street #3,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Norwell Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Talbot Avenue #2,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Claybourne Street #1,6,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Boylston Street #1,6,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Jersey Street #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Kilmarnock Street #1,7,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Longwood Avenue #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Prince Street #1,4,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,North Bennet Street #1,4,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Columbia Road #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Commonwealth Avenue Frontage Road Westbound #1,3,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Isabella Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Jeffries Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Langdon Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Shirley Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Warren Avenue #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Gray Street #1,4,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Peterborough Street #1,4,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Berkeley Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Blue Hill Avenue #2,4,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,East Concord Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Harrison Avenue #3,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Massachusetts Avenue #2,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Southampton Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Blue Hill Avenue #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Commonwealth Avenue #1,2,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Gaston Street #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Brookford Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Brunswick Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Burrell Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Chandler Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,East Springfield Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Fenwood Road #1,1,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Gerard Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Island Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Melnea Cass Boulevard #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Morse Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Peterborough Street #2,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Proctor Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Waltham Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Appleton Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Commonwealth Avenue Frontage Road Eastbound #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,George Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Stanwood Street #1,3,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Albany Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Arlington Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Baker Avenue #1,2,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,East Broadway #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,East Fourth Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Fan Pier Boulevard #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Fleet Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Milford Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Norfolk Avenue #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Northampton Street #2,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Northern Avenue #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Parmenter Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Topliff Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Tremont Street #4,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Washington Street #4,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Dwight Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,likely administrative set aside,Shawmut Avenue #2,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Stuart Street #1,15,14,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Clarendon Street #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Saint James Avenue #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Washington Street #5,10,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Columbus Avenue #1,8,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Helen Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Talbot Avenue #2,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Trinity Place #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Warner Street #1,7,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Geneva Avenue #1,6,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Norwell Street #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Tileston Street #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Claybourne Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Columbia Road #1,5,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Harvard Street #2,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Blue Hill Avenue #2,6,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Boylston Street #1,6,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Jersey Street #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Kilmarnock Street #1,7,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Longwood Avenue #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Prince Street #1,4,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",North Bennet Street #1,4,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Isabella Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Jeffries Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Langdon Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Peterborough Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Shirley Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Warren Avenue #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Gray Street #1,4,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Berkeley Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",East Concord Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Harrison Avenue #3,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Island Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",John E. Pfeifer Way #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Massachusetts Avenue #2,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Southampton Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Baker Avenue #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Blue Hill Avenue #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Commonwealth Avenue #1,2,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Albany Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Brookford Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Browning Avenue #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Brunswick Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Burrell Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Chandler Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",East Springfield Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Everett Street #2,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Fenwood Road #1,1,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Gaston Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",George Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Gerard Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Melnea Cass Boulevard #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Morse Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Peterborough Street #2,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Proctor Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Quincy Street #1,3,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Waltham Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Appleton Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Stanwood Street #1,3,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Topliff Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Arlington Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",East Broadway #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",East Canton Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",East Fourth Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Fan Pier Boulevard #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Fleet Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Harbor Shore Drive #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Milford Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Norfolk Avenue #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Northampton Street #2,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Parmenter Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Tremont Street #4,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Commonwealth Avenue Frontage Road Westbound #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Dwight Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Dunkin,"likely administrative set aside (6 per 1,000 sq ft)",Shawmut Avenue #2,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Northampton Street #2,20,20,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Washington Street #2,18,19,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Ball Street #1,14,14,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Gainsborough Street #1,13,13,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Cambridge Street #2,12,12,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Franklin Street #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Braves Field Way #1,11,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Camden Street #1,9,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Tremont Street #5,8,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Arch Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,East Springfield Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Fellows Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Hemenway Street #1,7,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Fruit Street #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Harry Agganis Way #1,7,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Alcorn Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Commonwealth Avenue Frontage Road Eastbound #4,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,DeWitt Drive #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Shawmut Avenue #3,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Huntington Avenue #1,5,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Bromfield Street #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,George R. Visconti Road #1,6,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Marion Street #1,6,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Northampton Street #1,7,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Meridian Street #1,5,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Newcomb Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Kingston Street #1,4,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Essex Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Francis Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Massachusetts Avenue #1,2,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,People's Baptist Place #1,2,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Ring Road #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Speare Place #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Columbus Avenue #3,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Friend Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Harrison Avenue #3,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Hayward Place #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Howard Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Malvern Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Tremont Place #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Westland Avenue #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Massachusetts Avenue #3,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Chapman Place #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Coventry Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Huntington Avenue #2,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Huntington Avenue #3,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Kendall Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Knapp Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Palmer Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Saint Botolph Street #1,2,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Saratoga Street #1,2,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Beach Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,all blocks,Canal Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Camden Street #1,14,16,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Northampton Street #2,14,14,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Tremont Street #5,13,15,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Franklin Street #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Harrison Avenue #3,10,12,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Marion Street #1,12,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,East Springfield Street #1,10,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Huntington Avenue #1,9,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Arch Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Gainsborough Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,George R. Visconti Road #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Matthews Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Northampton Street #1,13,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,West Second Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Friend Street #1,8,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Meridian Street #1,9,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,People's Baptist Place #1,6,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Ring Road #1,7,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Fellows Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Hemenway Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Portland Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,West First Street #1,5,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Bromfield Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Essex Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Federal Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Hayward Place #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Kingston Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Massachusetts Avenue #1,2,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Rutland Street #1,4,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Ashburton Place #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Cambridge Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Causeway Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Tremont Place #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Washington Street #2,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,B Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Ball Street #1,0,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,C Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,East Brookline Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,New Cypher Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Sudbury Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Westland Avenue #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Canal Street #1,1,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Massachusetts Avenue #3,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,New Chardon Street #1,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Saratoga Street #1,3,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Shawmut Avenue #3,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Chapman Place #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Coventry Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Dorchester Avenue #6,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Island Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Knapp Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Longfellow Place #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Red Auerbach Way #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Thoreau Path #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,West Newton Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Beach Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Endicott Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,flagged blocks set aside,Parmelee Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Northampton Street #2,24,24,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Camden Street #1,15,16,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Tremont Street #5,13,18,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Cambridge Street #2,12,12,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Franklin Street #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Marion Street #1,12,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Northampton Street #1,16,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Gainsborough Street #1,9,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,George R. Visconti Road #1,10,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Island Street #1,9,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Arch Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,East Springfield Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Fruit Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Huntington Avenue #1,5,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Meridian Street #1,9,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,People's Baptist Place #1,6,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Friend Street #1,7,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Hemenway Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Melnea Cass Boulevard #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Harrison Avenue #3,5,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Fellows Street #1,4,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Bromfield Street #1,4,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Hayward Place #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Kingston Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Essex Street #1,4,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Massachusetts Avenue #1,2,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Ball Street #1,2,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Francis Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Huntington Avenue #2,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Portland Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Ring Road #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Rutland Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Causeway Street #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Tremont Place #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Southampton Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Washington Street #2,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,West First Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,West Second Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Westland Avenue #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Massachusetts Avenue #3,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Saratoga Street #1,3,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,C Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Chapman Place #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Coventry Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Dorchester Avenue #6,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,East Brookline Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Gordon Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Knapp Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,New Chardon Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Sudbury Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Williams Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Beach Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Endicott Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,Shawmut Avenue #3,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,likely administrative set aside,West Newton Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Northampton Street #2,24,24,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Camden Street #1,15,16,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Tremont Street #5,13,18,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Cambridge Street #2,12,12,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Franklin Street #1,11,11,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Marion Street #1,12,10,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Northampton Street #1,16,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Gainsborough Street #1,9,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",George R. Visconti Road #1,10,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Island Street #1,9,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Arch Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",East Springfield Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Fruit Street #1,8,8,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Meridian Street #1,9,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Huntington Avenue #1,5,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",People's Baptist Place #1,5,9,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Friend Street #1,7,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Harrison Avenue #3,6,7,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Hemenway Street #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Melnea Cass Boulevard #1,6,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Fellows Street #1,4,6,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Bromfield Street #1,4,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Essex Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Hayward Place #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Kingston Street #1,4,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Massachusetts Avenue #1,2,5,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Rutland Street #1,4,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Ball Street #1,2,4,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Francis Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Huntington Avenue #2,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Portland Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Ring Road #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Southampton Street #1,3,3,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Causeway Street #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Tremont Place #1,3,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",West First Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",West Second Street #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Westland Avenue #1,2,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Massachusetts Avenue #3,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Saratoga Street #1,3,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Washington Street #2,2,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",C Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Chapman Place #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Coventry Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Dorchester Avenue #6,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",East Brookline Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Knapp Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",New Chardon Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Sudbury Street #1,1,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Williams Street #1,0,2,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Beach Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",Endicott Street #1,1,0,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24
+Starbucks,"likely administrative set aside (6 per 1,000 sq ft)",West Newton Street #1,0,1,not robust,modeled,opt_robust_readings,phase5_grid,S12 2026-12-24; S10 2023-01-24; S17 2026-10-14; S11 2026-12-24

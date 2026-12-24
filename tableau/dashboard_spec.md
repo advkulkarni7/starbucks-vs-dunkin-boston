@@ -1,11 +1,6 @@
 # Tableau Public dashboard: build spec (10 views in 6 chapters)
 
-Written by the automated process, not human-reviewed (D51). **Optional build (D71).** The v1 dashboard is the static web
-dashboard in `site/`, built in code from `public_data/` by `python -m coffee export --steps site` with these
-same views, design rules and metric IDs (D71 replaces the Tableau deliverable for v1; D68 had left it unbuilt
-because Tableau is not installed and the build needs its GUI). This spec stays for anyone who wants a Tableau
-Public workbook: every view names its extract in `public_data/`, its marks, filters and tooltip, so the workbook
-can be assembled without new analysis. Static previews of four views are in `reports/figures/06_*.png`.
+Written by the automated process, not human-reviewed (D51). **Built (D75):** [`boston_coffee_run.twbx`](boston_coffee_run.twbx) implements this spec as a Tableau story in 6 chapters (seventeen sheets, 6 dashboards), written from `public_data/` by `python -m coffee export --steps tableau` and checked in Tableau Desktop; screenshots are in [`screens/`](screens/). It opens in Tableau Desktop and the free Tableau Public app with the CSVs packed inside. The design rules below hold, on a plain white page (the author asked for light only). Differences from the spec are listed at the end.
 
 ## Design rules (docs/plan.md, Phase 6)
 
@@ -105,6 +100,18 @@ can be assembled without new analysis. Static previews of four views are in `rep
   dates; desk review notes (labeled "desk check, decided by the automated process, not human-reviewed").
 - Interaction: filter failures; flip the main assumption (alpha 1 against alpha 0).
 
+## Differences in the Tableau build (D75)
+
+- Brands are told apart by color and labels: every mark is a filled circle or bar, and the subtitles name the colors (Dunkin' orange, Starbucks green, both purple).
+- Brand, resident baseline, venue set, walk time and job reading are workbook parameters (one control serves every sheet on a dashboard); the main job reading (D73) is the default.
+- View 1 plots D27 counts under the chosen job reading (`robust_readings.csv`) for corridors in the top three in at least 10 of 90 runs, with the 63-run bar as a reference line; the map shows the cards' sites (`decision_corridors.csv` carries their frontage points). The objective toggle is not built (the exported cards are one set).
+- View 2 shows outlets per step for each brand on one shared scale; no completeness bar was exported.
+- View 4 shows the lead split; the remove-one-outlet bars stay in `reports/06_export.md`.
+- View 6 shows each model's bootstrap margin (D70, `model_status.csv`) with the 80% keep line.
+- View 7 ranks sites under the main job reading (D73, `sales_set_aside.csv`); Starbucks in USD, Dunkin' as an index, in separate sheets; growth to 2030 sits with View 8 on the Expand dashboard.
+- View 9 lists each top site's best partner and the next-best single site (corridor names added to `pair_partners.csv`).
+- View 10 shows top-three runs per weighting under the chosen job reading (D69, `strategy_robust.csv`) and the flagged job blocks by floor-area density (D73); source dates and desk notes stay in their CSVs.
+
 ## Differences in the web build (D71)
 
 - View 1 adds the post hoc per-strategy panel (D69, `strategy_robust.csv`) and a job-block toggle; the
@@ -118,6 +125,6 @@ can be assembled without new analysis. Static previews of four views are in `rep
 
 ## Before publishing (the user's call)
 
-1. Optional: install Tableau Public, connect the CSVs, build the views above.
+1. Open `boston_coffee_run.twbx` in Tableau; publishing it to Tableau Public needs the author's own sign-in.
 2. Run `python -m coffee export --steps trace,scrub` again; both must pass for the files used.
 3. Publish only when the user says so (D51, D72); then fill the last resume bullet's "published" wording.

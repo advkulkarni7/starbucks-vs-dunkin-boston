@@ -31,6 +31,8 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 "scripts/*.py" = ["E501"]
 "tests/test_release.py" = ["E501"]
 "tests/test_d73_d74.py" = ["E501"]
+# D75: the workbook tests read long XPath expressions
+"tests/test_tableau.py" = ["E501"]
 # D74: the vendor-neutral provenance wording is longer than the strings it replaced
 "src/coffee/*.py" = ["E501"]
 "src/coffee/identity/*.py" = ["E501"]

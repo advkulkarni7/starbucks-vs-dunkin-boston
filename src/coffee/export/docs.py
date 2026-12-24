@@ -148,8 +148,9 @@ def readme_case(vals: dict) -> str:
          f"{r('margin_cox_km', 'pct1')}), population and Dunkin' suitability; tied, context only: store matching "
          f"({r('margin_match', 'pct1')}) and Starbucks suitability ({r('margin_suit_starbucks', 'pct1')}); the random "
          "survival forest was dropped.",
-         "- **Dashboard and video:** a static web dashboard built from `public_data/` (`site/index.html`, ready for "
-         "GitHub Pages) and a captioned walkthrough (`site/media/walkthrough.mp4`).",
+         "- **Dashboard:** a Tableau workbook, [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx), "
+         "a story in six chapters over the plan's ten views, built from `public_data/` (D75). An earlier web build of "
+         "the same views is in `site/`, with a captioned walkthrough (`site/media/walkthrough.mp4`).",
          "", "Read [`reports/06_memo.md`](reports/06_memo.md) first.", ""]  # fmt: skip
     return "\n".join(L + r.sources()[:2] + ["Numbers in this section and their metrics:", "",
                                              *r.sources()[4:]])  # fmt: skip

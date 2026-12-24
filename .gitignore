@@ -31,3 +31,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
+
+# Tableau autosave and recovery files (D75)
+tableau/~*.twbr

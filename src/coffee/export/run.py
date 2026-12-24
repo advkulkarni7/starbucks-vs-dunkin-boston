@@ -15,7 +15,7 @@ import sys
 
 from coffee import ROOT
 
-STEPS = ["metrics", "extracts", "charts", "excel", "docs", "site", "video", "trace", "scrub", "report"]
+STEPS = ["metrics", "extracts", "charts", "excel", "docs", "site", "tableau", "video", "trace", "scrub", "report"]
 STATE: dict = {}
 
 
@@ -57,6 +57,12 @@ def step_site(con, run_id):
     return write()
 
 
+def step_tableau(con, run_id):
+    from coffee.export.tableau import write
+
+    return write()
+
+
 def step_video(con, run_id):
     from coffee.export.video import render
 
@@ -85,7 +91,7 @@ def step_report(con, run_id):
 
 
 FNS = {"metrics": step_metrics, "extracts": step_extracts, "charts": step_charts, "excel": step_excel,
-       "docs": step_docs, "site": step_site, "video": step_video, "trace": step_trace, "scrub": step_scrub, "report": step_report}  # fmt: skip
+       "docs": step_docs, "site": step_site, "tableau": step_tableau, "video": step_video, "trace": step_trace, "scrub": step_scrub, "report": step_report}  # fmt: skip
 
 
 def main(args) -> int:
