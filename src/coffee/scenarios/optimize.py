@@ -90,38 +90,36 @@ def commuter_new(cdet: pd.DataFrame, served: set, cands: list) -> pd.DataFrame:
     return x[~x["origin_id"].isin(served)]
 
 
-def run(con, run_id: str) -> dict:
-    catch = con.execute("SELECT candidate_id, origin_id, total_s FROM cand_catchment").df()
-    mart = con.execute("SELECT * FROM mart_origin_access").df().set_index("point_id")
-    if "pop_now" not in mart:
-        mart["pop_now"] = mart["pop"]
-    rk = con.execute(
-        "SELECT candidate_id, brand, corridor_id, score_a50, commuter_share FROM cand_rank"
-    ).df()
-    sales = con.execute("SELECT candidate_id, brand, net_p50 FROM proj_sales").df()
-    tot = {w: float(mart[w].sum()) for w in ("pop", "pop_now", "jobs")}
+def scorer(bc, mart, brand, cid, jobs=None):
+    """Score function over the grid for one brand. ``jobs`` replaces the mart's jobs (blocks set
+    aside at 0 leave numerator and denominator, D66, D69); None keeps the observed jobs."""
+    jobs = mart["jobs"].to_numpy() if jobs is None else np.asarray(jobs, dtype=float)
+    tot = {"pop": float(mart["pop"].sum()), "pop_now": float(mart["pop_now"].sum()),
+           "jobs": float(jobs.sum())}  # fmt: skip
     o_index = {o: i for i, o in enumerate(mart.index)}
-    res, runs, pairs, all_robust, pareto_rows = {}, [], [], [], []
-    cdet, served_commuter = commuter_inputs(con, catch)
+    c_index = {c: j for j, c in enumerate(cid)}
+
+    def scores(L, s, a, setcol, rb):
+        lim = min(L * 60 * s / 80.0, STORED_S)
+        nr = _new_reach(bc, mart, brand, setcol, lim)
+        rows = nr["origin_id"].map(o_index).to_numpy()
+        cols = nr["candidate_id"].map(c_index).to_numpy()
+        M = csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(len(o_index), len(cid)))
+        w = (a * mart[rb].to_numpy() / tot[rb] + (1 - a) * jobs / tot["jobs"]) * 100
+        return np.asarray(M.T @ w).ravel()
+
+    return scores
+
+
+def grid(catch, mart, rk, jobs=None) -> pd.DataFrame:
+    """The 180-run grid for both brands (90 per resident baseline); one row per run."""
+    runs = []
     for brand in ("Dunkin", "Starbucks"):
         cands = rk[rk["brand"] == brand].sort_values("score_a50", ascending=False)
         corr = dict(zip(cands["candidate_id"], cands["corridor_id"], strict=True))
         cid = list(cands["candidate_id"])
-        c_index = {c: j for j, c in enumerate(cid)}
-        counts = {rb: {} for rb in ("pop", "pop_now")}
-        bc = catch[catch["candidate_id"].isin(c_index)]
-
-        def scores(L, s, a, setcol, rb, bc=bc, brand=brand, c_index=c_index, cid=cid):
-            lim = min(L * 60 * s / 80.0, STORED_S)
-            nr = _new_reach(bc, mart, brand, setcol, lim)
-            rows = nr["origin_id"].map(o_index).to_numpy()
-            cols = nr["candidate_id"].map(c_index).to_numpy()
-            M = csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(len(o_index), len(cid)))
-            w = (
-                a * mart[rb].to_numpy() / tot[rb] + (1 - a) * mart["jobs"].to_numpy() / tot["jobs"]
-            ) * 100
-            return np.asarray(M.T @ w).ravel()
-
+        bc = catch[catch["candidate_id"].isin(set(cid))]
+        scores = scorer(bc, mart, brand, cid, jobs)
         pick_j = int(np.argmax(scores(10, 80, 0.5, "primary_set", "pop")))  # the base-setting pick
         for rb in ("pop", "pop_now"):
             for L, s, a, setcol in itertools.product(LIMITS, SPEEDS, ALPHAS, SETS):
@@ -133,23 +131,58 @@ def run(con, run_id: str) -> dict:
                         best_by_corr.append(corr[cid[j]])
                     if len(best_by_corr) == 3:
                         break
-                for cr in best_by_corr:
-                    counts[rb][cr] = counts[rb].get(cr, 0) + 1
                 runs.append({"brand": brand, "resident_baseline": rb, "limit_min": L, "speed": s,
                              "alpha": a, "venue_set": setcol, "truncated": L * 60 * s / 80.0 > STORED_S,
                              "top_site": cid[order[0]], "top_score": float(score[order[0]]),
                              "pick": cid[pick_j], "pick_score": float(score[pick_j]),
                              "regret": float(score[order[0]] - score[pick_j]),
                              "top3_corridors": "; ".join(best_by_corr)})  # fmt: skip
-        allc = set(counts["pop"]) | set(counts["pop_now"])
-        robust = []
-        for cr in allc:
+    return pd.DataFrame(runs)
+
+
+def robust_labels(runs: pd.DataFrame, bar: int, by: tuple = ("brand",)) -> pd.DataFrame:
+    """Top-three counts per corridor and resident baseline, and the D27 label at ``bar`` runs:
+    robust under both baselines, baseline-sensitive under one, otherwise not robust."""
+    rows = []
+    for key, g in runs.groupby(list(by), sort=True):
+        key = key if isinstance(key, tuple) else (key,)
+        counts = {rb: {} for rb in ("pop", "pop_now")}
+        for rb, top3 in zip(g["resident_baseline"], g["top3_corridors"], strict=True):
+            for cr in top3.split("; "):
+                counts[rb][cr] = counts[rb].get(cr, 0) + 1
+        per = {rb: int((g["resident_baseline"] == rb).sum()) for rb in counts}
+        for cr in sorted(set(counts["pop"]) | set(counts["pop_now"])):
             n1, n2 = counts["pop"].get(cr, 0), counts["pop_now"].get(cr, 0)
-            label = ("robust" if n1 >= ROBUST_RUNS and n2 >= ROBUST_RUNS else
-                     "baseline-sensitive" if (n1 >= ROBUST_RUNS) != (n2 >= ROBUST_RUNS) else "not robust")  # fmt: skip
-            robust.append({"brand": brand, "corridor_id": cr, "runs_2020": n1, "runs_modeled": n2,
-                           "label": label})  # fmt: skip
-        all_robust += robust
+            label = ("robust" if n1 >= bar and n2 >= bar else
+                     "baseline-sensitive" if (n1 >= bar) != (n2 >= bar) else "not robust")  # fmt: skip
+            rows.append({**dict(zip(by, key, strict=True)), "corridor_id": cr, "runs_2020": n1,
+                         "runs_modeled": n2, "runs_per_baseline": per["pop"], "bar": bar,
+                         "label": label})  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+def run(con, run_id: str) -> dict:
+    catch = con.execute("SELECT candidate_id, origin_id, total_s FROM cand_catchment").df()
+    mart = con.execute("SELECT * FROM mart_origin_access").df().set_index("point_id")
+    if "pop_now" not in mart:
+        mart["pop_now"] = mart["pop"]
+    rk = con.execute(
+        "SELECT candidate_id, brand, corridor_id, score_a50, commuter_share FROM cand_rank"
+    ).df()
+    sales = con.execute("SELECT candidate_id, brand, net_p50 FROM proj_sales").df()
+    tot = {w: float(mart[w].sum()) for w in ("pop", "pop_now", "jobs")}
+    o_index = {o: i for i, o in enumerate(mart.index)}
+    res, pairs, pareto_rows = {}, [], []
+    cdet, served_commuter = commuter_inputs(con, catch)
+    rdf = grid(catch, mart, rk)
+    rob = robust_labels(rdf, ROBUST_RUNS)
+    all_robust = rob[["brand", "corridor_id", "runs_2020", "runs_modeled", "label"]].to_dict("records")
+    for brand in ("Dunkin", "Starbucks"):
+        cands = rk[rk["brand"] == brand].sort_values("score_a50", ascending=False)
+        corr = dict(zip(cands["candidate_id"], cands["corridor_id"], strict=True))
+        cid = list(cands["candidate_id"])
+        scores = scorer(catch[catch["candidate_id"].isin(set(cid))], mart, brand, cid)
+        robust = [x for x in all_robust if x["brand"] == brand]
         res[brand] = {"robust": sorted([x for x in robust if x["label"] != "not robust"],
                                        key=lambda x: -(x["runs_2020"] + x["runs_modeled"]))}  # fmt: skip
         # best pair at the base setting (10 min, 80 m/min, alpha 0.5, primary, 2020): every pair
@@ -235,7 +268,6 @@ def run(con, run_id: str) -> dict:
         pairs.append(
             {"brand": brand, **{k: str(v) for k, v in res[brand].items() if k != "robust"}}
         )
-    rdf = pd.DataFrame(runs)
     # regret and reversal for each brand's base-setting pick
     for brand in ("Dunkin", "Starbucks"):
         sub = rdf[rdf["brand"] == brand]

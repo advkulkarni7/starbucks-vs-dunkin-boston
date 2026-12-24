@@ -1,6 +1,6 @@
 # Phase 5G: optimization and robustness
 
-Run `r20261224T111623Z`. Decided by the automated process, not human-reviewed (D51). Scores are **modeled** shares of new reach (100 × [α R + (1 − α) J]); sales objectives are **projected**. Grid: 3 walk limits × 3 speeds × 5 weights × 2 venue sets = 90 runs per resident baseline, 180 per brand (D27). Runs whose limit exceeds the stored 900 s catchment (15 min at 96 m/min) are truncated at 900 s: 40 of 360 runs.
+Run `r20261224T202811Z`. Decided by the automated process, not human-reviewed (D51). Scores are **modeled** shares of new reach (100 × [α R + (1 − α) J]); sales objectives are **projected**. Grid: 3 walk limits × 3 speeds × 5 weights × 2 venue sets = 90 runs per resident baseline, 180 per brand (D27). Runs whose limit exceeds the stored 900 s catchment (15 min at 96 m/min) are truncated at 900 s: 40 of 360 runs.
 
 ## Dunkin
 

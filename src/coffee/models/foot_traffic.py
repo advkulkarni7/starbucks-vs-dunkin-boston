@@ -224,7 +224,18 @@ def run(con, run_id: str) -> dict:
                                         "rmse_log": float(np.sqrt(np.mean((tm - y[boston]) ** 2)))},
                               "baseline": {"spearman": sp(tb, y[boston]),
                                            "rmse_log": float(np.sqrt(np.mean((tb - y[boston]) ** 2)))}}  # fmt: skip
-    keep = res["cv"]["model"]["spearman"] > res["cv"]["baseline"]["spearman"]
+    # [D70] the margin: paired bootstrap of the leave-town-out locations
+    from coffee import margin as mg
+
+    def mfn(idx):
+        if len(np.unique(y[idx])) < 3:
+            return None, None
+        return sp(pm[idx], y[idx]), sp(pb[idx], y[idx])
+
+    res["margin"] = mg.paired_share(mfn, len(y))
+    point = res["cv"]["model"]["spearman"] > res["cv"]["baseline"]["spearman"]
+    res["status"] = mg.status(bool(point), res["margin"]["higher"])
+    keep = res["status"] == "kept"
     res["keep"] = bool(keep)
     edges = segments(con)
     exy = edges[["x", "y"]].to_numpy()
@@ -245,7 +256,7 @@ def run(con, run_id: str) -> dict:
         )
     else:
         out = _index_frame(edges, EX)
-        res["method"] = "activity index (labeled 'index'; the model was dropped, D17, D35)"
+        res["method"] = f"activity index (labeled 'index'; the model is {res['status']}, D17, D35, D70)"
     con.register("_f", out)
     con.execute("CREATE OR REPLACE TABLE pred_foot_traffic AS SELECT * FROM _f")
     con.unregister("_f")
@@ -310,7 +321,7 @@ def write_card(res: dict, run_id: str) -> None:
     L = [
         "# Model card: foot traffic, Phase 4C",
         "",
-        f"Run `{run_id}`. Status: **{'kept' if res.get('keep') else 'dropped (D17, D35); the activity index labeled index is in place'}**. "
+        f"Run `{run_id}`. Status: **{'kept (D70 margin met)' if res.get('keep') else (res.get('status', 'dropped') + ' (D17, D35, D70); the activity index labeled index is in place')}**. "
         "Every modeling call is decided by the automated process, not human-reviewed (D51). Outputs are **modeled** "
         "(or an **index** when the model is dropped).",
         "",
@@ -336,7 +347,9 @@ def write_card(res: dict, run_id: str) -> None:
             f"| LightGBM, monotone density features | {cv['model']['spearman']:.3f} | {cv['model']['rmse_log']:.3f} |",
             f"| Baseline: log-linear direct demand (five features) | {cv['baseline']['spearman']:.3f} | {cv['baseline']['rmse_log']:.3f} |",
             "",
-            f"Keep rule: beat the baseline on Spearman → **{'kept' if res['keep'] else 'dropped'}**.",
+            f"Keep rule (D70): beat the baseline on Spearman, in at least 80% of 4,000 paired bootstrap "
+            f"resamples of the {res['locations']} locations: it beats it in "
+            f"{res['margin']['higher']:.1%} → **{res['status']}**.",
             "",
         ]
         if "boston_test" in res:

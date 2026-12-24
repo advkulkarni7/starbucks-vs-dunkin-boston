@@ -1,6 +1,6 @@
 # Model card: foot traffic, Phase 4C
 
-Run `r20261224T100141Z`. Status: **kept**. Every modeling call is decided by the automated process, not human-reviewed (D51). Outputs are **modeled** (or an **index** when the model is dropped).
+Run `r20261224T202657Z`. Status: **kept (D70 margin met)**. Every modeling call is decided by the automated process, not human-reviewed (D51). Outputs are **modeled** (or an **index** when the model is dropped).
 
 ## Labels
 
@@ -17,7 +17,7 @@ jobs_400, res_400, entries_400, food_retail_400, junctions_400, jobs_800, res_80
 | LightGBM, monotone density features | 0.790 | 1.037 |
 | Baseline: log-linear direct demand (five features) | 0.637 | 1.343 |
 
-Keep rule: beat the baseline on Spearman → **kept**.
+Keep rule (D70): beat the baseline on Spearman, in at least 80% of 4,000 paired bootstrap resamples of the 74 locations: it beats it in 99.6% → **kept**.
 
 Final test on the 16 Boston locations (trained on the other towns): model Spearman 0.745 (RMSE 1.153); baseline 0.365 (1.520). The 18 field sessions of the plan are Phase 5 work; under D51 they are replaced by desk evidence where honest or dropped.
 

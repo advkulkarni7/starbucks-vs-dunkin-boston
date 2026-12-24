@@ -7,8 +7,10 @@ from coffee import ROOT
 
 def survival_card(res: dict, run_id: str) -> None:
     sc = res.get("scores", {})
+    mg = res.get("margin", {})
     status = ("random survival forest kept" if res.get("keep_rsf") else
               "Cox kept (the random survival forest did not beat it)" if res.get("keep_cox") else
+              "Cox tied with Kaplan-Meier (D70): its scores are context only" if res.get("status_cox") == "tied" else
               "dropped: descriptive Kaplan-Meier curves only (D26)")  # fmt: skip
     L = [
         "# Model card: survival (store success), Phase 5B",
@@ -34,8 +36,11 @@ def survival_card(res: dict, run_id: str) -> None:
                 for k, v in sc.items()],  # fmt: skip
               "",
               "Keep rules (D26): Cox needs a C-index of at least 0.60 and must beat Kaplan-Meier by "
-              "category; the random survival forest must beat Cox. Proportional-hazards test, smallest "
-              f"p-value: {res.get('ph_test_min_p')}.",
+              "category; the random survival forest must beat Cox. Each must also win in at least 80% of "
+              "4,000 paired bootstrap resamples of the stores (D70): Cox beats Kaplan-Meier in "
+              f"{mg.get('cox_vs_km', {}).get('higher', float('nan')):.1%} ({res.get('status_cox')}); the forest "
+              f"beats Cox in {mg.get('rsf_vs_cox', {}).get('higher', float('nan')):.1%} ({res.get('status_rsf')}). "
+              f"Proportional-hazards test, smallest p-value: {res.get('ph_test_min_p')}.",
               "",
               "Cox hazard ratios (standardized features; above 1 means a higher closure hazard):", "",
               *[f"- {k}: {v:.3f}" for k, v in res.get("cox_hazard_ratios", {}).items()], ""]  # fmt: skip
@@ -64,25 +69,22 @@ def suitability_card(res: dict, run_id: str) -> None:
         "## Temporal holdout (cutoff 1 Jan 2016, features as of 2016, D25)",
         "",
         "| Brand | Train positives | Test openings | Unlabeled | AUC model | AUC baseline (jobs + residents) "
-        "| Precision in top 10% | Kept |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| Precision in top 10% | Beats baseline in resamples | Status |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
         *[
             f"| {b} | {v['train_positives']} | {v['test_openings']} | {v['unlabeled']:,} | "
             f"{v['auc_model']:.3f} | {v['auc_baseline']:.3f} | {v['precision_top10pct']:.3f} | "
-            f"{'yes' if v['keep'] else 'no (context only)'} |"
+            f"{v['margin']['higher']:.1%} | {v['status'] + (', context only' if v['status'] == 'tied' else '')} |"
             for b, v in res.items()
         ],  # fmt: skip
         "",
-        "Keep rule (D26): temporal AUC at least 0.60 and above the baseline. A brand whose model "
-        "is not kept shows its score as context only. With few test openings the AUC is noisy. "
+        "Keep rule (D26, D70): temporal AUC at least 0.60 and above the baseline, and above it in at "
+        "least 80% of 4,000 paired bootstrap resamples (test openings and unlabeled points resampled "
+        "separately). A model that meets the point rule but not the margin is **tied**: its score is "
+        "shown as context only and decides nothing. With few test openings the AUC is noisy. "
         + " ".join(
-            f"{b}: margin {res[b]['auc_model'] - res[b]['auc_baseline']:+.3f} over the baseline"
-            + (
-                " — kept by the letter of the rule, but indistinguishable from jobs plus residents; read "
-                "its score as adding nothing beyond them."
-                if 0 < res[b]["auc_model"] - res[b]["auc_baseline"] < 0.02
-                else "."
-            )
+            f"{b}: {res[b]['auc_model'] - res[b]['auc_baseline']:+.3f} AUC over the baseline, ahead in "
+            f"{res[b]['margin']['higher']:.1%} of resamples ({res[b]['status']})."
             for b in ("Dunkin", "Starbucks")
             if b in res
         )
@@ -533,3 +535,88 @@ def growth_report(res: dict, fin, run_id: str) -> None:
          "housing change for corridors robust only under modeled current residents (D31, D65): public BPDA records, "
          "independent of the assessor data the population model uses.", ""]  # fmt: skip
     (ROOT / "reports" / "05_growth.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
+
+
+STRATEGY_NAMES = {1.0: "residents only", 0.75: "mostly residents", 0.5: "even", 0.25: "mostly jobs",
+                  0.0: "jobs only"}  # fmt: skip
+
+
+def strategy_report(res, lab, blocks, ranks, sales_all, sales_u, run_id) -> None:
+    """reports/05_strategy.md: post hoc per-strategy robustness and the job-block test [D69]."""
+    from coffee.scenarios.strategy import LABEL_ALL, LABEL_SET_ASIDE
+
+    def cell(b, a, jl):
+        x = res[b]["per_alpha"][f"{a:g}|{jl}"]
+        rob = ", ".join(x["robust"]) or "none"
+        sens = f"; baseline-sensitive: {', '.join(x['baseline_sensitive'])}" if x["baseline_sensitive"] else ""
+        return (f"{rob}{sens} | {x['leader']} ({x['leader_runs_2020']} and "
+                f"{x['leader_runs_modeled']} of 18)")  # fmt: skip
+
+    L = ["# Post hoc: robustness per strategy, and the job-block test (D69)", "",
+         f"Run `{run_id}`. Decided by the automated process, not human-reviewed (D51). **Post hoc**: this analysis was "
+         "asked for after the D27 result was seen. D27 stands exactly as reported: no corridor is in the "
+         "top three in 63 of 90 runs under each resident baseline, and the D31 shortlist stays empty. "
+         "Scores are **modeled**; sales are **projected**.", "",
+         f"The residents/jobs weighting (alpha) is a strategy the director chooses, so each alpha's own "
+         f"{res['runs_per_alpha']} runs (3 walk limits x 3 speeds x 2 venue sets) get the same 70% bar: "
+         f"robust = top three in at least {res['bar']} of {res['runs_per_alpha']} runs under the 2020 "
+         "residents and under the modeled current residents.", ""]  # fmt: skip
+    for b in ("Dunkin", "Starbucks"):
+        L += [f"## {b}", "",
+              "| Strategy (alpha = residents' weight) | Robust, all blocks | Leader, all blocks (runs, 2020 and modeled) "
+              "| Robust, flagged blocks set aside | Leader, set aside |",
+              "| --- | --- | --- | --- | --- |"]  # fmt: skip
+        for a in (1.0, 0.75, 0.5, 0.25, 0.0):
+            L.append(f"| {STRATEGY_NAMES[a]} ({a:g}) | {cell(b, a, LABEL_ALL)} | {cell(b, a, LABEL_SET_ASIDE)} |")
+        L += ["", f"Robust corridor-strategy pairs: {res[b]['robust_any_alpha_all']} with all blocks, "
+              f"{res[b]['robust_any_alpha_set_aside']} with the flagged blocks set aside.", ""]  # fmt: skip
+    L += ["## Job blocks that dominate a catchment", "",
+          f"A block is flagged when it holds at least {res['flag_rule']['share']:.0%} of the jobs in some "
+          f"candidate's 10-minute catchment and at least {res['flag_rule']['min_jobs']:,.0f} jobs (LODES 2024, "
+          f"**observed**): one employer's payroll reported at one place, not a small catchment's only shop. "
+          f"{res['flagged_blocks']} blocks are flagged; they hold {res['flagged_jobs']:,.0f} jobs, "
+          f"{res['flagged_share_city_jobs']:.1%} of Boston's, and dominate {res['candidates_dominated']:,} of "
+          f"{res['candidates']:,} candidates' catchments. Setting a block aside means its placement is unknown "
+          "(out of numerator and denominator); the observed counts are not changed.", "",
+          "| Block (2020 GEOID) | Neighborhood | Jobs (observed) | Share of city jobs | Candidates dominated | Largest share |",
+          "| --- | --- | ---: | ---: | ---: | ---: |",
+          *[f"| {r.geoid20} | {r.neighborhood} | {r.jobs:,.0f} | {r.share_city_jobs:.1%} | {r.candidates_dominated} | {r.max_share:.0%} |"
+            for r in blocks.itertuples()], ""]  # fmt: skip
+    L += ["## Rankings with and without the flagged blocks", "",
+          "Base setting: 10 minutes, 80 m/min, even weighting (alpha 0.5), street entrances, 2020 residents.", ""]
+    for b in ("Dunkin", "Starbucks"):
+        r = ranks[ranks["brand"] == b]
+        top = r[(r["rank_all"] <= 10) | (r["rank_set_aside"] <= 10)].sort_values(["rank_all", "rank_set_aside"])
+        x = res[b]
+        L += [f"**{b}.** Base pick with all blocks {x['base_pick_all']}; with the flagged blocks set aside "
+              f"{x['base_pick_set_aside']} ({'changes' if x['base_pick_changes'] else 'unchanged'}; the original "
+              f"pick ranks {x['base_pick_all_rank_set_aside']} without them).", "",
+              "| Candidate | Corridor | Rank, all blocks | Rank, set aside | Score, all | Score, set aside |",
+              "| --- | --- | ---: | ---: | ---: | ---: |",
+              *[f"| {q.candidate_id} | {q.corridor_id} | {q.rank_all} | {q.rank_set_aside} | {q.score_all:.3f} | {q.score_set_aside:.3f} |"
+                for q in top.itertuples()], ""]  # fmt: skip
+    L += ["## Projected sales with and without the flagged blocks", "",
+          "Same 10,000 draws and the same 200 candidates per brand; Starbucks in projected USD a year, "
+          "Dunkin' as a projected index (average existing store = 100).", ""]
+    for b in ("Dunkin", "Starbucks"):
+        s = res["sales"][b]
+        a_ = sales_all[sales_all["brand"] == b].set_index("candidate_id")
+        u_ = sales_u[sales_u["brand"] == b].set_index("candidate_id")
+        j = a_[["net_p50"]].join(u_[["net_p50"]], rsuffix="_u")
+        j["rank"] = j["net_p50"].rank(ascending=False, method="min").astype(int)
+        j["rank_u"] = j["net_p50_u"].rank(ascending=False, method="min").astype(int)
+        top = j[(j["rank"] <= 10) | (j["rank_u"] <= 10)].sort_values(["rank", "rank_u"])
+        fmt = (lambda v: f"${v / 1e6:.2f}M") if b == "Starbucks" else (lambda v: f"{v:.1f}")
+        L += [f"**{b}.** Top site with all blocks {s['top_all']}, set aside {s['top_set_aside']} "
+              f"({'changes' if s['top_changes'] else 'unchanged'}; the original top site ranks "
+              f"{s['top_all_rank_set_aside']} without them). Spearman of the P50s {s['spearman_p50']:.2f}; "
+              f"{s['top10_kept']} of the top 10 stay in the top 10.", "",
+              "| Candidate | P50, all blocks | Rank | P50, set aside | Rank |", "| --- | ---: | ---: | ---: | ---: |",
+              *[f"| {q.Index} | {fmt(q.net_p50)} | {q.rank} | {fmt(q.net_p50_u)} | {q.rank_u} |" for q in top.itertuples()], ""]  # fmt: skip
+    d = res["d27_set_aside_best"]
+    L += ["## D27 on the full grid with the flagged blocks set aside", "",
+          f"Robust corridors (63 of 90 under each baseline): Dunkin' {res['d27_set_aside_robust']['Dunkin']}, "
+          f"Starbucks {res['d27_set_aside_robust']['Starbucks']}. Best counts: Dunkin' {d['Dunkin']['runs_2020']} "
+          f"and {d['Dunkin']['runs_modeled']} of 90; Starbucks {d['Starbucks']['runs_2020']} and "
+          f"{d['Starbucks']['runs_modeled']} of 90. Reported only; the D27 result is the one with all blocks.", ""]  # fmt: skip
+    (ROOT / "reports" / "05_strategy.md").write_text("\n".join(L), encoding="utf-8", newline="\n")

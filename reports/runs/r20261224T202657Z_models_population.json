@@ -1,0 +1,139 @@
+{
+  "run_id": "r20261224T202657Z",
+  "model": {
+    "mae": 16.841552555537582,
+    "rmse": 38.533623348465795,
+    "bg_mae": 110.61356281022351,
+    "city_total": 613688.6795145455
+  },
+  "baseline_a": {
+    "mae": 20.554379308990356,
+    "rmse": 37.781874068256485,
+    "bg_mae": 149.36822819533876,
+    "city_total": 601952.5038464506
+  },
+  "baseline_b": {
+    "mae": 20.947806483462237,
+    "rmse": 42.364871565010986,
+    "bg_mae": 218.72821305841924,
+    "city_total": 619135.4199999999
+  },
+  "target_total": 629073.0,
+  "folds": [
+    {
+      "fold": 0,
+      "neighborhoods": [
+        "Bay Village",
+        "Dorchester",
+        "North End",
+        "South Boston Waterfront"
+      ],
+      "mae_model": 17.68838341315735,
+      "mae_a": 23.75279939680044
+    },
+    {
+      "fold": 1,
+      "neighborhoods": [
+        "Back Bay",
+        "Beacon Hill",
+        "Leather District",
+        "Mattapan",
+        "Roslindale",
+        "Roxbury"
+      ],
+      "mae_model": 17.57150137581983,
+      "mae_a": 21.2958395390396
+    },
+    {
+      "fold": 2,
+      "neighborhoods": [
+        "(none)",
+        "Allston",
+        "East Boston",
+        "Mission Hill",
+        "West Roxbury"
+      ],
+      "mae_model": 16.359907740469268,
+      "mae_a": 18.98225549243479
+    },
+    {
+      "fold": 3,
+      "neighborhoods": [
+        "Brighton",
+        "Charlestown",
+        "Downtown",
+        "Harbor Islands",
+        "South Boston",
+        "West End"
+      ],
+      "mae_model": 16.212337844898727,
+      "mae_a": 18.042347918638157
+    },
+    {
+      "fold": 4,
+      "neighborhoods": [
+        "Chinatown",
+        "Fenway",
+        "Hyde Park",
+        "Jamaica Plain",
+        "Longwood",
+        "South End"
+      ],
+      "mae_model": 16.379659091788195,
+      "mae_a": 20.685979421798343
+    }
+  ],
+  "blocks": 6077,
+  "gq_total": 46574.0,
+  "margin": {
+    "resamples": 4000,
+    "valid": 4000,
+    "higher": 1.0,
+    "tied": 0.0,
+    "lower": 0.0,
+    "margin": 0.8
+  },
+  "margin_neighborhoods": {
+    "resamples": 4000,
+    "valid": 4000,
+    "higher": 0.9995,
+    "tied": 0.0,
+    "lower": 0.0005,
+    "margin": 0.8
+  },
+  "status": "kept",
+  "keep": true,
+  "method": "LightGBM on FY26 features (modeled)",
+  "pop_now_total": 683246.1136190864,
+  "pop20_total": 675647.0,
+  "importance": {
+    "units_known": 131.4,
+    "units_1_3": 509.9,
+    "apartment_buildings": 93.9,
+    "apartment_area": 157.5,
+    "units_condo": 129.6,
+    "living_area": 901.7,
+    "bedrooms": 256.6,
+    "yr_built_median": 4742.4,
+    "parcels_commercial": 234.9,
+    "parcels_exempt": 151.4,
+    "parcels": 271.2,
+    "units_cal": 246226.1,
+    "aland_m2": 856.1
+  },
+  "features": [
+    "units_known",
+    "units_1_3",
+    "apartment_buildings",
+    "apartment_area",
+    "units_condo",
+    "living_area",
+    "bedrooms",
+    "yr_built_median",
+    "parcels_commercial",
+    "parcels_exempt",
+    "parcels",
+    "units_cal",
+    "aland_m2"
+  ]
+}

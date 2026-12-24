@@ -31,7 +31,19 @@ SOURCES = {  # which sources each extract rests on
     "model_validation": ["N01", "S10", "S27", "N03"],
     "field_desk_review": ["S12", "S13", "S11", "S05"],
     "source_dates": [],
+    "robust_counts": ["S12", "S10", "S17", "S11"],
+    "strategy_robust": ["S12", "S10", "S17", "S11"],
+    "job_blocks": ["S11", "S10"],
+    "sales_set_aside": ["S10", "S17", "S19", "S11", "S27", "N06"],
+    "model_status": ["N01", "S10", "S27", "N03", "S01"],
+    "headline_metrics": ["N01", "S01", "S10", "S11", "S12", "S17", "S27"],
 }
+HEADLINE = [  # metric IDs the dashboard prints (D71); each must be in report_metric
+    "opt_robust_dunkin", "opt_robust_starbucks", "opt_best_runs_2020_dunkin", "opt_best_runs_2020_starbucks",
+    "opt_best_runs_modeled_dunkin", "opt_best_runs_modeled_starbucks", "strategy_robust_pairs_dunkin",
+    "strategy_robust_pairs_starbucks", "strategy_robust_pairs_set_aside_total", "job_blocks_flagged",
+    "job_blocks_flagged_jobs", "job_blocks_flagged_share", "job_candidates_dominated",
+]  # fmt: skip
 DESCRIPTIONS: dict[str, dict[str, str]] = {}
 
 
@@ -76,6 +88,15 @@ def build(con) -> dict:
         "SELECT brand, corridor_id, runs_2020, runs_modeled, label AS robust_label FROM opt_robust"
     ).df()
     card = card.merge(rob, on=["brand", "corridor_id"], how="left")
+    # [D70] each model's status travels with its output on the cards
+    from coffee.export.metrics import latest_log
+
+    surv, suit = latest_log("scenarios_survival")[1], latest_log("scenarios_suitability")[1]
+    sstat = surv.get("status_rsf") if surv.get("keep_rsf") else surv.get("status_cox", "kept" if surv.get("keep") else "dropped")
+    card["survival_status"] = f"modeled; Cox {sstat}" + (", context only" if sstat == "tied" else "")
+    card["suitability_status"] = card["brand"].map(
+        lambda b: f"modeled; {suit[b]['status']}" + (", context only" if suit[b].get("status") == "tied" else "")
+        if b in suit else "modeled")  # fmt: skip
     out["decision_corridors"] = _write("decision_corridors", card, "modeled (sales: projected)", "mart_candidate_card",
                                        "phase5_base", d, {"role": "card role (pick, near miss, rejection)",
                                                           "runs_2020": "top-three runs of 90, 2020 residents",
@@ -224,9 +245,112 @@ def build(con) -> dict:
                         ORDER BY 1, 2""").df()
     out["source_dates"] = _write("source_dates", sd, "observed", "source_manifest", "all", d,
                                  {"license_note": "the publisher's license or terms"})  # fmt: skip
+    out.update(review_extracts(con, d))
     attribution()
     write_dictionary()
     return out
+
+
+def review_extracts(con, d: dict) -> dict:
+    """[D69, D70, D71] The v1 review's extracts: D27 counts, per-strategy labels (post hoc), the
+    flagged job blocks, sales with and without them, each model's margin, the dashboard's headline
+    metrics and the neighborhood outlines for its map."""
+    out = {}
+    rc = con.execute("""SELECT brand, corridor_id, runs_2020, runs_modeled, label AS robust_label FROM opt_robust
+                        ORDER BY brand, runs_2020 + runs_modeled DESC, corridor_id""").df()
+    out["robust_counts"] = _write("robust_counts", rc, "modeled", "opt_robust", "phase5_grid", d,
+                                  {"robust_label": "D27: robust, baseline-sensitive or not robust (63 of 90)"})  # fmt: skip
+    sr = con.execute("""SELECT brand, alpha, jobs, corridor_id, runs_2020, runs_modeled, runs_per_baseline, bar,
+                               label AS robust_label FROM opt_strategy_robust
+                        ORDER BY brand, alpha DESC, jobs, runs_2020 + runs_modeled DESC, corridor_id""").df()
+    out["strategy_robust"] = _write("strategy_robust", sr, "modeled (post hoc, per strategy, D69)", "opt_strategy_robust",
+                                    "phase5_grid_per_alpha", d,
+                                    {"alpha": "residents' weight (1 residents only, 0 jobs only)",
+                                     "jobs": "all blocks, or flagged job blocks set aside",
+                                     "robust_label": "13 of 18 runs under each resident baseline (post hoc)"})  # fmt: skip
+    jb = con.execute("""SELECT geoid20, neighborhood, jobs, share_city_jobs, candidates_dominated, max_share
+                        FROM diag_job_block ORDER BY jobs DESC""").df()
+    out["job_blocks"] = _write("job_blocks", jb, "observed (flag: D69 rule)", "job_blocks_flagged", "phase5_base", d,
+                               {"geoid20": "2020 census block", "jobs": "LODES 2024 jobs at the block (observed)",
+                                "max_share": "largest share of a candidate's 10-minute jobs held by the block"})  # fmt: skip
+    ss = con.execute("""
+        SELECT a.candidate_id, a.brand, r.corridor_id, a.net_p10 AS p10_all, a.net_p50 AS p50_all, a.net_p90 AS p90_all,
+               u.net_p10 AS p10_set_aside, u.net_p50 AS p50_set_aside, u.net_p90 AS p90_set_aside,
+               rank() OVER (PARTITION BY a.brand ORDER BY a.net_p50 DESC) AS rank_all,
+               rank() OVER (PARTITION BY a.brand ORDER BY u.net_p50 DESC) AS rank_set_aside,
+               c.top_share AS top_block_share, a.unit
+        FROM proj_sales a JOIN proj_sales_set_aside u USING (candidate_id, brand)
+        LEFT JOIN cand_rank r ON r.candidate_id = a.candidate_id AND r.brand = a.brand
+        LEFT JOIN diag_candidate_jobs c ON c.candidate_id = a.candidate_id
+        ORDER BY a.brand, rank_all""").df()
+    out["sales_set_aside"] = _write("sales_set_aside", ss, "projected", "sales_set_aside", "phase5_sales", d,
+                                    {"p50_set_aside": "P50 with the flagged job blocks set aside (D69)",
+                                     "top_block_share": "largest block's share of the candidate's 10-minute jobs"})  # fmt: skip
+    out["model_status"] = _write("model_status", model_status(), "modeled (agreement with automated labels where labeled)",
+                                 "model_margin", "validation", d,
+                                 {"beats_share": "share of 4,000 paired resamples in which the model beats its baseline (D70)",
+                                  "status": "kept, tied (context only) or dropped"})  # fmt: skip
+    hm = con.execute(f"""SELECT metric_id, value, unit, label, scenario, run_id FROM report_metric
+                         WHERE metric_id IN ({", ".join(repr(m) for m in HEADLINE)})
+                         QUALIFY row_number() OVER (PARTITION BY metric_id ORDER BY run_id DESC) = 1""").df()
+    missing = sorted(set(HEADLINE) - set(hm["metric_id"]))
+    if missing:
+        raise RuntimeError(f"headline metrics not registered: {missing}")
+    hm = hm.drop(columns=["label"]).assign(_l=hm["label"])
+    out["headline_metrics"] = _write("headline_metrics", hm.drop(columns=["_l"]), hm["_l"].to_numpy(), "report_metric",
+                                     "headline", d, {"value": "the metric's latest value"})  # fmt: skip
+    geo = con.execute("""SELECT neighborhood, ST_AsGeoJSON(ST_Transform(ST_SimplifyPreserveTopology(geom, 25),
+                                'EPSG:26986', 'EPSG:4326')) AS g FROM geo_neighborhood ORDER BY neighborhood""").df()
+    import json
+
+    feats = []
+    for r in geo.itertuples():
+        g = json.loads(r.g)
+
+        def rnd(c):
+            return [rnd(x) for x in c] if isinstance(c[0], list) else [round(c[0], 5), round(c[1], 5)]
+
+        g["coordinates"] = rnd(g["coordinates"])
+        feats.append({"type": "Feature", "properties": {"neighborhood": r.neighborhood}, "geometry": g})
+    (OUT / "neighborhoods.geojson").write_text(json.dumps({"type": "FeatureCollection", "name": "S09 neighborhoods, simplified 25 m",
+                                                           "features": feats}, separators=(",", ":")),
+                                               encoding="utf-8", newline="\n")  # fmt: skip
+    out["neighborhoods_geojson"] = {"rows": len(feats)}
+    return out
+
+
+def model_status() -> pd.DataFrame:
+    """One row per keep-rule comparison, from the latest run logs (D70)."""
+    from coffee.export.metrics import latest_log
+
+    pop, ft = latest_log("models_population")[1], latest_log("models_foot_traffic")[1]
+    mm, sv = latest_log("models_matching_margin")[1], latest_log("scenarios_survival")[1]
+    su, co = latest_log("scenarios_suitability")[1], latest_log("scenarios_corridors")[1]
+    rows = [
+        ("Store matching: logistic vs name + 75 m rule", "F1, frozen test pairs", mm["f1_model"], mm["f1_rule"],
+         mm["margin"]["higher"], f"{mm['pairs']} test pairs", mm["status"], "margin_match"),
+        ("Population vs baseline A", "MAE per block (lower is better)", pop["model"]["mae"], pop["baseline_a"]["mae"],
+         pop["margin"]["higher"], f"{pop['blocks']:,} blocks", pop["status"], "margin_pop"),
+        ("Foot traffic vs log-linear model", "leave-town-out Spearman", ft["cv"]["model"]["spearman"],
+         ft["cv"]["baseline"]["spearman"], ft["margin"]["higher"], f"{ft['locations']} count locations", ft["status"], "margin_ft"),
+        ("Survival: Cox vs Kaplan-Meier", "C-index", sv["scores"]["cox"]["c_index"], sv["scores"]["km"]["c_index"],
+         sv["margin"]["cox_vs_km"]["higher"], f"{sv['observed_openings']} stores", sv["status_cox"], "margin_cox_km"),
+        ("Survival: forest vs Cox", "C-index", sv["scores"]["rsf"]["c_index"], sv["scores"]["cox"]["c_index"],
+         sv["margin"]["rsf_vs_cox"]["higher"], f"{sv['observed_openings']} stores", sv["status_rsf"], "margin_rsf_cox"),
+        ("Suitability, Dunkin' vs jobs + residents", "temporal AUC", su["Dunkin"]["auc_model"], su["Dunkin"]["auc_baseline"],
+         su["Dunkin"]["margin"]["higher"], f"{su['Dunkin']['test_openings']} openings, {su['Dunkin']['unlabeled']:,} unlabeled",
+         su["Dunkin"]["status"], "margin_suit_dunkin"),
+        ("Suitability, Starbucks vs jobs + residents", "temporal AUC", su["Starbucks"]["auc_model"], su["Starbucks"]["auc_baseline"],
+         su["Starbucks"]["margin"]["higher"], f"{su['Starbucks']['test_openings']} openings, {su['Starbucks']['unlabeled']:,} unlabeled",
+         su["Starbucks"]["status"], "margin_suit_starbucks"),
+        ("Corridor types (no baseline)", "refits with ARI at least 0.6", co["stability_ari_median"], None,
+         co["stable_share"], f"{co['refits']} bootstrap refits", co["status"], "corr_stable_share"),
+    ]  # fmt: skip
+    df = pd.DataFrame(rows, columns=["model", "measure", "model_value", "baseline_value", "beats_share", "resampled",
+                                     "status", "metric_id"])  # fmt: skip
+    df["model_value"] = df["model_value"].astype(float).round(3)
+    df["baseline_value"] = pd.to_numeric(df["baseline_value"]).round(3)
+    return df
 
 
 def attribution() -> None:

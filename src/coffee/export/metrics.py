@@ -57,11 +57,40 @@ SQL = [  # (metric_id, label, unit, scenario, universe, sql)
      "SELECT MAX(runs_2020) FROM opt_robust WHERE brand = 'Starbucks'"),
     ("opt_best_runs_modeled_starbucks", "modeled", "runs of 90", "phase5", "Starbucks",
      "SELECT MAX(runs_modeled) FROM opt_robust WHERE brand = 'Starbucks'"),
+    # [D69] post hoc, per strategy (13 of 18 runs under each resident baseline)
+    ("strategy_robust_pairs_dunkin", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "Dunkin",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE brand = 'Dunkin' AND label = 'robust' AND jobs = 'all blocks'"),
+    ("strategy_robust_pairs_starbucks", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "Starbucks",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE brand = 'Starbucks' AND label = 'robust' AND jobs = 'all blocks'"),
+    ("strategy_robust_pairs_set_aside_dunkin", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "Dunkin",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE brand = 'Dunkin' AND label = 'robust' AND jobs = 'flagged blocks set aside'"),
+    ("strategy_robust_pairs_set_aside_starbucks", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "Starbucks",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE brand = 'Starbucks' AND label = 'robust' AND jobs = 'flagged blocks set aside'"),
+    ("strategy_robust_pairs_set_aside_total", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "all",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE label = 'robust' AND jobs = 'flagged blocks set aside'"),
+    ("strategy_sensitive_pairs_total", "modeled", "corridor-strategy pairs", "phase5_grid_per_alpha", "all",
+     "SELECT COUNT(*) FROM opt_strategy_robust WHERE label = 'baseline-sensitive' AND jobs = 'all blocks'"),
+    ("job_blocks_flagged", "observed", "blocks", "phase5_base", "all", "SELECT COUNT(*) FROM diag_job_block"),
+    ("job_blocks_flagged_jobs", "observed", "jobs", "phase5_base", "all", "SELECT SUM(jobs) FROM diag_job_block"),
+    ("job_blocks_flagged_share", "observed", "share of Boston jobs", "phase5_base", "all",
+     "SELECT SUM(jobs) / (SELECT SUM(jobs) FROM mart_origin_access) FROM diag_job_block"),
+    ("job_candidates_dominated", "observed", "candidates", "phase5_base", "all",
+     "SELECT COUNT(*) FROM diag_candidate_jobs WHERE dominated"),
+    ("job_top_block_jobs", "observed", "jobs", "phase5_base", "all", "SELECT MAX(jobs) FROM diag_job_block"),
 ]  # fmt: skip
+for _b in ("Dunkin", "Starbucks"):  # [D69] the best per-strategy counts, all blocks and set aside
+    for _a in (1.0, 0.75, 0.5, 0.25, 0.0):
+        for _j, _tag in (("all blocks", "all"), ("flagged blocks set aside", "aside")):
+            for _col, _short in (("runs_2020", "2020"), ("runs_modeled", "modeled")):
+                SQL.append((f"strat_best_{_short}_{_b.lower()}_{str(_a).replace('.', '')}_{_tag}", "modeled", "runs of 18",
+                            "phase5_grid_per_alpha", _b,
+                            f"SELECT MAX({_col}) FROM opt_strategy_robust WHERE brand = '{_b}' AND alpha = {_a} "
+                            f"AND jobs = '{_j}'"))  # fmt: skip
 
 TABLES = ("dim_outlet", "idn_disposition", "net_point", "od_access", "od_transit", "mart_origin_access",
           "pred_population", "pred_foot_traffic", "cand_point", "cand_gain", "pred_survival", "pred_suitability",
-          "proj_sales", "proj_growth", "opt_runs", "mart_candidate_card")  # fmt: skip
+          "proj_sales", "proj_growth", "opt_runs", "mart_candidate_card", "opt_strategy_robust", "diag_job_block",
+          "proj_sales_set_aside")  # fmt: skip
 
 PICK_SQL = (
     """SELECT {col} FROM mart_candidate_card WHERE brand = '{b}' AND role = 'base-setting pick'"""
@@ -121,6 +150,46 @@ LOGS = [  # (metric_id, label, unit, scenario, universe, step, key)
     ("growth_city_p50", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p50"),
     ("growth_city_p90", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p90"),
     ("corr_ari", "modeled", "ARI", "phase5", "all", "scenarios_corridors", "stability_ari_median"),
+    # [D70] keep-rule margins: share of 4,000 paired resamples in which the model beats its baseline
+    ("margin_match", "modeled", "share of resamples", "validation", "all", "models_matching_margin", "margin.higher"),
+    ("margin_pop", "modeled", "share of resamples", "validation", "all", "models_population", "margin.higher"),
+    ("margin_pop_neighborhoods", "modeled", "share of resamples", "validation", "all", "models_population",
+     "margin_neighborhoods.higher"),
+    ("margin_ft", "modeled", "share of resamples", "validation", "all", "models_foot_traffic", "margin.higher"),
+    ("margin_cox_km", "modeled", "share of resamples", "validation", "all", "scenarios_survival", "margin.cox_vs_km.higher"),
+    ("margin_rsf_cox", "modeled", "share of resamples", "validation", "all", "scenarios_survival", "margin.rsf_vs_cox.higher"),
+    ("margin_suit_dunkin", "modeled", "share of resamples", "validation", "Dunkin", "scenarios_suitability",
+     "Dunkin.margin.higher"),
+    ("margin_suit_starbucks", "modeled", "share of resamples", "validation", "Starbucks", "scenarios_suitability",
+     "Starbucks.margin.higher"),
+    ("corr_stable_share", "modeled", "share of refits", "validation", "all", "scenarios_corridors", "stable_share"),
+    ("match_test_f1_logistic_d70", "observed", "share", "validation", "all", "models_matching_margin", "f1_model"),
+    ("match_test_f1_rule_d70", "observed", "share", "validation", "all", "models_matching_margin", "f1_rule"),
+    # [D69] rankings with the flagged job blocks set aside
+    ("sales_set_aside_spearman_dunkin", "projected", "Spearman", "phase5_sales", "Dunkin", "scenarios_strategy",
+     "sales.Dunkin.spearman_p50"),
+    ("sales_set_aside_spearman_starbucks", "projected", "Spearman", "phase5_sales", "Starbucks", "scenarios_strategy",
+     "sales.Starbucks.spearman_p50"),
+    ("sales_set_aside_top10_kept_dunkin", "projected", "of 10", "phase5_sales", "Dunkin", "scenarios_strategy",
+     "sales.Dunkin.top10_kept"),
+    ("sales_set_aside_top10_kept_starbucks", "projected", "of 10", "phase5_sales", "Starbucks", "scenarios_strategy",
+     "sales.Starbucks.top10_kept"),
+    ("sales_set_aside_top_rank_dunkin", "projected", "rank", "phase5_sales", "Dunkin", "scenarios_strategy",
+     "sales.Dunkin.top_all_rank_set_aside"),
+    ("sales_set_aside_top_rank_starbucks", "projected", "rank", "phase5_sales", "Starbucks", "scenarios_strategy",
+     "sales.Starbucks.top_all_rank_set_aside"),
+    ("pick_rank_set_aside_dunkin", "modeled", "rank", "phase5_base", "Dunkin", "scenarios_strategy",
+     "Dunkin.base_pick_all_rank_set_aside"),
+    ("pick_rank_set_aside_starbucks", "modeled", "rank", "phase5_base", "Starbucks", "scenarios_strategy",
+     "Starbucks.base_pick_all_rank_set_aside"),
+    ("d27_set_aside_best_2020_dunkin", "modeled", "runs of 90", "phase5_grid", "Dunkin", "scenarios_strategy",
+     "d27_set_aside_best.Dunkin.runs_2020"),
+    ("d27_set_aside_best_2020_starbucks", "modeled", "runs of 90", "phase5_grid", "Starbucks", "scenarios_strategy",
+     "d27_set_aside_best.Starbucks.runs_2020"),
+    ("d27_set_aside_robust_dunkin", "modeled", "corridors", "phase5_grid", "Dunkin", "scenarios_strategy",
+     "d27_set_aside_robust.Dunkin"),
+    ("d27_set_aside_robust_starbucks", "modeled", "corridors", "phase5_grid", "Starbucks", "scenarios_strategy",
+     "d27_set_aside_robust.Starbucks"),
 ]  # fmt: skip
 
 

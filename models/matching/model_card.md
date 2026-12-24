@@ -1,6 +1,6 @@
 # Model card: store matching (Phase 2 task 5)
 
-Last updated by run `r20261224T070918Z`. Status: **kept under the keep rule, statistically indistinguishable from the rule** (one test pair apart; paired resampling: higher 53%, tied 12%, lower 35%).
+Last updated by run `r20261224T070918Z`. Status: **tied, context only** under the D70 margin (the model beats the rule in 53.3% of 4,000 paired resamples; 80% needed). Under D46 the rule decides links; the model orders nothing.
 
 ## Purpose
 
@@ -17,6 +17,12 @@ S01 licenses (snapshot 24 Dec 2026), Overture places release 2026-12-16.0, OpenS
 - Unsure labels are counted but enter no metric.
 - Logan rule (all reviews): match only when both records name the same gate or counter; non_match when they name different gates or terminals; unsure otherwise. License points at Logan are shared terminal points, so distance proves nothing there; Logan pairs are left out of training, model scoring and auto-accept (review 7 decides).
 - Far-apart rule, corrected (D47): a point on no parcel takes the nearest parcel within 30 m; a second counter is signaled only by two or more same-brand licenses on the parcel. Same brand on the same parcel with no such signal: match, even far apart or with different house numbers; with the signal, or on different parcels: unsure. Applied to batch 2 (12 labels changed); the frozen test labels are not changed.
+
+<!-- d70:start -->
+## Keep rule with a margin (D70)
+
+Decided by the automated process, not human-reviewed (D51). On the 40 sure, non-Logan test pairs the logistic model's F1 is 0.955 against the rule's 0.952: one test pair apart. In 4,000 paired bootstrap resamples of those pairs it is higher in 53.3%, tied in 12.6% and lower in 34.1%. D70 keeps a model only at 80% or more, so the model is **tied**: it is reported and used only as context. Accuracy figures are agreement with labels drafted by AI and confirmed by the user (the test set) or decided by the automated process (D51). No outlet decision changes: under D46 the rule decides links, and review 6 was decided line by line.
+<!-- d70:end -->
 
 ## Validation on the frozen test set
 

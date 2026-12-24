@@ -256,8 +256,11 @@ def run_match(
     comp = training.compare(rows)
     sens = training.compare(training.test_frame(con, exclude=("T39", "T47")))
     best = max(("logistic", "splink"), key=lambda m: comp[m]["f1"] or 0)
-    keep = (comp[best]["f1"] or 0) > (comp["rule"]["f1"] or 0)
     summary["paired"] = training.paired_bootstrap(rows)
+    # [D70] kept only above the margin (80% of paired resamples); else tied, context only
+    summary["d70"] = training.margin(con)
+    beats = (comp[best]["f1"] or 0) > (comp["rule"]["f1"] or 0)
+    keep = beats and summary["d70"]["status"] == "kept"
     summary.update(
         comparison=comp,
         sensitivity=sens,
@@ -298,6 +301,7 @@ def run_match(
             query="coffee.identity.training",
         )
     write_card(summary, run_id)
+    training.patch_card(summary["d70"])
     write_labeled_report(summary, run_id, report_dir or ROOT / "reports")
     print(
         f"match: rule on the test set: precision {_f(rule['unweighted']['precision'])}, "

@@ -1,4 +1,4 @@
-"""``python -m coffee models --steps population,foot_traffic`` (Phase 4B and 4C)."""
+"""``python -m coffee models --steps population,foot_traffic,matching_margin`` (Phase 4B, 4C; D70)."""
 
 from __future__ import annotations
 
@@ -21,6 +21,14 @@ def main(args) -> int:
             from coffee.models.population import run
         elif step == "foot_traffic":
             from coffee.models.foot_traffic import run
+        elif step == "matching_margin":  # [D70] Phase 2 is not rerun; the margin uses the frozen test set
+
+            def run(con, run_id):
+                from coffee.identity import training
+
+                res = training.margin(con)
+                training.patch_card(res)
+                return res
         else:
             print(f"unknown step {step}", file=sys.stderr)
             return 2

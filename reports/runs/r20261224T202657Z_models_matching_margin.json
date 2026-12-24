@@ -1,0 +1,15 @@
+{
+  "run_id": "r20261224T202657Z",
+  "pairs": 40,
+  "f1_model": 0.9545454545454546,
+  "f1_rule": 0.9523809523809523,
+  "margin": {
+    "resamples": 4000,
+    "valid": 4000,
+    "higher": 0.5327,
+    "tied": 0.126,
+    "lower": 0.3413,
+    "margin": 0.8
+  },
+  "status": "tied"
+}

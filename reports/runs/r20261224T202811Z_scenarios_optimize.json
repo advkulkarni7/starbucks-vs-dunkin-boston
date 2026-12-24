@@ -1,0 +1,193 @@
+{
+  "run_id": "r20261224T202811Z",
+  "Dunkin": {
+    "robust": [],
+    "best_single": {
+      "site": "K-0500828000",
+      "score": 1.702015188835635,
+      "corridor": "Warren Avenue #1",
+      "on_pareto_frontier": true
+    },
+    "best_pair_access": {
+      "unconstrained": {
+        "pair": [
+          "K-0500828000",
+          "K-2100480000"
+        ],
+        "score": 3.4026147053370623,
+        "corridors": [
+          "Warren Avenue #1",
+          "Alcorn Street #1"
+        ]
+      },
+      "distinct_corridors": {
+        "pair": [
+          "K-0500828000",
+          "K-2100480000"
+        ],
+        "score": 3.4026147053370623,
+        "corridors": [
+          "Warren Avenue #1",
+          "Alcorn Street #1"
+        ]
+      }
+    },
+    "best_pair_sales": {
+      "pair": [
+        "K-2100404000",
+        "K-0401850000"
+      ],
+      "net_p50": 383.66771913377755,
+      "corridors": [
+        "Harry Agganis Way #1",
+        "Longwood Avenue #1"
+      ],
+      "note": "second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo"
+    },
+    "best_pair_commuter": {
+      "pair": [
+        "K-0305550000",
+        "K-0106342000"
+      ],
+      "residents": 23286.0,
+      "corridors": [
+        "Oak Street West #1",
+        "Brooks Street #1"
+      ],
+      "best_single": "K-0106342000",
+      "best_single_residents": 13210.0
+    },
+    "baselines": {
+      "naive_top_two": 3.4026147053370623,
+      "greedy": 3.4026147053370623,
+      "random_mean": 0.6106639184398563,
+      "random_p90": 1.289280329632617
+    },
+    "pairs_enumerated": 1502511,
+    "pareto_count": 7,
+    "h2": {
+      "spearman_alpha1_alpha0": 0.6621126178009187,
+      "top3_alpha1": [
+        "Blue Hill Avenue #1",
+        "Stanwood Street #1",
+        "Waltham Street #1"
+      ],
+      "top3_alpha0": [
+        "Alcorn Street #1",
+        "Commonwealth Avenue Frontage Road Eastbound #4",
+        "Braves Field Way #1"
+      ],
+      "leader_flips": true
+    },
+    "pick": "K-0500828000",
+    "pick_is_top_in_runs": 4,
+    "runs": 180,
+    "regret_worst": 5.328607124179209,
+    "regret_median": 1.7591086599959946,
+    "reversal_single_changes": [
+      "limit_min = 5 (new top site K-0401115000)",
+      "speed = 60 (new top site K-0500706000)",
+      "alpha = 1.0 (new top site K-1202530000)",
+      "venue_set = secondary_set (new top site K-2100470000)",
+      "alpha = 0.25 (new top site K-2101595000)",
+      "alpha = 0.0 (new top site K-2100480000)",
+      "speed = 96 (new top site K-2100404000)",
+      "limit_min = 15 (new top site K-1401063000)"
+    ]
+  },
+  "Starbucks": {
+    "robust": [],
+    "best_single": {
+      "site": "K-0801948000",
+      "score": 2.3474434293410713,
+      "corridor": "Washington Street #2",
+      "on_pareto_frontier": true
+    },
+    "best_pair_access": {
+      "unconstrained": {
+        "pair": [
+          "K-0801948000",
+          "K-2101595000"
+        ],
+        "score": 4.352865316793201,
+        "corridors": [
+          "Washington Street #2",
+          "Commonwealth Avenue Frontage Road Eastbound #4"
+        ]
+      },
+      "distinct_corridors": {
+        "pair": [
+          "K-0801948000",
+          "K-2101595000"
+        ],
+        "score": 4.352865316793201,
+        "corridors": [
+          "Washington Street #2",
+          "Commonwealth Avenue Frontage Road Eastbound #4"
+        ]
+      }
+    },
+    "best_pair_sales": {
+      "pair": [
+        "K-2100404000",
+        "K-0800990000"
+      ],
+      "net_p50": 13365781.203804933,
+      "corridors": [
+        "Harry Agganis Way #1",
+        "Massachusetts Avenue #2"
+      ],
+      "note": "second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo"
+    },
+    "best_pair_commuter": {
+      "pair": [
+        "K-0106342000",
+        "K-0105367000"
+      ],
+      "residents": 24810.0,
+      "corridors": [
+        "Brooks Street #1",
+        "Maverick Square #1"
+      ],
+      "best_single": "K-0106342000",
+      "best_single_residents": 13210.0
+    },
+    "baselines": {
+      "naive_top_two": 2.499754418634231,
+      "greedy": 4.352865316793201,
+      "random_mean": 1.0988460005767047,
+      "random_p90": 1.9604171336104028
+    },
+    "pairs_enumerated": 1502511,
+    "pareto_count": 9,
+    "h2": {
+      "spearman_alpha1_alpha0": 0.48165941967205383,
+      "top3_alpha1": [
+        "Camden Street #1",
+        "Tremont Street #5",
+        "Northampton Street #1"
+      ],
+      "top3_alpha0": [
+        "Commonwealth Avenue Frontage Road Eastbound #4",
+        "Alcorn Street #1",
+        "Braves Field Way #1"
+      ],
+      "leader_flips": true
+    },
+    "pick": "K-0801948000",
+    "pick_is_top_in_runs": 6,
+    "runs": 180,
+    "regret_worst": 6.000379238525741,
+    "regret_median": 0.9145680116019034,
+    "reversal_single_changes": [
+      "limit_min = 5 (new top site K-0304599000)",
+      "speed = 60 (new top site K-0402246000)",
+      "alpha = 1.0 (new top site K-0901063000)",
+      "alpha = 0.75 (new top site K-0901063000)",
+      "alpha = 0.0 (new top site K-2101595000)",
+      "speed = 96 (new top site K-0901150000)",
+      "limit_min = 15 (new top site K-0901710000)",
+      "resident_baseline = pop_now (new top site K-0901710000)"
+    ]
+  }
+}

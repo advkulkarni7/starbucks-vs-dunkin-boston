@@ -306,6 +306,51 @@ def run(con, run_id: str) -> dict:
     return res
 
 
+def set_aside(con, geoids: set, draws: int = DRAWS) -> pd.DataFrame:
+    """[D69] The same Monte Carlo (same seed and draws, the same 200 candidates per brand) with the
+    jobs of the flagged blocks set aside: placement unknown, so no work occasions there for any
+    store or candidate. Values stay **projected**; observed jobs are not changed."""
+    inp = inputs(con)
+    o = inp["origins"]
+    drop = o["geoid20"].isin(set(geoids))
+    o.loc[drop, "jobs"] = 0.0
+    o.loc[drop, "pool_work"] = 0.0
+    base = _table(inp)
+    med = float(np.nanmedian(base["ft"].to_numpy(dtype=float)))
+    d = _draw(np.random.default_rng(SEED), draws)
+    rk = con.execute("SELECT candidate_id, brand, score_a50 FROM cand_rank").df()
+    catch = con.execute("SELECT candidate_id, origin_id, total_s FROM cand_catchment").df()
+    cent = con.execute(
+        "SELECT candidate_id AS store_id, entrance_id, total_s FROM cand_entrance"
+    ).df()
+    cft = (
+        con.execute("""SELECT c.candidate_id, f.p50 FROM cand_point c
+                         LEFT JOIN pred_foot_traffic f ON f.edge_id = c.segment""")
+        .df()
+        .set_index("candidate_id")["p50"]
+    )
+    inp["detour"] = pd.concat([inp["detour"], cent], ignore_index=True)
+    rows = []
+    for b in ("Dunkin", "Starbucks"):
+        top = (
+            rk[rk["brand"] == b].sort_values("score_a50", ascending=False).head(TOP)["candidate_id"]
+        )
+        cc = catch[catch["candidate_id"].isin(top)].rename(columns={"candidate_id": "store_id"})
+        cand = _table(inp, cc.assign(kind="candidate", brand=b))
+        cand = cand[cand["kind"] == "candidate"].reset_index(drop=True)
+        cand["ft"] = cand["store_id"].map(cft)
+        pr = project(base, cand, b, d, range(draws), med)
+        rel = (pr["visits"] - pr["cannibalized"]) / pr["own_mean"][:, None]
+        factor = BENCH_STARBUCKS if b == "Starbucks" else 100.0
+        for k, cid in enumerate(pr["candidates"]):
+            v = factor * rel[:, k]
+            rows.append({"candidate_id": cid, "brand": b, "net_p10": float(np.percentile(v, 10)),
+                         "net_p50": float(np.percentile(v, 50)), "net_p90": float(np.percentile(v, 90))})  # fmt: skip
+    out = pd.DataFrame(rows)
+    out["label"] = "projected (flagged job blocks set aside, D69)"
+    return out
+
+
 def tornado(base, cand, brand, med, factor) -> dict:
     """Swing of the leading candidate's projected net value as each driver moves low -> high,
     the others at their midpoints."""

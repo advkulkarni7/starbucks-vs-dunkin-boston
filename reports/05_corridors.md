@@ -1,6 +1,6 @@
 # Phase 5F: corridor types
 
-Run `r20261224T111623Z`. Decided by the automated process, not human-reviewed (D51). 1,164 corridors; k = 3 by silhouette (k-means), Gaussian-mixture BIC beside it. Bootstrap stability (50 resamples, adjusted Rand index against the full fit): median 0.94 → **stable** (keep rule: stable and readable clusters).
+Run `r20261224T202811Z`. Decided by the automated process, not human-reviewed (D51). 1,164 corridors; k = 3 by silhouette (k-means), Gaussian-mixture BIC beside it. Bootstrap stability (50 resamples, adjusted Rand index against the full fit): median 0.94, at least 0.6 in 90% of refits (D70 asks 80%) → **stable** (keep rule: stable and readable clusters).
 
 | k | Silhouette | BIC |
 | ---: | ---: | ---: |

@@ -63,6 +63,12 @@ def growth(con, run_id: str) -> dict:
     return run(con, run_id)
 
 
-FNS: dict = {"checks": checks, "growth": growth, "survival": survival, "suitability": suitability, "sales": sales,
+def strategy(con, run_id: str) -> dict:
+    from coffee.scenarios.strategy import run
+
+    return run(con, run_id)
+
+
+FNS: dict = {"strategy": strategy, "checks": checks, "growth": growth, "survival": survival, "suitability": suitability, "sales": sales,
              "corridors": corridors, "optimize": optimize, "hours": hours, "field": field,
              "assemble": assemble}  # fmt: skip

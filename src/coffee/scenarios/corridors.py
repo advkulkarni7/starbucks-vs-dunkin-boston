@@ -117,13 +117,17 @@ def run(con, run_id: str) -> dict:
     res = {"corridors": int(len(g)), "k": int(k), "selection": sel,
            "stability_ari_median": float(np.median(ari)),
            "types": g["corridor_type"].value_counts().to_dict(),
-           "stable": bool(np.median(ari) >= 0.6)}  # fmt: skip
+           "stable_share": float(np.mean(np.array(ari) >= 0.6)), "refits": len(ari)}  # fmt: skip
+    # [D70] no baseline: kept only if stable (ARI >= 0.6) in at least 80% of the bootstrap refits
+    res["stable"] = bool(np.median(ari) >= 0.6 and res["stable_share"] >= 0.8)
+    res["status"] = "kept" if res["stable"] else "tied" if np.median(ari) >= 0.6 else "dropped"
     from coffee import ROOT
 
     L = ["# Phase 5F: corridor types", "",
          f"Run `{run_id}`. Decided by the automated process, not human-reviewed (D51). {len(g):,} corridors; k = {k} "
          f"by silhouette (k-means), Gaussian-mixture BIC beside it. Bootstrap stability (50 resamples, "
-         f"adjusted Rand index against the full fit): median {np.median(ari):.2f} → "
+         f"adjusted Rand index against the full fit): median {np.median(ari):.2f}, at least 0.6 in "
+         f"{res['stable_share']:.0%} of refits (D70 asks 80%) → "
          f"**{'stable' if res['stable'] else 'not stable (types are descriptive only)'}** (keep rule: "
          "stable and readable clusters).", "",
          "| k | Silhouette | BIC |", "| ---: | ---: | ---: |",

@@ -1,5 +1,5 @@
 {
-  "run_id": "r20261224T095826Z",
+  "run_id": "r20261224T202657Z",
   "model": {
     "mae": 16.841552555537582,
     "rmse": 38.533623348465795,
@@ -85,6 +85,23 @@
   ],
   "blocks": 6077,
   "gq_total": 46574.0,
+  "margin": {
+    "resamples": 4000,
+    "valid": 4000,
+    "higher": 1.0,
+    "tied": 0.0,
+    "lower": 0.0,
+    "margin": 0.8
+  },
+  "margin_neighborhoods": {
+    "resamples": 4000,
+    "valid": 4000,
+    "higher": 0.9995,
+    "tied": 0.0,
+    "lower": 0.0005,
+    "margin": 0.8
+  },
+  "status": "kept",
   "keep": true,
   "method": "LightGBM on FY26 features (modeled)",
   "pop_now_total": 683246.1136190864,

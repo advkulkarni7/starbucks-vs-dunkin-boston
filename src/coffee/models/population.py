@@ -207,7 +207,17 @@ def run(con, run_id: str) -> dict:
     res = {"model": scores(pred), "baseline_a": scores(base_a), "baseline_b": scores(base_b),
            "target_total": float(y.sum()), "folds": folds,
            "blocks": len(blocks), "gq_total": float(blocks["gq"].sum())}  # fmt: skip
-    keep = res["model"]["mae"] < res["baseline_a"]["mae"]
+    # [D70] the margin: paired bootstrap of the held-out blocks (neighborhoods as a sensitivity)
+    from coffee import margin as mg
+
+    em, ea = np.abs(pred - y), np.abs(base_a - y)
+    mfn = lambda idx: (float(em[idx].mean()), float(ea[idx].mean()))  # noqa: E731
+    res["margin"] = mg.paired_share(mfn, len(y), higher_is_better=False)
+    cl = {g: np.flatnonzero(groups == g) for g in np.unique(groups)}
+    res["margin_neighborhoods"] = mg.paired_share(mfn, len(y), higher_is_better=False, clusters=cl)
+    point = res["model"]["mae"] < res["baseline_a"]["mae"]
+    res["status"] = mg.status(bool(point), res["margin"]["higher"])
+    keep = res["status"] == "kept"
     res["keep"] = bool(keep)
     final = lgb.train(params, lgb.Dataset(X21[feats], np.log1p(y)), num_boost_round=400)
     if keep:
@@ -215,7 +225,7 @@ def run(con, run_id: str) -> dict:
         method = "LightGBM on FY26 features (modeled)"
     else:
         hh_now = X26["units_cal"].to_numpy() * hh.to_numpy() * occ.to_numpy()
-        method = "baseline A on FY26 units (modeled; the model was dropped, D17)"
+        method = f"baseline A on FY26 units (modeled; the model is {res['status']}, D17, D70)"
     out = pd.DataFrame({"geoid20": blocks["geoid20"], "hh_pop_2020": y, "gq_2020": blocks["gq"],
                         "hh_pop_now": hh_now, "pop_now": hh_now + blocks["gq"].to_numpy(),
                         "method": method})  # fmt: skip
@@ -233,12 +243,19 @@ def run(con, run_id: str) -> dict:
     return res
 
 
+def _status_text(res: dict) -> str:
+    st = res.get("status", "kept" if res["keep"] else "dropped")
+    return {"kept": "kept (D19, D70)",
+            "tied": "tied with baseline A (D70); baseline A is the prediction, the model is context only",
+            "dropped": "dropped (D17); baseline A is the prediction"}[st]  # fmt: skip
+
+
 def write_card(res: dict, run_id: str) -> None:
     m, a, b = res["model"], res["baseline_a"], res["baseline_b"]
     L = [
         "# Model card: population (current residents), Phase 4B",
         "",
-        f"Run `{run_id}`. Status: **{'kept' if res['keep'] else 'dropped (D17); baseline A is the prediction'}**. "
+        f"Run `{run_id}`. Status: **{_status_text(res)}**. "
         "Every modeling call is decided by the automated process, not human-reviewed (D51). Predictions are **modeled**.",
         "",
         "## Target and data",
@@ -259,8 +276,10 @@ def write_card(res: dict, run_id: str) -> None:
         f"| Baseline B: ACS block-group totals by 2020 shares (comparison only; uses the target) | {b['mae']:.2f} | {b['rmse']:.2f} | {b['bg_mae']:.1f} | {b['city_total']:,.0f} |",
         f"| Target | | | | {res['target_total']:,.0f} |",
         "",
-        f"Keep rule (D19): the model's held-out MAE must beat baseline A's: "
-        f"{m['mae']:.2f} vs {a['mae']:.2f} → **{'kept' if res['keep'] else 'dropped'}**. "
+        f"Keep rule (D19, D70): the model's held-out MAE must beat baseline A's ({m['mae']:.2f} vs "
+        f"{a['mae']:.2f}), in at least 80% of 4,000 paired bootstrap resamples of the blocks: it beats "
+        f"it in {res['margin']['higher']:.1%} (whole neighborhoods resampled: "
+        f"{res['margin_neighborhoods']['higher']:.1%}) → **{res['status']}**. "
         + (
             f"RMSE is {'better' if m['rmse'] < a['rmse'] else 'worse'} than baseline A's "
             f"({m['rmse']:.2f} vs {a['rmse']:.2f}): "

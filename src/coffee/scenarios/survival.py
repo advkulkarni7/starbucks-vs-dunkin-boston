@@ -199,10 +199,28 @@ def run(con, run_id: str) -> dict:
         scores[k] = {"c_index": float(cidx), "ibs": ibs, "mean_s5_predicted": float(s5[k].mean()),
                      "km_s5_observed": float(km_all)}  # fmt: skip
     res["scores"] = scores
-    cox_keep = (
+    # [D70] the margin: paired bootstrap of the stores with observed openings
+    from coffee import margin as mg
+
+    def cmp(a, b):
+        def f(idx):
+            if not E[idx].any():
+                return None, None
+            return (concordance_index(T[idx], -risk[a][idx], E[idx]),
+                    concordance_index(T[idx], -risk[b][idx], E[idx]))  # fmt: skip
+
+        return f
+
+    res["margin"] = {"cox_vs_km": mg.paired_share(cmp("cox", "km"), len(obs)),
+                     "rsf_vs_cox": mg.paired_share(cmp("rsf", "cox"), len(obs))}  # fmt: skip
+    cox_point = (
         scores["cox"]["c_index"] >= 0.60 and scores["cox"]["c_index"] > scores["km"]["c_index"]
     )
-    rsf_keep = cox_keep and scores["rsf"]["c_index"] > scores["cox"]["c_index"]
+    res["status_cox"] = mg.status(bool(cox_point), res["margin"]["cox_vs_km"]["higher"])
+    rsf_point = res["status_cox"] == "kept" and scores["rsf"]["c_index"] > scores["cox"]["c_index"]
+    res["status_rsf"] = mg.status(bool(rsf_point), res["margin"]["rsf_vs_cox"]["higher"])
+    cox_keep = res["status_cox"] == "kept"
+    rsf_keep = cox_keep and res["status_rsf"] == "kept"
     res["keep_cox"], res["keep_rsf"] = bool(cox_keep), bool(rsf_keep)
     full = X.assign(T=T, E=E)
     cox = CoxPHFitter(penalizer=0.1).fit(full, "T", "E")
@@ -217,7 +235,7 @@ def run(con, run_id: str) -> dict:
         model = ("rsf", RandomSurvivalForest(n_estimators=300, min_samples_leaf=10,
                                               random_state=SEED, n_jobs=1).fit(
                                                   X.to_numpy(), Surv.from_arrays(E, T)))  # fmt: skip
-    elif cox_keep:
+    elif res["status_cox"] in ("kept", "tied"):  # a tied Cox model is scored as context only [D70]
         model = ("cox", cox)
     res["keep"] = bool(cox_keep)
     stats = (obs[FEATURES].astype(float).mean(), obs[FEATURES].astype(float).std().replace(0, 1))
@@ -262,7 +280,8 @@ def _finish(con, res, obs, model, run_id, stats=None, nw=None) -> dict:
                 sf = np.array([[fx(min(3.0, fx.x.max())), fx(min(5.0, fx.x.max()))] for fx in fn])
             rows.append(pd.DataFrame({"candidate_id": c["candidate_id"], "brand": b,
                                       "s3_modeled": sf[:, 0], "s5_modeled": sf[:, 1],
-                                      "model": model[0]}))  # fmt: skip
+                                      "model": model[0],
+                                      "status": res.get("status_rsf" if model[0] == "rsf" else "status_cox")}))  # fmt: skip
         out = pd.concat(rows, ignore_index=True)
         con.register("_s", out)
         con.execute("CREATE OR REPLACE TABLE pred_survival AS SELECT * FROM _s")

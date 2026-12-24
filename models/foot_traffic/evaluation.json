@@ -1,5 +1,5 @@
 {
-  "run_id": "r20261224T100141Z",
+  "run_id": "r20261224T202657Z",
   "locations": 74,
   "towns": 25,
   "boston_locations": 16,
@@ -25,6 +25,15 @@
       "rmse_log": 1.5203119886999747
     }
   },
+  "margin": {
+    "resamples": 4000,
+    "valid": 4000,
+    "higher": 0.9958,
+    "tied": 0.0,
+    "lower": 0.0042,
+    "margin": 0.8
+  },
+  "status": "kept",
   "keep": true,
   "residual_band_log": {
     "p10": -1.5726741053433526,

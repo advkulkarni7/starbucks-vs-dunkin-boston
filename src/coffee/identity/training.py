@@ -312,3 +312,69 @@ def paired_bootstrap(
         "tied": round(ties / n, 3),
         "lower": round(1 - (wins + ties) / n, 3),
     }
+
+
+def margin(con) -> dict:
+    """[D70] The keep-rule margin for the matching model: paired bootstrap of the frozen test pairs,
+    F1 of the logistic model against the name-plus-75 m rule (4,000 resamples, seed 20261223)."""
+    from coffee import margin as mg
+
+    rows = test_frame(con)
+    y = np.array([int(r["label"] == "match") for r in rows])
+    a = np.array([int(r["rule_match"]) for r in rows])
+    b = np.array([int((r["lr_p"] or 0) >= KEEP_THRESHOLD) for r in rows])
+
+    def f(idx):
+        fa = metrics(list(y[idx]), list(a[idx]))["f1"] or 0.0
+        fb = metrics(list(y[idx]), list(b[idx]))["f1"] or 0.0
+        return fb, fa
+
+    comp = compare(rows)
+    share = mg.paired_share(f, len(rows))
+    point = (comp["logistic"]["f1"] or 0) > (comp["rule"]["f1"] or 0)
+    return {"pairs": len(rows), "f1_model": comp["logistic"]["f1"], "f1_rule": comp["rule"]["f1"],
+            "margin": share, "status": mg.status(bool(point), share["higher"])}  # fmt: skip
+
+
+CARD_D70 = ("<!-- d70:start -->", "<!-- d70:end -->")
+
+
+def patch_card(res: dict, card: Path | None = None) -> None:
+    """Rewrite the matching card's status line and its D70 section (Phase 2 is not rerun)."""
+    from coffee import ROOT
+
+    card = card or ROOT / "models" / "matching" / "model_card.md"
+    t = card.read_text(encoding="utf-8")
+    m = res["margin"]
+    tied = ", context only" if res["status"] == "tied" else ""
+    status = (
+        f"Status: **{res['status']}{tied}** under the D70 margin (the model beats the rule in "
+        f"{m['higher']:.1%} of 4,000 paired resamples; 80% needed). Under D46 the rule decides "
+        "links; the model orders nothing."
+    )
+    lines = t.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("Last updated by run"):
+            head = line.split("Status:")[0].rstrip()
+            lines[i] = f"{head} {status}"
+            break
+    t = "\n".join(lines)
+    body = (
+        f"Decided by the automated process, not human-reviewed (D51). On the {res['pairs']} sure, non-Logan test "
+        f"pairs the logistic model's F1 is {res['f1_model']:.3f} against the rule's "
+        f"{res['f1_rule']:.3f}: one test pair apart. In 4,000 paired bootstrap resamples of those "
+        f"pairs it is higher in {m['higher']:.1%}, tied in {m['tied']:.1%} and lower in "
+        f"{m['lower']:.1%}. D70 keeps a model only at 80% or more, so the model is "
+        f"**{res['status']}**: it is reported and used only as context. Accuracy figures are "
+        "agreement with labels drafted by AI and confirmed by the user (the test set) or decided "
+        "by the automated process (D51). No outlet decision changes: under D46 the rule decides links, and "
+        "review 6 was decided line by line."
+    )
+    block = "\n".join([CARD_D70[0], "## Keep rule with a margin (D70)", "", body, CARD_D70[1]])
+    if CARD_D70[0] in t:
+        s, e = t.index(CARD_D70[0]), t.index(CARD_D70[1]) + len(CARD_D70[1])
+        t = t[:s] + block + t[e:]
+    else:
+        anchor = "## Validation on the frozen test set"
+        t = t.replace(anchor, block + "\n\n" + anchor, 1)
+    card.write_text(t, encoding="utf-8", newline="\n")

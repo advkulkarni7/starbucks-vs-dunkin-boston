@@ -125,10 +125,21 @@ def run(con, run_id: str) -> dict:
         p_base = test["jobs_10min"] + test["residents_10min"]
         auc_m, auc_b = float(roc_auc_score(y, p_model)), float(roc_auc_score(y, p_base))
         top = np.argsort(-p_model)[: max(1, len(p_model) // 10)]
-        keep = auc_m >= 0.60 and auc_m > auc_b
+        # [D70] the margin: paired bootstrap, test openings and unlabeled points resampled separately
+        from coffee import margin as mg
+
+        pm_, pb_ = np.asarray(p_model), np.asarray(p_base, dtype=float)
+        strata = [np.flatnonzero(y == 1), np.flatnonzero(y == 0)]
+        def mfn(idx, y=y, pm_=pm_, pb_=pb_):
+            return roc_auc_score(y[idx], pm_[idx]), roc_auc_score(y[idx], pb_[idx])
+
+        share = mg.paired_share(mfn, len(y), strata=strata)
+        status = mg.status(bool(auc_m >= 0.60 and auc_m > auc_b), share["higher"])
+        keep = status == "kept"
         res[b] = {"train_positives": int(open_cut.sum()), "test_openings": int(later.sum()),
                   "unlabeled": int(len(Xu)), "c": c, "auc_model": auc_m, "auc_baseline": auc_b,
-                  "precision_top10pct": float(y[top].mean()), "keep": bool(keep)}  # fmt: skip
+                  "precision_top10pct": float(y[top].mean()), "keep": bool(keep),
+                  "margin": share, "status": status}  # fmt: skip
         # final model: today's stores (the brand's eligible primary outlets) vs candidates, features now
         doors = con.execute(f"""SELECT x, y FROM net_point p JOIN dim_outlet o ON o.outlet_id = p.ref_id
                                 WHERE p.kind = 'door' AND o.brand = '{b}' AND o.eligible_primary""").df()
@@ -147,7 +158,8 @@ def run(con, run_id: str) -> dict:
         pct = pd.Series(p).rank(pct=True).to_numpy() * 100
         drivers = _drivers(m2, Xu2)
         scored.append(pd.DataFrame({"candidate_id": cand["candidate_id"], "brand": b,
-                                    "suitability_pct": pct, "kept": keep, "top_drivers": drivers}))  # fmt: skip
+                                    "suitability_pct": pct, "kept": keep, "status": status,
+                                    "top_drivers": drivers}))  # fmt: skip
     out = pd.concat(scored, ignore_index=True)
     con.register("_s", out)
     con.execute("CREATE OR REPLACE TABLE pred_suitability AS SELECT * FROM _s")
