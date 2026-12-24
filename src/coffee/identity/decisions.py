@@ -103,11 +103,17 @@ def decide(con, review6: Path | None = None) -> list[dict]:
     labeled = {r["pair_id"]: r["label"] for r in _rows(con, "SELECT pair_id, label FROM lbl_pair")}
     band = review6_labels(review6)
     logan = review6_labels(ROOT_FIELD / "review7_logan_pairs.csv")
+    desk = review6_labels(ROOT_FIELD / "short_locator_checklist.csv")  # D45 short checklist
     out = []
     for p in _rows(con, "SELECT * FROM idn_pair ORDER BY pair_id"):
         rule, rule_why = rule_decision(p, recs)
         if p["pair_id"] in labeled:
             d, why = f"labeled_{labeled[p['pair_id']]}", "human label (reviews 4-5)"
+        elif p["pair_id"] in desk:
+            d, why = (
+                f"labeled_{desk[p['pair_id']]}",
+                ("the automated process desk check, not human-reviewed (short checklist, D45, D51)"),
+            )
         elif p["pair_id"] in band:
             d, why = f"labeled_{band[p['pair_id']]}", "human label (review 6)"
         elif p["pair_id"] in logan:

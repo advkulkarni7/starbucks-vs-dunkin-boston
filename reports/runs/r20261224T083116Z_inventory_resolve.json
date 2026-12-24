@@ -1,0 +1,32 @@
+{
+  "run_id": "r20261224T083116Z",
+  "outlets": 259,
+  "by_tier": {
+    "controlled_campus": 12,
+    "primary": 89,
+    "travel_view": 21,
+    "unresolved": 108,
+    "secondary": 29
+  },
+  "by_status": {
+    "operating": 156,
+    "temporarily_closed": 2,
+    "listed_open": 55,
+    "unknown": 33,
+    "listed_closed": 11,
+    "duplicate_listing": 2
+  },
+  "licensed": 153,
+  "evidence_only": 106,
+  "venues": 228,
+  "bridge_rows": 532,
+  "venue_evidence": 34,
+  "same_address_unconfirmed": 7,
+  "split_groups": 14,
+  "evidence_only_by_plausibility": {
+    "corroborated": 10,
+    "single_source": 49,
+    "other_license_at_address": 36,
+    "listed_closed": 11
+  }
+}

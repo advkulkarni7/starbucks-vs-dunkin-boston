@@ -535,3 +535,18 @@ def run_resolve(cfg, con, run_id: str, args=None) -> dict:
     write_report(con, out, run_id, ROOT / "reports" / "02_outlets.md")
     print(f"resolve: {out}")
     return out
+
+
+def check_calls(con, calls: dict[str, dict] | None = None) -> dict:
+    """Task 7 check: every per-outlet call names an outlet that exists, so a call never stops
+    applying unseen when an evidence-only outlet's id changes."""
+    calls = load_calls() if calls is None else calls
+    ids = {r[0] for r in con.execute("SELECT outlet_id FROM dim_outlet").fetchall()}
+    stale = sorted(set(calls) - ids)
+    if stale:
+        raise RuntimeError(f"outlet calls name outlets that no longer exist: {stale}")
+    cases = [ROOT / "reports" / f"02_case_{n}.md" for n in ("logan", "north_station", "longwood")]
+    missing = [p.name for p in cases if not p.exists()]
+    if missing:
+        raise RuntimeError(f"case notes missing: {missing}")
+    return {"calls": len(calls), "case_notes": [p.name for p in cases]}

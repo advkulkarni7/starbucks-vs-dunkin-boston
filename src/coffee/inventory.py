@@ -132,6 +132,12 @@ def _entrances(cfg, con, run_id, args):
     return run_entrances(cfg, con, run_id, args)
 
 
+def _cases(cfg, con, run_id, args):
+    from coffee.identity.resolve import check_calls
+
+    return check_calls(con)
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
 BUILT: dict[str, Callable] = {
     "normalize": _normalize,
@@ -143,6 +149,7 @@ BUILT: dict[str, Callable] = {
     "decisions": _decisions,
     "logan": _logan,
     "resolve": _resolve,
+    "cases": _cases,
     "entrances": _entrances,
     "match": _match,
 }

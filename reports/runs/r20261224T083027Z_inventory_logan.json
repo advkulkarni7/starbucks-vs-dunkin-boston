@@ -1,0 +1,12 @@
+{
+  "run_id": "r20261224T083027Z",
+  "terminal_outlines": 6,
+  "lines": 0,
+  "decisions": {
+    "labeled_non_match": 176,
+    "auto_reject": 417,
+    "auto_accept": 195,
+    "labeled_unsure": 148,
+    "labeled_match": 128
+  }
+}

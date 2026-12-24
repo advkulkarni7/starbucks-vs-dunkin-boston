@@ -49,3 +49,14 @@ def test_evidence_only_plausibility():
     assert resolve.plausibility(m2[:1], {"open"}, idx)[0] == "single_source"
     assert resolve.plausibility([rec("a", house="7", street="oak")], set(), idx)[0] == (
         "brand_license_at_address")  # fmt: skip
+
+
+def test_stale_outlet_calls_fail_loudly():
+    import pytest
+
+    from coffee.db import connect
+
+    con = connect(":memory:")
+    con.execute("CREATE TABLE dim_outlet AS SELECT 'O-1' AS outlet_id")
+    with pytest.raises(RuntimeError, match="no longer exist"):
+        resolve.check_calls(con, {"E-gone": {}})
