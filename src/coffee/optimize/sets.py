@@ -35,8 +35,9 @@ def reach_by_site(origins: Iterable[Origin], reached_by: Mapping[str, Iterable[s
     return sites
 
 
-def union_gain(selection: Iterable[str], origins: Iterable[Origin],
-               site_reach: Mapping[str, set[str]]) -> Gain:
+def union_gain(
+    selection: Iterable[str], origins: Iterable[Origin], site_reach: Mapping[str, set[str]]
+) -> Gain:
     """New residents and jobs for a set of sites, counting each origin once."""
     by_id = {o.id: o for o in origins}
     covered: set[str] = set()

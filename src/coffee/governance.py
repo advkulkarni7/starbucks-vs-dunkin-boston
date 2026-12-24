@@ -77,9 +77,25 @@ CREATE TABLE IF NOT EXISTS report_metric (
 """
 
 MANIFEST_COLUMNS = (
-    "run_id", "source_id", "label", "release", "source_date", "fetched_utc", "url", "resource",
-    "method", "path", "sha256", "bytes", "row_count", "schema", "schema_signature", "detail",
-    "license_note", "status", "note",
+    "run_id",
+    "source_id",
+    "label",
+    "release",
+    "source_date",
+    "fetched_utc",
+    "url",
+    "resource",
+    "method",
+    "path",
+    "sha256",
+    "bytes",
+    "row_count",
+    "schema",
+    "schema_signature",
+    "detail",
+    "license_note",
+    "status",
+    "note",
 )
 
 
@@ -116,23 +132,49 @@ def latest_accepted(con: duckdb.DuckDBPyConnection, source_id: str, label: str) 
     return dict(zip([d[0] for d in cur.description], row, strict=True))
 
 
-def add_check(con: duckdb.DuckDBPyConnection, source_id: str, label: str, status: str, *,
-              url: str | None = None, http_status: int | None = None, size: int | None = None,
-              last_modified: str | None = None, detail: dict | None = None) -> None:
+def add_check(
+    con: duckdb.DuckDBPyConnection,
+    source_id: str,
+    label: str,
+    status: str,
+    *,
+    url: str | None = None,
+    http_status: int | None = None,
+    size: int | None = None,
+    last_modified: str | None = None,
+    detail: dict | None = None,
+) -> None:
     con.execute(
         "INSERT INTO source_check VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [now_utc(), source_id, label, url, status, http_status, size, last_modified,
-         json.dumps(detail, default=str) if detail else None],
+        [
+            now_utc(),
+            source_id,
+            label,
+            url,
+            status,
+            http_status,
+            size,
+            last_modified,
+            json.dumps(detail, default=str) if detail else None,
+        ],
     )
 
 
-def add_exception(con: duckdb.DuckDBPyConnection, entity: str, severity: str, detail: str, *,
-                  source: str | None = None, resolution: str | None = None) -> str:
+def add_exception(
+    con: duckdb.DuckDBPyConnection,
+    entity: str,
+    severity: str,
+    detail: str,
+    *,
+    source: str | None = None,
+    resolution: str | None = None,
+) -> str:
     """Log an anomaly once: an identical open entry (same entity, detail, resolution) is reused."""
     found = con.execute(
         "SELECT issue_id FROM audit_exceptions WHERE entity = ? AND detail = ? "
         "AND resolution IS NOT DISTINCT FROM ? AND severity = ?",
-        [entity, detail, resolution, severity]).fetchone()
+        [entity, detail, resolution, severity],
+    ).fetchone()
     if found:
         return found[0]
     n = con.execute("SELECT COUNT(*) FROM audit_exceptions").fetchone()[0]
@@ -144,15 +186,38 @@ def add_exception(con: duckdb.DuckDBPyConnection, entity: str, severity: str, de
     return issue_id
 
 
-def add_metric(con: duckdb.DuckDBPyConnection, metric_id: str, value: float | None, *, run_id: str,
-               label: str = "observed", unit: str | None = None, numerator: float | None = None,
-               denominator: float | None = None, scenario: str = "phase1",
-               geography: str = "Boston", universe: str = "all", query: str | None = None,
-               limitation: str | None = None) -> None:
+def add_metric(
+    con: duckdb.DuckDBPyConnection,
+    metric_id: str,
+    value: float | None,
+    *,
+    run_id: str,
+    label: str = "observed",
+    unit: str | None = None,
+    numerator: float | None = None,
+    denominator: float | None = None,
+    scenario: str = "phase1",
+    geography: str = "Boston",
+    universe: str = "all",
+    query: str | None = None,
+    limitation: str | None = None,
+) -> None:
     con.execute(
         "INSERT OR REPLACE INTO report_metric VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [metric_id, scenario, geography, universe, value, numerator, denominator, unit, label,
-         query, run_id, limitation],
+        [
+            metric_id,
+            scenario,
+            geography,
+            universe,
+            value,
+            numerator,
+            denominator,
+            unit,
+            label,
+            query,
+            run_id,
+            limitation,
+        ],
     )
 
 

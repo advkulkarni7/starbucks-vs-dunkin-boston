@@ -51,8 +51,10 @@ def test_best_pair_beats_naive_top_two(fixture, site_reach):
 
     singles = sorted("XYZ", key=lambda s: -residents([s]))
     naive = residents(singles[:2])
-    best = max(union_gain(p, fixture.origins, site_reach).new_residents
-               for p in (["X", "Y"], ["X", "Z"], ["Y", "Z"]))
+    best = max(
+        union_gain(p, fixture.origins, site_reach).new_residents
+        for p in (["X", "Y"], ["X", "Z"], ["Y", "Z"])
+    )
     assert (naive, best) == (310, 400)
 
 
@@ -60,21 +62,29 @@ def build_fixture_db(fixture) -> duckdb.DuckDBPyConnection:
     """A fresh in-memory database holding only the fixture, never the Boston tables."""
     con = duckdb.connect(":memory:")
     con.execute("CREATE TABLE dim_origin (origin_id VARCHAR PRIMARY KEY, residents INT, jobs INT)")
-    con.execute("CREATE TABLE mart_candidate_gain (scenario_id VARCHAR, brand VARCHAR,"
-                " candidate_id VARCHAR, origin_id VARCHAR, existing_flag INT, new_flag INT)")
-    con.execute("CREATE TABLE set_member (scenario_id VARCHAR, brand VARCHAR, set_id VARCHAR,"
-                " candidate_id VARCHAR)")
+    con.execute(
+        "CREATE TABLE mart_candidate_gain (scenario_id VARCHAR, brand VARCHAR,"
+        " candidate_id VARCHAR, origin_id VARCHAR, existing_flag INT, new_flag INT)"
+    )
+    con.execute(
+        "CREATE TABLE set_member (scenario_id VARCHAR, brand VARCHAR, set_id VARCHAR,"
+        " candidate_id VARCHAR)"
+    )
     for o in fixture.origins:
         con.execute("INSERT INTO dim_origin VALUES (?, ?, ?)", [o.id, o.residents, o.jobs])
         for site in o.reached_by:
-            con.execute("INSERT INTO mart_candidate_gain VALUES ('fixture', 'B', ?, ?, ?, ?)",
-                        [site, o.id, int(o.already_served), int(not o.already_served)])
+            con.execute(
+                "INSERT INTO mart_candidate_gain VALUES ('fixture', 'B', ?, ?, ?, ?)",
+                [site, o.id, int(o.already_served), int(not o.already_served)],
+            )
     for row in fixture.expected:
         for site in row.selection:
             # Insert one member twice to prove membership is deduplicated.
             for _ in range(2):
-                con.execute("INSERT INTO set_member VALUES ('fixture', 'B', ?, ?)",
-                            [set_id(row.selection), site])
+                con.execute(
+                    "INSERT INTO set_member VALUES ('fixture', 'B', ?, ?)",
+                    [set_id(row.selection), site],
+                )
     return con
 
 

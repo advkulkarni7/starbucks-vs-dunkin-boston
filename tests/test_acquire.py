@@ -16,8 +16,10 @@ from coffee.db import connect
 from coffee.governance import ensure_tables
 from tests.fakes import FakeResponse, FakeSession
 
-CSV = (b"businessname,address,latitude,longitude\n"
-       b"Dunkin',1 Main St,42.35,-71.06\nStarbucks,2 Elm St,,\n")
+CSV = (
+    b"businessname,address,latitude,longitude\n"
+    b"Dunkin',1 Main St,42.35,-71.06\nStarbucks,2 Elm St,,\n"
+)
 HTML = b"<!DOCTYPE html><html><head><title>Not allowed</title></head><body></body></html>"
 
 
@@ -43,12 +45,23 @@ def test_challenge_page_is_rejected_where_csv_expected(tmp_path):
         check_expected(path, "csv", "text/html")
 
 
-@pytest.mark.parametrize("data,kind", [
-    (b"PK\x03\x04rest", "zip"), (gzip.compress(b"a,b\n"), "gzip"), (b"PAR1....", "parquet"),
-    (b"\x00\x00\x00\x0d\x0a\x09OSMHeader\x18", "pbf"), (b'{"a": 1}', "json"),
-    (b"\xef\xbb\xbfa,b\n1,2\n", "text"), (HTML, "html"),
-    (b"<?xml version='1.0' encoding='ASCII'?>\n<!--XBRL Document-->\n<!--Copyright-->\n"
-     b"<html xmlns='http://www.w3.org/1999/xhtml'>", "html")])
+@pytest.mark.parametrize(
+    "data,kind",
+    [
+        (b"PK\x03\x04rest", "zip"),
+        (gzip.compress(b"a,b\n"), "gzip"),
+        (b"PAR1....", "parquet"),
+        (b"\x00\x00\x00\x0d\x0a\x09OSMHeader\x18", "pbf"),
+        (b'{"a": 1}', "json"),
+        (b"\xef\xbb\xbfa,b\n1,2\n", "text"),
+        (HTML, "html"),
+        (
+            b"<?xml version='1.0' encoding='ASCII'?>\n<!--XBRL Document-->\n<!--Copyright-->\n"
+            b"<html xmlns='http://www.w3.org/1999/xhtml'>",
+            "html",
+        ),
+    ],
+)
 def test_sniff(tmp_path, data, kind):
     path = tmp_path / "f"
     path.write_bytes(data)
@@ -56,14 +69,24 @@ def test_sniff(tmp_path, data, kind):
 
 
 def test_ckan_resolves_the_download_url_at_run_time(tmp_path):
-    meta = {"success": True, "result": {
-        "url": "https://data/download/tmpabc123.csv", "last_modified": "2026-12-23T15:48:25",
-        "name": "Active Food Establishment Licenses"}}
-    s = FakeSession({
-        ("GET", "https://data/api/3/action/resource_show"): FakeResponse(meta),
-        ("GET", "https://data/download/tmpabc123.csv"): FakeResponse(CSV)})
-    access = {"base": "https://data", "resources": [
-        {"resource_id": "rid", "label": "licenses", "expect": "csv"}]}
+    meta = {
+        "success": True,
+        "result": {
+            "url": "https://data/download/tmpabc123.csv",
+            "last_modified": "2026-12-23T15:48:25",
+            "name": "Active Food Establishment Licenses",
+        },
+    }
+    s = FakeSession(
+        {
+            ("GET", "https://data/api/3/action/resource_show"): FakeResponse(meta),
+            ("GET", "https://data/download/tmpabc123.csv"): FakeResponse(CSV),
+        }
+    )
+    access = {
+        "base": "https://data",
+        "resources": [{"resource_id": "rid", "label": "licenses", "expect": "csv"}],
+    }
     [item] = adapters.fetch_ckan(s, access, tmp_path)
     assert item.fetched.path.name == "licenses.csv"
     assert item.source_date == "2026-12-23T15:48:25"
@@ -72,10 +95,16 @@ def test_ckan_resolves_the_download_url_at_run_time(tmp_path):
 
 def arcgis_routes(features, count=None, max_rc=2):
     base = "https://gis/FeatureServer/0"
-    meta = {"name": "Layer", "objectIdField": "OBJECTID", "maxRecordCount": max_rc,
-            "geometryType": "esriGeometryPoint", "fields": [
-                {"name": "OBJECTID", "type": "esriFieldTypeOID"},
-                {"name": "NAME", "type": "esriFieldTypeString"}]}
+    meta = {
+        "name": "Layer",
+        "objectIdField": "OBJECTID",
+        "maxRecordCount": max_rc,
+        "geometryType": "esriGeometryPoint",
+        "fields": [
+            {"name": "OBJECTID", "type": "esriFieldTypeOID"},
+            {"name": "NAME", "type": "esriFieldTypeString"},
+        ],
+    }
 
     def query(params, data):
         if params and params.get("returnCountOnly"):
@@ -83,16 +112,24 @@ def arcgis_routes(features, count=None, max_rc=2):
         if data and data.get("returnIdsOnly"):
             return FakeResponse({"objectIds": [f["id"] for f in features]})
         wanted = {int(i) for i in data["objectIds"].split(",")}
-        return FakeResponse({"type": "FeatureCollection",
-                             "features": [f for f in features if f["id"] in wanted]})
+        return FakeResponse(
+            {"type": "FeatureCollection", "features": [f for f in features if f["id"] in wanted]}
+        )
 
-    return base, {("GET", base): FakeResponse(meta), ("GET", base + "/query"): query,
-                  ("POST", base + "/query"): query}
+    return base, {
+        ("GET", base): FakeResponse(meta),
+        ("GET", base + "/query"): query,
+        ("POST", base + "/query"): query,
+    }
 
 
 def feature(i):
-    return {"type": "Feature", "id": i, "properties": {"OBJECTID": i, "NAME": f"n{i}"},
-            "geometry": {"type": "Point", "coordinates": [-71.0 - i / 100, 42.3]}}
+    return {
+        "type": "Feature",
+        "id": i,
+        "properties": {"OBJECTID": i, "NAME": f"n{i}"},
+        "geometry": {"type": "Point", "coordinates": [-71.0 - i / 100, 42.3]},
+    }
 
 
 def test_arcgis_pages_by_object_id_and_checks_completeness(tmp_path):
@@ -116,22 +153,33 @@ def test_arcgis_requests_only_listed_fields(tmp_path):
     base, routes = arcgis_routes([feature(1)])
     s = FakeSession(routes)
     item = adapters.fetch_arcgis_layer(
-        s, {"url": base, "label": "p", "out_fields": ["NAME"]}, tmp_path)
+        s, {"url": base, "label": "p", "out_fields": ["NAME"]}, tmp_path
+    )
     batch = next(c for c in s.calls if c[0] == "POST" and c[3].get("objectIds"))
     assert batch[3]["outFields"] == "OBJECTID,NAME"
     assert [f[0] for f in item.schema] == ["OBJECTID", "NAME"]
 
 
-@pytest.mark.parametrize("checksum_of,ok", [("uncompressed", True), ("gz", True),
-                                            ("other", False)])
+@pytest.mark.parametrize("checksum_of,ok", [("uncompressed", True), ("gz", True), ("other", False)])
 def test_publisher_sha256_on_compressed_or_uncompressed(tmp_path, checksum_of, ok):
     gz = gzip.compress(CSV)
-    digest = {"uncompressed": hashlib.sha256(CSV).hexdigest(),
-              "gz": hashlib.sha256(gz).hexdigest(), "other": "0" * 64}[checksum_of]
-    s = FakeSession({("GET", "https://l/x.csv.gz"): FakeResponse(gz),
-                     ("GET", "https://l/x.csv.sha256sum"): FakeResponse(f"{digest}  x.csv")})
-    spec = {"url": "https://l/x.csv.gz", "name": "x.csv.gz", "expect": "gzip",
-            "sha256_url": "https://l/x.csv.sha256sum"}
+    digest = {
+        "uncompressed": hashlib.sha256(CSV).hexdigest(),
+        "gz": hashlib.sha256(gz).hexdigest(),
+        "other": "0" * 64,
+    }[checksum_of]
+    s = FakeSession(
+        {
+            ("GET", "https://l/x.csv.gz"): FakeResponse(gz),
+            ("GET", "https://l/x.csv.sha256sum"): FakeResponse(f"{digest}  x.csv"),
+        }
+    )
+    spec = {
+        "url": "https://l/x.csv.gz",
+        "name": "x.csv.gz",
+        "expect": "gzip",
+        "sha256_url": "https://l/x.csv.sha256sum",
+    }
     if ok:
         [item] = adapters.fetch_http(s, {"files": [spec]}, tmp_path)
         assert item.detail["publisher_sha256"].startswith("verified")
@@ -141,10 +189,12 @@ def test_publisher_sha256_on_compressed_or_uncompressed(tmp_path, checksum_of, o
 
 
 def test_gtfs_archive_picks_the_newest_version_covering_the_date():
-    text = ("feed_start_date,feed_end_date,feed_version,archive_url,archive_note\n"
-            "20250920,20251220,\"Fall 2025 v2\",https://a/2.zip,\n"
-            "20250920,20251220,\"Fall 2025 v1\",https://a/1.zip,\n"
-            "20250601,20250919,\"Summer 2025\",https://a/0.zip,\n")
+    text = (
+        "feed_start_date,feed_end_date,feed_version,archive_url,archive_note\n"
+        '20250920,20251220,"Fall 2025 v2",https://a/2.zip,\n'
+        '20250920,20251220,"Fall 2025 v1",https://a/1.zip,\n'
+        '20250601,20250919,"Summer 2025",https://a/0.zip,\n'
+    )
     rows = adapters.parse_gtfs_index(text)
     assert adapters.pick_gtfs_version(rows, date(2025, 10, 1))["feed_version"] == "Fall 2025 v2"
     with pytest.raises(RejectedDownload):
@@ -152,8 +202,10 @@ def test_gtfs_archive_picks_the_newest_version_covering_the_date():
 
 
 def test_lodes_years_parsed_from_listing():
-    html = ('<a href="ma_wac_S000_JT01_2002.csv.gz">x</a><a href="ma_wac_S000_JT01_2024.csv.gz">'
-            '</a><a href="ma_wac_S000_JT00_2024.csv.gz"></a>')
+    html = (
+        '<a href="ma_wac_S000_JT01_2002.csv.gz">x</a><a href="ma_wac_S000_JT01_2024.csv.gz">'
+        '</a><a href="ma_wac_S000_JT00_2024.csv.gz"></a>'
+    )
     s = FakeSession({("GET", "https://l/wac/"): FakeResponse(html)})
     years = adapters.lodes_years(s, "https://l/wac/", "ma_wac_S000_JT01_{year}.csv.gz")
     assert years == [2002, 2024]
@@ -161,36 +213,73 @@ def test_lodes_years_parsed_from_listing():
 
 def mini_config(url: str) -> Config:
     raw = {
-        "version": "t", "project": {"raw_dir": "data/raw"}, "settings": {}, "controls": {},
-        "forms": {}, "fixture": {"note": "", "totals": {"residents": 0, "jobs": 0},
-                                 "already_served": {"residents": 0, "jobs": 0}, "origins": [],
-                                 "expected": [], "known_wrong": []},
-        "sources": [{"id": "S01", "name": "t", "tier": "core", "phases": [1], "vintage": "v",
-                     "used_for": "u", "phase1": "download", "license_note": "PDDL",
-                     "access": {"method": "http", "files": [
-                         {"url": url, "name": "f.csv", "expect": "csv"}]}}]}
+        "version": "t",
+        "project": {"raw_dir": "data/raw"},
+        "settings": {},
+        "controls": {},
+        "forms": {},
+        "fixture": {
+            "note": "",
+            "totals": {"residents": 0, "jobs": 0},
+            "already_served": {"residents": 0, "jobs": 0},
+            "origins": [],
+            "expected": [],
+            "known_wrong": [],
+        },
+        "sources": [
+            {
+                "id": "S01",
+                "name": "t",
+                "tier": "core",
+                "phases": [1],
+                "vintage": "v",
+                "used_for": "u",
+                "phase1": "download",
+                "license_note": "PDDL",
+                "access": {
+                    "method": "http",
+                    "files": [{"url": url, "name": "f.csv", "expect": "csv"}],
+                },
+            }
+        ],
+    }
     return Config.model_validate(raw)
 
 
 def run_once(tmp_path, session, run_id, cfg):
     con = connect(tmp_path / "t.duckdb")
     ensure_tables(con)
-    out = run_acquire(cfg, con, run_id=run_id, session=session, raw_root=tmp_path / "raw",
-                      interim_root=tmp_path / "interim", manifest_csv=tmp_path / "m.csv",
-                      log=lambda _: None)
+    out = run_acquire(
+        cfg,
+        con,
+        run_id=run_id,
+        session=session,
+        raw_root=tmp_path / "raw",
+        interim_root=tmp_path / "interim",
+        manifest_csv=tmp_path / "m.csv",
+        log=lambda _: None,
+    )
     return con, out
 
 
 def test_manifest_row_then_same_day_reuse(tmp_path, monkeypatch):
     import coffee.acquire as acq
+
     monkeypatch.setattr(acq, "ROOT", tmp_path)
     cfg = mini_config("https://x/f.csv")
-    s = FakeSession({("GET", "https://x/f.csv"): FakeResponse(
-        CSV, headers={"Last-Modified": "Wed, 23 Dec 2026 10:00:00 GMT"})})
+    s = FakeSession(
+        {
+            ("GET", "https://x/f.csv"): FakeResponse(
+                CSV, headers={"Last-Modified": "Wed, 23 Dec 2026 10:00:00 GMT"}
+            )
+        }
+    )
     con, out = run_once(tmp_path, s, "r1", cfg)
     assert out["S01"].startswith("downloaded")
-    row = con.execute("SELECT status, row_count, bytes, sha256, schema_signature, license_note "
-                      "FROM source_manifest").fetchone()
+    row = con.execute(
+        "SELECT status, row_count, bytes, sha256, schema_signature, license_note "
+        "FROM source_manifest"
+    ).fetchone()
     assert row[:3] == ("accepted", 2, len(CSV))
     assert row[3] == hashlib.sha256(CSV).hexdigest() and row[4] and row[5] == "PDDL"
     con.close()
@@ -201,6 +290,7 @@ def test_manifest_row_then_same_day_reuse(tmp_path, monkeypatch):
 
 def test_challenge_page_is_quarantined_and_logged(tmp_path, monkeypatch):
     import coffee.acquire as acq
+
     monkeypatch.setattr(acq, "ROOT", tmp_path)
     s = FakeSession({("GET", "https://x/f.csv"): FakeResponse(HTML)})
     con, out = run_once(tmp_path, s, "r1", mini_config("https://x/f.csv"))
@@ -213,15 +303,23 @@ def test_challenge_page_is_quarantined_and_logged(tmp_path, monkeypatch):
 
 def test_manual_file_is_registered(tmp_path, monkeypatch):
     import coffee.acquire as acq
+
     monkeypatch.setattr(acq, "ROOT", tmp_path)
     manual = tmp_path / "official.csv"
     manual.write_bytes(CSV)
     con = connect(tmp_path / "t.duckdb")
     ensure_tables(con)
-    out = run_acquire(mini_config("https://x/f.csv"), con, run_id="r1", session=FakeSession({}),
-                      manual={"S01": manual}, raw_root=tmp_path / "raw",
-                      interim_root=tmp_path / "i", manifest_csv=tmp_path / "m.csv",
-                      log=lambda _: None)
+    out = run_acquire(
+        mini_config("https://x/f.csv"),
+        con,
+        run_id="r1",
+        session=FakeSession({}),
+        manual={"S01": manual},
+        raw_root=tmp_path / "raw",
+        interim_root=tmp_path / "i",
+        manifest_csv=tmp_path / "m.csv",
+        log=lambda _: None,
+    )
     assert out["S01"] == "manual file registered"
     method, rows = con.execute("SELECT method, row_count FROM source_manifest").fetchone()
     assert (method, rows) == ("manual", 2)
@@ -229,6 +327,7 @@ def test_manual_file_is_registered(tmp_path, monkeypatch):
 
 def test_zip_bundle_lists_members(tmp_path):
     from coffee.acquire.inspect import describe
+
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("GSE_by_year/GSE_2025.csv", "station,entries\nA,1\nB,2\n")

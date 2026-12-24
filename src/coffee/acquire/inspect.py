@@ -31,13 +31,17 @@ def _gdal_layers(con, gdal_path: str) -> list[dict]:
             ).fetchone()[0]
         geoms = layer["geometry_fields"] or []
         crs = geoms[0]["crs"] if geoms and geoms[0]["crs"] else None
-        layers.append({
-            "layer": layer["name"],
-            "rows": int(count),
-            "geometry": geoms[0]["type"] if geoms else None,
-            "crs": f"{crs['auth_name']}:{crs['auth_code']}" if crs and crs["auth_code"] else None,
-            "schema": [[f["name"], f["type"]] for f in layer["fields"]],
-        })
+        layers.append(
+            {
+                "layer": layer["name"],
+                "rows": int(count),
+                "geometry": geoms[0]["type"] if geoms else None,
+                "crs": f"{crs['auth_name']}:{crs['auth_code']}"
+                if crs and crs["auth_code"]
+                else None,
+                "schema": [[f["name"], f["type"]] for f in layer["fields"]],
+            }
+        )
     return layers
 
 
@@ -54,8 +58,10 @@ def _csv(con, path: Path) -> dict:
             "ignore_errors=true, null_padding=true)"
         ).fetchone()[0]
         note = f"strict CSV read failed ({type(exc).__name__}); lenient count used"
-    schema = [[r[0], r[1]] for r in
-              con.execute(f"DESCRIBE SELECT * FROM read_csv('{src}', header=true)").fetchall()]
+    schema = [
+        [r[0], r[1]]
+        for r in con.execute(f"DESCRIBE SELECT * FROM read_csv('{src}', header=true)").fetchall()
+    ]
     return {"rows": int(rows), "schema": schema, "detail": {"note": note} if note else None}
 
 
@@ -68,19 +74,30 @@ def describe(path: Path, kind: str, workdir: Path | None = None) -> dict:
     if kind == "parquet":
         src = _q(path)
         rows = con.execute(f"SELECT COUNT(*) FROM read_parquet('{src}')").fetchone()[0]
-        schema = [[r[0], r[1]] for r in
-                  con.execute(f"DESCRIBE SELECT * FROM read_parquet('{src}')").fetchall()]
+        schema = [
+            [r[0], r[1]]
+            for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{src}')").fetchall()
+        ]
         return {"rows": int(rows), "schema": schema, "detail": None}
     if name.endswith((".geojsonl", ".geo.json", ".geojson")):
         layers = _gdal_layers(con, str(path))
         layer = layers[0]
-        return {"rows": layer["rows"], "schema": layer["schema"],
-                "detail": {"geometry": layer["geometry"], "crs": layer["crs"]}}
+        return {
+            "rows": layer["rows"],
+            "schema": layer["schema"],
+            "detail": {"geometry": layer["geometry"], "crs": layer["crs"]},
+        }
     if kind == "pbf":
-        counts = dict(con.execute(
-            f"SELECT kind, COUNT(*) FROM ST_ReadOSM('{_q(path)}') GROUP BY kind").fetchall())
-        return {"rows": int(sum(counts.values())), "schema": [["osm_pbf", "entities"]],
-                "detail": {"entities": {str(k): int(v) for k, v in counts.items()}}}
+        counts = dict(
+            con.execute(
+                f"SELECT kind, COUNT(*) FROM ST_ReadOSM('{_q(path)}') GROUP BY kind"
+            ).fetchall()
+        )
+        return {
+            "rows": int(sum(counts.values())),
+            "schema": [["osm_pbf", "entities"]],
+            "detail": {"entities": {str(k): int(v) for k, v in counts.items()}},
+        }
     if kind == "zip" and not name.endswith(".xlsx"):
         return _zip(con, path, workdir)
     return {"rows": None, "schema": None, "detail": None}
@@ -90,8 +107,9 @@ def _zip(con, path: Path, workdir: Path | None) -> dict:
     with zipfile.ZipFile(path) as zf:
         infos = zf.infolist()
         members = [{"name": i.filename, "bytes": i.file_size} for i in infos if not i.is_dir()]
-        gdbs = sorted({i.filename.split(".gdb/")[0] + ".gdb" for i in infos
-                       if ".gdb/" in i.filename})
+        gdbs = sorted(
+            {i.filename.split(".gdb/")[0] + ".gdb" for i in infos if ".gdb/" in i.filename}
+        )
         shps = [i.filename for i in infos if i.filename.lower().endswith(".shp")]
         csvs = [i.filename for i in infos if i.filename.lower().endswith(".csv")]
         layers: list[dict] = []
@@ -112,12 +130,27 @@ def _zip(con, path: Path, workdir: Path | None) -> dict:
                         while chunk := src.read(1 << 20):
                             dst.write(chunk)
                 info = _csv(con, target)
-                layers.append({"member": member, "layer": Path(member).stem,
-                               "rows": info["rows"], "schema": info["schema"]})
+                layers.append(
+                    {
+                        "member": member,
+                        "layer": Path(member).stem,
+                        "rows": info["rows"],
+                        "schema": info["schema"],
+                    }
+                )
     rows = layers[0]["rows"] if len(layers) == 1 else None
-    schema = layers[0]["schema"] if len(layers) == 1 else [
-        [lyr["member"] + ":" + lyr["layer"], signature(lyr["schema"])] for lyr in layers]
-    detail = {"members": members[:200], "member_count": len(members),
-              "layers": [{k: v for k, v in lyr.items() if k != "schema"} | {
-                  "schema_signature": signature(lyr["schema"])} for lyr in layers]}
+    schema = (
+        layers[0]["schema"]
+        if len(layers) == 1
+        else [[lyr["member"] + ":" + lyr["layer"], signature(lyr["schema"])] for lyr in layers]
+    )
+    detail = {
+        "members": members[:200],
+        "member_count": len(members),
+        "layers": [
+            {k: v for k, v in lyr.items() if k != "schema"}
+            | {"schema_signature": signature(lyr["schema"])}
+            for lyr in layers
+        ],
+    }
     return {"rows": rows, "schema": schema, "detail": detail}

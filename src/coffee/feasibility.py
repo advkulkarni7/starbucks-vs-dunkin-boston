@@ -26,8 +26,21 @@ CONCEPTS = {  # population-model fields: column name candidates per concept
     "year built": ("YR_BUILT",),
 }
 RESTRICTED = ("OWNER", "MAIL_ADDRESSEE", "MAIL_ADDRESS", "MAIL_STREET_ADDRESS")
-NEIGHBORS = ("Boston", "Cambridge", "Brookline", "Somerville", "Chelsea", "Everett", "Newton",
-             "Watertown", "Quincy", "Milton", "Dedham", "Revere", "Winthrop")
+NEIGHBORS = (
+    "Boston",
+    "Cambridge",
+    "Brookline",
+    "Somerville",
+    "Chelsea",
+    "Everett",
+    "Newton",
+    "Watertown",
+    "Quincy",
+    "Milton",
+    "Dedham",
+    "Revere",
+    "Winthrop",
+)
 
 
 def _rows(con, sql: str) -> list[dict]:
@@ -42,98 +55,142 @@ def tenk_benchmark(path: Path) -> dict:
     text = re.sub(r"(?is)<(script|style|ix:header).*?</\1>", " ", text)
     text = re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", text)))
     out: dict = {"extracted": False}
-    seg = re.search(r"North America Fiscal Year Ended (\w{3} \d+, \d{4}) "
-                    r"(\w{3} \d+, \d{4}).{0,200}?"
-                    r"Company-operated coffeehouses \$ ([\d,]+\.\d) \$ ([\d,]+\.\d)", text)
-    cnt = re.search(r"Total North America ([\d,]+) ([\d,]+) \(([\d,]+)\) \S+ \(?([\d,]+)\)? "
-                    r"([\d,]+) International", text)
-    comp = re.search(r"North America total net revenues for fiscal (\d{4}) increased .{0,120}?"
-                     r"([\d.]+)% increase in comparable coffeehouse sales .{0,60}?([\d.]+)% "
-                     r"increase in comparable transactions and a ([\d.]+)% increase in average "
-                     r"ticket", text)
+    seg = re.search(
+        r"North America Fiscal Year Ended (\w{3} \d+, \d{4}) "
+        r"(\w{3} \d+, \d{4}).{0,200}?"
+        r"Company-operated coffeehouses \$ ([\d,]+\.\d) \$ ([\d,]+\.\d)",
+        text,
+    )
+    cnt = re.search(
+        r"Total North America ([\d,]+) ([\d,]+) \(([\d,]+)\) \S+ \(?([\d,]+)\)? "
+        r"([\d,]+) International",
+        text,
+    )
+    comp = re.search(
+        r"North America total net revenues for fiscal (\d{4}) increased .{0,120}?"
+        r"([\d.]+)% increase in comparable coffeehouse sales .{0,60}?([\d.]+)% "
+        r"increase in comparable transactions and a ([\d.]+)% increase in average "
+        r"ticket",
+        text,
+    )
     if seg and cnt:
+
         def num(s):
             return float(s.replace(",", ""))
 
         # [D38] The same segment table continues with licensed, other and total net revenues.
         # Reading the total confirms the extracted figure is the company-operated line.
-        tot = re.compile(r" [\d.]+ % [\d.]+ % Licensed coffeehouses ([\d,]+\.\d) [\d,]+\.\d "
-                         r".{0,80}?Total net revenues ([\d,]+\.\d)").match(text, seg.end())
+        tot = re.compile(
+            r" [\d.]+ % [\d.]+ % Licensed coffeehouses ([\d,]+\.\d) [\d,]+\.\d "
+            r".{0,80}?Total net revenues ([\d,]+\.\d)"
+        ).match(text, seg.end())
         revenue = num(seg.group(3)) * 1e6
         start, end = int(num(cnt.group(1))), int(num(cnt.group(5)))
-        out = {"extracted": True, "fiscal_year_end": seg.group(1),
-               "na_company_operated_revenue_usd": revenue,
-               "prior_year_revenue_usd": num(seg.group(4)) * 1e6,
-               "na_company_operated_start": start, "na_company_operated_end": end,
-               "opened": int(num(cnt.group(2))), "closed": int(num(cnt.group(3))),
-               "derived_avg_revenue_per_coffeehouse_usd": revenue / ((start + end) / 2),
-               "derived_revenue_per_year_end_coffeehouse_usd": revenue / end}
+        out = {
+            "extracted": True,
+            "fiscal_year_end": seg.group(1),
+            "na_company_operated_revenue_usd": revenue,
+            "prior_year_revenue_usd": num(seg.group(4)) * 1e6,
+            "na_company_operated_start": start,
+            "na_company_operated_end": end,
+            "opened": int(num(cnt.group(2))),
+            "closed": int(num(cnt.group(3))),
+            "derived_avg_revenue_per_coffeehouse_usd": revenue / ((start + end) / 2),
+            "derived_revenue_per_year_end_coffeehouse_usd": revenue / end,
+        }
         if tot:
             total = num(tot.group(2)) * 1e6
-            out |= {"na_licensed_revenue_usd": num(tot.group(1)) * 1e6,
-                    "na_total_net_revenue_usd": total,
-                    "company_operated_line_confirmed": revenue < total}
+            out |= {
+                "na_licensed_revenue_usd": num(tot.group(1)) * 1e6,
+                "na_total_net_revenue_usd": total,
+                "company_operated_line_confirmed": revenue < total,
+            }
         if comp:
-            out |= {"comparable_sales_pct": float(comp.group(2)),
-                    "comparable_transactions_pct": float(comp.group(3)),
-                    "average_ticket_pct": float(comp.group(4))}
+            out |= {
+                "comparable_sales_pct": float(comp.group(2)),
+                "comparable_transactions_pct": float(comp.group(3)),
+                "average_ticket_pct": float(comp.group(4)),
+            }
     return out
 
 
-def run_feasibility(cfg, con, run_id: str, *, offline: bool = False,
-                    report_path: Path | None = None) -> dict:
+def run_feasibility(
+    cfg, con, run_id: str, *, offline: bool = False, report_path: Path | None = None
+) -> dict:
     n01 = latest_accepted(con, "N01", "inspections")
     counts = latest_accepted(con, "S27", "bp_counts")
     locs = latest_accepted(con, "S27", "ctps_bp_count_locations_pt")
     if None in (n01, counts, locs):
         raise RuntimeError("feasibility needs accepted N01 and S27 inputs")
-    checks = run_sql_file(con, SQL, {"inspections_path": (ROOT / n01["path"]).as_posix(),
-                                     "counts_path": (ROOT / counts["path"]).as_posix(),
-                                     "locations_path": (ROOT / locs["path"]).as_posix()})
+    checks = run_sql_file(
+        con,
+        SQL,
+        {
+            "inspections_path": (ROOT / n01["path"]).as_posix(),
+            "counts_path": (ROOT / counts["path"]).as_posix(),
+            "locations_path": (ROOT / locs["path"]).as_posix(),
+        },
+    )
     thresholds = cfg.setting("label_feasibility")
-    survival = _rows(con, "SELECT coalesce(lead_group, 'All leads') AS grp, * EXCLUDE (lead_group)"
-                          " FROM feas_survival")
+    survival = _rows(
+        con,
+        "SELECT coalesce(lead_group, 'All leads') AS grp, * EXCLUDE (lead_group)"
+        " FROM feas_survival",
+    )
     bounds = _rows(con, "SELECT * FROM feas_history_bounds")[0]
-    by_year = _rows(con, "SELECT lead_group, last_inspection_year, inactive_licenses "
-                         "FROM feas_closures_by_year")
-    issue_waves = _rows(con, "SELECT CAST(first_issued AS DATE) AS issued, COUNT(*) AS licenses "
-                             "FROM feas_license WHERE first_issued IS NOT NULL "
-                             "GROUP BY 1 ORDER BY 2 DESC LIMIT 5")
+    by_year = _rows(
+        con, "SELECT lead_group, last_inspection_year, inactive_licenses FROM feas_closures_by_year"
+    )
+    issue_waves = _rows(
+        con,
+        "SELECT CAST(first_issued AS DATE) AS issued, COUNT(*) AS licenses "
+        "FROM feas_license WHERE first_issued IS NOT NULL "
+        "GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+    )
     no_issue_date = con.execute(
-        "SELECT COUNT(*) FROM feas_license WHERE first_issued IS NULL").fetchone()[0]
-    leads_issued_in_waves = _rows(con, """
+        "SELECT COUNT(*) FROM feas_license WHERE first_issued IS NULL"
+    ).fetchone()[0]
+    leads_issued_in_waves = _rows(
+        con,
+        """
         SELECT coalesce(lead_group, 'All leads') AS grp, COUNT(*) AS licenses
         FROM feas_license_group
         WHERE lead_group IS NOT NULL
           AND CAST(first_issued AS DATE) IN (SELECT CAST(first_issued AS DATE) FROM feas_license
                                              WHERE first_issued IS NOT NULL
                                              GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 5)
-        GROUP BY ROLLUP (lead_group) ORDER BY lead_group NULLS LAST""")
+        GROUP BY ROLLUP (lead_group) ORDER BY lead_group NULLS LAST""",
+    )
     all_leads = next(r for r in survival if r["grp"] == "All leads")
 
     ped_years = _rows(con, "SELECT * FROM feas_counts_by_year")
     base = "town = 'Boston' AND weekday AND covers_7_9 AND count_type = 'P'"
     ped = {
         "boston_all_years": con.execute(
-            f"SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE {base}").fetchone()[0],
+            f"SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE {base}"
+        ).fetchone()[0],
         "boston_excl_2020_2021": con.execute(
             f"SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE {base} "
-            "AND count_year NOT IN (2020, 2021)").fetchone()[0],
+            "AND count_year NOT IN (2020, 2021)"
+        ).fetchone()[0],
         "boston_since_2015": con.execute(
-            f"SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE {base} "
-            "AND count_year >= 2015").fetchone()[0],
+            f"SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE {base} AND count_year >= 2015"
+        ).fetchone()[0],
         "boston_with_coordinates": con.execute(
             f"SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE {base} AND has_location"
         ).fetchone()[0],
         "boston_any_code": con.execute(
             "SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE town = 'Boston' AND weekday "
-            "AND covers_7_9").fetchone()[0],
+            "AND covers_7_9"
+        ).fetchone()[0],
         "boston_and_neighbors": con.execute(
             "SELECT COUNT(DISTINCT bp_loc_id) FROM feas_counts WHERE town IN ("
             + ", ".join(f"'{t}'" for t in NEIGHBORS)
-            + ") AND weekday AND covers_7_9 AND count_type = 'P'").fetchone()[0],
+            + ") AND weekday AND covers_7_9 AND count_type = 'P'"
+        ).fetchone()[0],
         "latest_year": con.execute(
-            f"SELECT MAX(count_year) FROM feas_counts WHERE {base}").fetchone()[0],
+            f"SELECT MAX(count_year) FROM feas_counts WHERE {base}"
+        ).fetchone()[0],
     }
 
     population = {}
@@ -143,7 +200,8 @@ def run_feasibility(cfg, con, run_id: str, *, offline: bool = False,
         population[label] = {
             "rows": row["row_count"] if row else None,
             "concepts": {k: [c for c in v if c in cols] for k, v in CONCEPTS.items()},
-            "restricted_present": [c for c in RESTRICTED if c in cols]}
+            "restricted_present": [c for c in RESTRICTED if c in cols],
+        }
 
     s17 = latest_accepted(con, "S17", "wac_2024")
     lodes_years = json.loads(s17["detail"]).get("years_published", []) if s17 else []
@@ -152,14 +210,23 @@ def run_feasibility(cfg, con, run_id: str, *, offline: bool = False,
     acs_years: list[int] | None = None
     if not offline:
         api = cfg.source("S19").access.model_extra["api"]
-        acs_years = census_api_years(make_session(), api["base"], api["dataset"], "B08301",
-                                     api["available_years_from"], 2024)
-        add_check(con, "S19", "acs5_years_B08301", "available", url=api["base"],
-                  detail={"years": acs_years})
+        acs_years = census_api_years(
+            make_session(), api["base"], api["dataset"], "B08301", api["available_years_from"], 2024
+        )
+        add_check(
+            con,
+            "S19",
+            "acs5_years_B08301",
+            "available",
+            url=api["base"],
+            detail={"years": acs_years},
+        )
     else:  # reuse the last recorded probe
-        row = con.execute("SELECT detail FROM source_check WHERE source_id = 'S19' AND "
-                          "label = 'acs5_years_B08301' "
-                          "ORDER BY checked_utc DESC LIMIT 1").fetchone()
+        row = con.execute(
+            "SELECT detail FROM source_check WHERE source_id = 'S19' AND "
+            "label = 'acs5_years_B08301' "
+            "ORDER BY checked_utc DESC LIMIT 1"
+        ).fetchone()
         acs_years = json.loads(row[0])["years"] if row else None
 
     n06 = latest_accepted(con, "N06", "sbux-20260927")
@@ -167,33 +234,68 @@ def run_feasibility(cfg, con, run_id: str, *, offline: bool = False,
     desk = json.loads((ROOT / "config" / "benchmark_checks.json").read_text(encoding="utf-8"))
 
     rec = {
-        "survival": ("conditional go" if all_leads["closure_candidates"]
-                     >= thresholds["min_closures"] else "no-go"),
-        "foot_traffic": ("go" if ped["boston_all_years"] >= thresholds["min_count_locations"]
-                         else "no-go"),
-        "population": ("go" if all(population[y]["concepts"][k] for y in ("FY21", "FY26")
-                                   for k in CONCEPTS) else "no-go"),
+        "survival": (
+            "conditional go"
+            if all_leads["closure_candidates"] >= thresholds["min_closures"]
+            else "no-go"
+        ),
+        "foot_traffic": (
+            "go" if ped["boston_all_years"] >= thresholds["min_count_locations"] else "no-go"
+        ),
+        "population": (
+            "go"
+            if all(population[y]["concepts"][k] for y in ("FY21", "FY26") for k in CONCEPTS)
+            else "no-go"
+        ),
     }
-    for key, value in (("feas_survival_closure_candidates", all_leads["closure_candidates"]),
-                       ("feas_survival_inactive_licenses", all_leads["inactive"]),
-                       ("feas_ped_boston_locations_all_years", ped["boston_all_years"]),
-                       ("feas_ped_boston_locations_since_2015", ped["boston_since_2015"])):
-        add_metric(con, key, value, run_id=run_id, unit="count", label="observed",
-                   query="sql/01_sources_labels.sql")
+    for key, value in (
+        ("feas_survival_closure_candidates", all_leads["closure_candidates"]),
+        ("feas_survival_inactive_licenses", all_leads["inactive"]),
+        ("feas_ped_boston_locations_all_years", ped["boston_all_years"]),
+        ("feas_ped_boston_locations_since_2015", ped["boston_since_2015"]),
+    ):
+        add_metric(
+            con,
+            key,
+            value,
+            run_id=run_id,
+            unit="count",
+            label="observed",
+            query="sql/01_sources_labels.sql",
+        )
     if bench.get("extracted"):
-        add_metric(con, "bench_sbux_na_rev_per_coffeehouse",
-                   round(bench["derived_avg_revenue_per_coffeehouse_usd"]), run_id=run_id,
-                   unit="USD", label="derived", geography="North America", universe="FY2026",
-                   query="Starbucks FY2026 10-K",
-                   limitation="Derived: NA company-operated revenue / average of opening and "
-                              "closing NA company-operated coffeehouses. Not disclosed directly.")
-    out = {"checks": [(c.name, c.passed) for c in checks], "survival": survival,
-           "bounds": bounds, "by_year": by_year, "issue_waves": issue_waves,
-           "leads_in_waves": leads_issued_in_waves, "no_issue_date": no_issue_date,
-           "ped": ped, "ped_years": ped_years,
-           "population": population, "lodes_years": lodes_years, "gtfs": gtfs,
-           "acs_years": acs_years, "bench": bench, "desk": desk, "rec": rec,
-           "thresholds": thresholds}
+        add_metric(
+            con,
+            "bench_sbux_na_rev_per_coffeehouse",
+            round(bench["derived_avg_revenue_per_coffeehouse_usd"]),
+            run_id=run_id,
+            unit="USD",
+            label="derived",
+            geography="North America",
+            universe="FY2026",
+            query="Starbucks FY2026 10-K",
+            limitation="Derived: NA company-operated revenue / average of opening and "
+            "closing NA company-operated coffeehouses. Not disclosed directly.",
+        )
+    out = {
+        "checks": [(c.name, c.passed) for c in checks],
+        "survival": survival,
+        "bounds": bounds,
+        "by_year": by_year,
+        "issue_waves": issue_waves,
+        "leads_in_waves": leads_issued_in_waves,
+        "no_issue_date": no_issue_date,
+        "ped": ped,
+        "ped_years": ped_years,
+        "population": population,
+        "lodes_years": lodes_years,
+        "gtfs": gtfs,
+        "acs_years": acs_years,
+        "bench": bench,
+        "desk": desk,
+        "rec": rec,
+        "thresholds": thresholds,
+    }
     write_report(out, report_path or ROOT / "reports" / "01_ml_feasibility.md", run_id)
     return out
 
@@ -237,8 +339,10 @@ def write_report(f: dict, path: Path, run_id: str) -> None:
     for grp in ("Dunkin", "Starbucks", "Other coffee-first lead", "All leads"):
         r = surv.get(grp)
         if r:
-            lines.append(f"| {grp} | {r['licenses']:,} | {r['active']:,} | {r['inactive']:,} | "
-                         f"{r['closure_candidates']:,} |")
+            lines.append(
+                f"| {grp} | {r['licenses']:,} | {r['active']:,} | {r['inactive']:,} | "
+                f"{r['closure_candidates']:,} |"
+            )
     lines += [
         "",
         "\\* An inactive license with no active license of the same group at the same address "
@@ -251,7 +355,8 @@ def write_report(f: dict, path: Path, run_id: str) -> None:
     groups: dict[str, list[str]] = {}
     for r in f["by_year"]:
         groups.setdefault(r["lead_group"], []).append(
-            f"{r['last_inspection_year']}: {r['inactive_licenses']}")
+            f"{r['last_inspection_year']}: {r['inactive_licenses']}"
+        )
     lines += [f"- {g}: " + ", ".join(v) for g, v in groups.items()]
     waves = ", ".join(f"{w['issued']} ({w['licenses']:,})" for w in f["issue_waves"])
     in_waves = {r["grp"]: r["licenses"] for r in f["leads_in_waves"]}
@@ -283,8 +388,10 @@ def write_report(f: dict, path: Path, run_id: str) -> None:
         "| ---: | ---: | ---: | ---: |",
     ]
     for r in f["ped_years"]:
-        lines.append(f"| {r['count_year']} | {r['p_locations']} | {r['any_type_locations']} | "
-                     f"{r['p_sessions']} |")
+        lines.append(
+            f"| {r['count_year']} | {r['p_locations']} | {r['any_type_locations']} | "
+            f"{r['p_sessions']} |"
+        )
     lines += [
         "",
         f"- Distinct Boston locations, all years: **{ped['boston_all_years']}** "
@@ -306,8 +413,10 @@ def write_report(f: dict, path: Path, run_id: str) -> None:
         "| --- | --- | --- | --- |",
     ]
     for concept in CONCEPTS:
-        cells = [", ".join(f["population"][y]["concepts"][concept]) or "**missing**"
-                 for y in ("FY21", "FY26", "FY11")]
+        cells = [
+            ", ".join(f["population"][y]["concepts"][concept]) or "**missing**"
+            for y in ("FY21", "FY26", "FY11")
+        ]
         lines.append(f"| {concept} | " + " | ".join(cells) + " |")
     rows = " / ".join(f"{y} {f['population'][y]['rows']:,}" for y in ("FY21", "FY26", "FY11"))
     lines += [
@@ -354,18 +463,27 @@ def write_report(f: dict, path: Path, run_id: str) -> None:
                 f"“Company-operated coffeehouses” line, {share:.1%}"
                 f" of the ${bench['na_total_net_revenue_usd'] / 1e6:,.1f} million North America "
                 "total net revenues (licensed coffeehouses "
-                f"${bench['na_licensed_revenue_usd'] / 1e6:,.1f} million), not the segment total.")
+                f"${bench['na_licensed_revenue_usd'] / 1e6:,.1f} million), not the segment total."
+            )
         if "comparable_sales_pct" in bench:
-            lines.append("- North America comparable coffeehouse sales "
-                         f"+{bench['comparable_sales_pct']}"
-                         f"% (transactions +{bench['comparable_transactions_pct']}%, average "
-                         f"ticket +{bench['average_ticket_pct']}%).")
+            lines.append(
+                "- North America comparable coffeehouse sales "
+                f"+{bench['comparable_sales_pct']}"
+                f"% (transactions +{bench['comparable_transactions_pct']}%, average "
+                f"ticket +{bench['average_ticket_pct']}%)."
+            )
     else:
         lines.append("- N06: the figures could not be extracted automatically; read manually.")
     for d in f["desk"]["checks"]:
-        lines += [f"- **{d['source_id']}** ({d['date']}, {d['evidence']}): {d['finding']} "
-                  f"Status: {d['status']}. Next: {d['next_step']}"]
-    lines += ["", "## Reconciliation checks (sql/01_sources_labels.sql)", "",
-              *[f"- {n}: {'passed' if ok else 'FAILED'}" for n, ok in f["checks"]]]
+        lines += [
+            f"- **{d['source_id']}** ({d['date']}, {d['evidence']}): {d['finding']} "
+            f"Status: {d['status']}. Next: {d['next_step']}"
+        ]
+    lines += [
+        "",
+        "## Reconciliation checks (sql/01_sources_labels.sql)",
+        "",
+        *[f"- {n}: {'passed' if ok else 'FAILED'}" for n, ok in f["checks"]],
+    ]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

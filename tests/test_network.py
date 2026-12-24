@@ -32,8 +32,11 @@ def test_ckan_resolves_license_resource(session, cfg):
 
 def test_arcgis_neighborhoods_count(session, cfg):
     layer = cfg.source("S09").access.model_extra["layers"][0]
-    body = adapters.arcgis_json(session, layer["url"] + "/query",
-                                params={"where": "1=1", "returnCountOnly": "true", "f": "json"})
+    body = adapters.arcgis_json(
+        session,
+        layer["url"] + "/query",
+        params={"where": "1=1", "returnCountOnly": "true", "f": "json"},
+    )
     assert body["count"] == 26
 
 

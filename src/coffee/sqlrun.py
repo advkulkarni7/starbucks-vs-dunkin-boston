@@ -35,8 +35,12 @@ def render(sql: str, params: dict) -> str:
 
 
 def statements(sql: str) -> list[str]:
-    return [s for s in re.split(r";[ \t]*(?:\r?\n|$)", sql) if s.strip() and
-            any(ln.strip() and not ln.strip().startswith("--") for ln in s.splitlines())]
+    return [
+        s
+        for s in re.split(r";[ \t]*(?:\r?\n|$)", sql)
+        if s.strip()
+        and any(ln.strip() and not ln.strip().startswith("--") for ln in s.splitlines())
+    ]
 
 
 def run_sql_file(con, path: Path, params: dict) -> list[CheckResult]:

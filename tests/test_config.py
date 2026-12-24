@@ -60,11 +60,21 @@ def test_playbook_core_sources_are_core(cfg):
 
 
 def test_appendix_settings_present(cfg):
-    for name in ("robust_label", "shortlist_rule", "earlier_opening_window",
-                 "foot_traffic_station_feature", "foot_traffic_count_years", "tie_band_s"):
+    for name in (
+        "robust_label",
+        "shortlist_rule",
+        "earlier_opening_window",
+        "foot_traffic_station_feature",
+        "foot_traffic_count_years",
+        "tie_band_s",
+    ):
         assert name in cfg.settings
     assert cfg.setting("robust_label") == {
-        "top_k": 3, "min_runs": 63, "of_runs": 90, "per_resident_baseline": True}
+        "top_k": 3,
+        "min_runs": 63,
+        "of_runs": 90,
+        "per_resident_baseline": True,
+    }
     assert cfg.setting("walking_speed_m_per_min")["base"] == 80
 
 
@@ -78,8 +88,13 @@ def test_controls(cfg):
 
 def test_five_forms(cfg):
     forms = {k for k, v in cfg.forms.items() if not isinstance(v, str)}
-    assert forms == {"outlet_review", "posted_hours", "field_observation", "price_check",
-                     "site_review"}
+    assert forms == {
+        "outlet_review",
+        "posted_hours",
+        "field_observation",
+        "price_check",
+        "site_review",
+    }
 
 
 def test_fixture_totals(cfg):

@@ -10,10 +10,21 @@ def test_matrix_rows_and_statuses(tmp_path):
     cfg = load_config()
     con = connect(":memory:")
     ensure_tables(con)
-    add_manifest_row(con, {"run_id": "r1", "source_id": "S10", "label": "blocks",
-                           "fetched_utc": "2026-12-24T01:40:00Z", "method": "http", "path": "p",
-                           "sha256": "x", "bytes": 1, "status": "accepted",
-                           "source_date": "Tue, 24 Jan 2023 07:42:04 GMT"})
+    add_manifest_row(
+        con,
+        {
+            "run_id": "r1",
+            "source_id": "S10",
+            "label": "blocks",
+            "fetched_utc": "2026-12-24T01:40:00Z",
+            "method": "http",
+            "path": "p",
+            "sha256": "x",
+            "bytes": 1,
+            "status": "accepted",
+            "source_date": "Tue, 24 Jan 2023 07:42:04 GMT",
+        },
+    )
     add_check(con, "N09", "rel", "available", last_modified="Mon, 08 Feb 2021")
     add_check(con, "S03", "manual", "manual-pending")
     rows = {r["id"]: r for r in build_matrix(cfg, con)}

@@ -21,8 +21,8 @@ from coffee import USER_AGENT
 CHUNK = 1 << 20
 # An XML declaration and comments may precede <html> (SEC inline-XBRL filings do this).
 HTML_RE = re.compile(
-    rb"^\s*(?:<\?xml[^>]*>\s*)?(?:<!--.*?-->\s*)*(<!doctype\s+html|<html|<head|<body)",
-    re.I | re.S)
+    rb"^\s*(?:<\?xml[^>]*>\s*)?(?:<!--.*?-->\s*)*(<!doctype\s+html|<html|<head|<body)", re.I | re.S
+)
 
 
 class RejectedDownload(Exception):
@@ -49,21 +49,27 @@ class Fetched:
 def make_session(retries: int = 3) -> requests.Session:
     session = requests.Session()
     session.headers["User-Agent"] = USER_AGENT
-    retry = Retry(total=retries, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504),
-                  allowed_methods=("GET", "HEAD", "POST"))
+    retry = Retry(
+        total=retries,
+        backoff_factor=2,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET", "HEAD", "POST"),
+    )
     for prefix in ("https://", "http://"):
         session.mount(prefix, HTTPAdapter(max_retries=retry))
     return session
 
 
-def stream_to(session, url: str, dest: Path, *, method: str = "GET", params=None, data=None,
-              timeout=(30, 600)) -> Fetched:
+def stream_to(
+    session, url: str, dest: Path, *, method: str = "GET", params=None, data=None, timeout=(30, 600)
+) -> Fetched:
     """Stream a response body to ``dest`` (via a .part file), hashing as it goes."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")
     digest, size = hashlib.sha256(), 0
-    with session.request(method, url, params=params, data=data, stream=True,
-                         timeout=timeout) as resp:
+    with session.request(
+        method, url, params=params, data=data, stream=True, timeout=timeout
+    ) as resp:
         resp.raise_for_status()
         expected = resp.headers.get("Content-Length")
         encoded = resp.headers.get("Content-Encoding")
@@ -76,9 +82,16 @@ def stream_to(session, url: str, dest: Path, *, method: str = "GET", params=None
         if expected and not encoded and int(expected) != size:
             tmp.unlink(missing_ok=True)
             raise RejectedDownload(f"truncated body: {size} of {expected} bytes from {url}")
-        fetched = Fetched(url, resp.url, dest, digest.hexdigest(), size,
-                          resp.headers.get("Content-Type"), resp.headers.get("Last-Modified"),
-                          resp.headers.get("ETag"))
+        fetched = Fetched(
+            url,
+            resp.url,
+            dest,
+            digest.hexdigest(),
+            size,
+            resp.headers.get("Content-Type"),
+            resp.headers.get("Last-Modified"),
+            resp.headers.get("ETag"),
+        )
     os.replace(tmp, dest)
     return fetched
 
@@ -126,9 +139,17 @@ def sniff(path: Path) -> str:
     return "text"
 
 
-EXPECT_TO_KIND = {"zip": {"zip"}, "xlsx": {"zip"}, "gzip": {"gzip"}, "parquet": {"parquet"},
-                  "pbf": {"pbf"}, "json": {"json"}, "csv": {"text"}, "html": {"html"},
-                  "txt": {"text"}}
+EXPECT_TO_KIND = {
+    "zip": {"zip"},
+    "xlsx": {"zip"},
+    "gzip": {"gzip"},
+    "parquet": {"parquet"},
+    "pbf": {"pbf"},
+    "json": {"json"},
+    "csv": {"text"},
+    "html": {"html"},
+    "txt": {"text"},
+}
 
 
 def check_expected(path: Path, expect: str, content_type: str | None = None) -> str:
@@ -140,11 +161,13 @@ def check_expected(path: Path, expect: str, content_type: str | None = None) -> 
     if kind not in allowed:
         hint = " (looks like a web challenge or error page)" if kind == "html" else ""
         raise RejectedDownload(
-            f"expected {expect}, got {kind}{hint}; content-type {content_type}", path)
+            f"expected {expect}, got {kind}{hint}; content-type {content_type}", path
+        )
     if expect == "csv":
         with open(path, "rb") as fh:
             first = fh.readline(65536).decode("utf-8", errors="replace")
         if "," not in first and "\t" not in first and ";" not in first:
-            raise RejectedDownload(f"expected csv, first line has no delimiter: {first[:80]!r}",
-                                   path)
+            raise RejectedDownload(
+                f"expected csv, first line has no delimiter: {first[:80]!r}", path
+            )
     return kind

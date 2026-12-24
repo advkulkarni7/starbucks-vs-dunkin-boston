@@ -55,7 +55,8 @@ def _accepted_rows(con, source_id: str) -> list[dict]:
     cur = con.execute(
         "SELECT * FROM source_manifest WHERE source_id = ? AND status = 'accepted' "
         "QUALIFY ROW_NUMBER() OVER (PARTITION BY label ORDER BY fetched_utc DESC) = 1",
-        [source_id])
+        [source_id],
+    )
     cols = [d[0] for d in cur.description]
     return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
 
@@ -79,17 +80,27 @@ def _reusable(session, src, rows: list[dict], today: str, offline: bool) -> bool
     if method == "ckan":
         by_res = {r["resource"]: r for r in rows}
         for res in src.access.model_extra["resources"]:
-            meta = adapters.ckan_resource(session, src.access.model_extra["base"],
-                                          res["resource_id"])
+            meta = adapters.ckan_resource(
+                session, src.access.model_extra["base"], res["resource_id"]
+            )
             row = by_res.get(res["resource_id"])
-            if row is None or (meta.get("last_modified") or meta.get("metadata_modified")) \
-                    != row["source_date"]:
+            if (
+                row is None
+                or (meta.get("last_modified") or meta.get("metadata_modified"))
+                != row["source_date"]
+            ):
                 return False
         return True
     if method in ("http", "lodes"):
         extra = src.access.model_extra
-        specs = extra["files"] if method == "http" else [
-            {"url": extra["base"] + extra["file_pattern"].format(year=y)} for y in extra["years"]]
+        specs = (
+            extra["files"]
+            if method == "http"
+            else [
+                {"url": extra["base"] + extra["file_pattern"].format(year=y)}
+                for y in extra["years"]
+            ]
+        )
         by_url = {r["resource"]: r for r in rows}
         for spec in specs:
             row = by_url.get(spec["url"])
@@ -98,7 +109,8 @@ def _reusable(session, src, rows: list[dict], today: str, offline: bool) -> bool
             head = session.head(spec["url"], allow_redirects=True, timeout=60)
             size = head.headers.get("Content-Length")
             if head.headers.get("Last-Modified") != row["source_date"] or (
-                    size and int(size) != row["bytes"]):
+                size and int(size) != row["bytes"]
+            ):
                 return False
         return True
     return False
@@ -110,13 +122,25 @@ def _record_item(con, src, item: adapters.Item, run_id: str, interim: Path) -> d
         info = describe(item.fetched.path, item.kind, interim / src.id / item.label)
     detail = dict(item.detail or {}) | (info.get("detail") or {})
     row = {
-        "run_id": run_id, "source_id": src.id, "label": item.label, "release": item.release,
-        "source_date": item.source_date, "fetched_utc": now_utc(), "url": item.fetched.final_url,
-        "resource": item.resource, "method": item.method, "path": rel(item.fetched.path),
-        "sha256": item.fetched.sha256, "bytes": item.fetched.bytes,
-        "row_count": info["rows"], "schema": json.dumps(info["schema"]) if info["schema"] else None,
-        "schema_signature": signature(info["schema"]), "detail": json.dumps(detail, default=str),
-        "license_note": src.license_note, "status": "accepted", "note": item.note,
+        "run_id": run_id,
+        "source_id": src.id,
+        "label": item.label,
+        "release": item.release,
+        "source_date": item.source_date,
+        "fetched_utc": now_utc(),
+        "url": item.fetched.final_url,
+        "resource": item.resource,
+        "method": item.method,
+        "path": rel(item.fetched.path),
+        "sha256": item.fetched.sha256,
+        "bytes": item.fetched.bytes,
+        "row_count": info["rows"],
+        "schema": json.dumps(info["schema"]) if info["schema"] else None,
+        "schema_signature": signature(info["schema"]),
+        "detail": json.dumps(detail, default=str),
+        "license_note": src.license_note,
+        "status": "accepted",
+        "note": item.note,
     }
     add_manifest_row(con, row)
     return row
@@ -138,38 +162,66 @@ def _check_http(con, session, src) -> str:
             head = session.head(spec["url"], allow_redirects=True, timeout=60)
             ok = head.status_code == 200
             size = head.headers.get("Content-Length")
-            add_check(con, src.id, spec["name"], "available" if ok else "unavailable",
-                      url=spec["url"], http_status=head.status_code,
-                      size=int(size) if size else None,
-                      last_modified=head.headers.get("Last-Modified"))
+            add_check(
+                con,
+                src.id,
+                spec["name"],
+                "available" if ok else "unavailable",
+                url=spec["url"],
+                http_status=head.status_code,
+                size=int(size) if size else None,
+                last_modified=head.headers.get("Last-Modified"),
+            )
             status = status if ok else "unavailable"
         except Exception as exc:  # network failure is recorded, not fatal
-            add_check(con, src.id, spec["name"], "error", url=spec["url"],
-                      detail={"error": repr(exc)})
+            add_check(
+                con, src.id, spec["name"], "error", url=spec["url"], detail={"error": repr(exc)}
+            )
             status = "error"
     return status
 
 
 def _register_manual(con, src, path: Path, run_id: str, raw_root: Path, interim: Path) -> dict:
-    expect = {".csv": "csv", ".zip": "zip", ".gz": "gzip", ".json": "json", ".pbf": "pbf",
-              ".parquet": "parquet", ".xlsx": "xlsx"}.get(path.suffix.lower(), "csv")
+    expect = {
+        ".csv": "csv",
+        ".zip": "zip",
+        ".gz": "gzip",
+        ".json": "json",
+        ".pbf": "pbf",
+        ".parquet": "parquet",
+        ".xlsx": "xlsx",
+    }.get(path.suffix.lower(), "csv")
     target = raw_root / src.id / run_id / f"manual_{path.name}"
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(path, target)
     kind = check_expected(target, expect)
     from coffee.acquire.http import Fetched
-    item = adapters.Item(label=f"manual_{path.stem}", expect=expect, kind=kind, method="manual",
-                         fetched=Fetched(str(path), str(path), target, sha256_file(target),
-                                         target.stat().st_size),
-                         note="manually downloaded official file")
+
+    item = adapters.Item(
+        label=f"manual_{path.stem}",
+        expect=expect,
+        kind=kind,
+        method="manual",
+        fetched=Fetched(str(path), str(path), target, sha256_file(target), target.stat().st_size),
+        note="manually downloaded official file",
+    )
     return _record_item(con, src, item, run_id, interim)
 
 
-def run_acquire(cfg, con, *, run_id: str, ids: list[str] | None = None, offline: bool = False,
-                manual: dict[str, Path] | None = None, session=None,
-                raw_root: Path | None = None, interim_root: Path | None = None,
-                manifest_csv: Path | None = None,
-                log: Callable[[str], None] = print) -> dict[str, str]:
+def run_acquire(
+    cfg,
+    con,
+    *,
+    run_id: str,
+    ids: list[str] | None = None,
+    offline: bool = False,
+    manual: dict[str, Path] | None = None,
+    session=None,
+    raw_root: Path | None = None,
+    interim_root: Path | None = None,
+    manifest_csv: Path | None = None,
+    log: Callable[[str], None] = print,
+) -> dict[str, str]:
     """Run Phase 1 actions for the selected sources; return {source_id: outcome}."""
     ensure_tables(con)
     session = session or make_session()
@@ -188,40 +240,58 @@ def run_acquire(cfg, con, *, run_id: str, ids: list[str] | None = None, offline:
                 outcomes[src.id] = "manual file registered"
             elif method == "manual":
                 extra = src.access.model_extra
-                add_check(con, src.id, "manual", "manual-pending", url=extra.get("url"),
-                          detail={"instructions": extra.get("instructions")})
+                add_check(
+                    con,
+                    src.id,
+                    "manual",
+                    "manual-pending",
+                    url=extra.get("url"),
+                    detail={"instructions": extra.get("instructions")},
+                )
                 outcomes[src.id] = "manual check pending"
             elif src.phase1 == "check":
-                outcomes[src.id] = "checked: " + ("skipped (offline)" if offline
-                                                  else _check_http(con, session, src))
+                outcomes[src.id] = "checked: " + (
+                    "skipped (offline)" if offline else _check_http(con, session, src)
+                )
             else:
                 rows = _accepted_rows(con, src.id)
                 if _reusable(session, src, rows, today, offline):
                     outcomes[src.id] = f"reused ({len(rows)} file(s))"
                 elif offline:
-                    add_exception(con, src.id, "error", "offline run: no accepted input",
-                                  source=src.id)
+                    add_exception(
+                        con, src.id, "error", "offline run: no accepted input", source=src.id
+                    )
                     outcomes[src.id] = "missing (offline)"
                 else:
                     dest = raw_root / src.id / run_id
                     if method == "overture":
                         boundary = latest_accepted(
-                            con, src.access.model_extra["boundary_source"], "water_included")
+                            con, src.access.model_extra["boundary_source"], "water_included"
+                        )
                         if boundary is None:
                             raise RejectedDownload("Overture clip needs an accepted S08 boundary")
-                        items = fetch_overture(session, src.access.model_extra, dest,
-                                               ROOT / boundary["path"])
+                        items = fetch_overture(
+                            session, src.access.model_extra, dest, ROOT / boundary["path"]
+                        )
                     else:
                         items = ADAPTERS[method](session, src.access.model_extra, dest)
                     for item in items:
                         row = _record_item(con, src, item, run_id, interim)
-                        log(f"  {src.id} {item.label}: {row['bytes']:,} bytes, "
-                            f"rows {row['row_count']}")
+                        log(
+                            f"  {src.id} {item.label}: {row['bytes']:,} bytes, "
+                            f"rows {row['row_count']}"
+                        )
                     outcomes[src.id] = f"downloaded ({len(items)} file(s))"
         except RejectedDownload as exc:
             moved = _quarantine(exc.path, raw_root, src.id, run_id)
-            add_exception(con, src.id, "error", exc.reason, source=src.id,
-                          resolution=f"quarantined at {rel(moved)}" if moved else None)
+            add_exception(
+                con,
+                src.id,
+                "error",
+                exc.reason,
+                source=src.id,
+                resolution=f"quarantined at {rel(moved)}" if moved else None,
+            )
             outcomes[src.id] = f"rejected: {exc.reason}"
         except Exception as exc:
             add_exception(con, src.id, "error", f"{type(exc).__name__}: {exc}", source=src.id)

@@ -51,8 +51,10 @@ def run(args) -> int:
     steps = parse_steps(args.steps)
     cfg = load_config(config_path)
     run_id = new_run_id()
-    print(f"audit {run_id}: config {config_path} (version {cfg.version}, "
-          f"{len(cfg.sources)} sources); steps {', '.join(steps)}")
+    print(
+        f"audit {run_id}: config {config_path} (version {cfg.version}, "
+        f"{len(cfg.sources)} sources); steps {', '.join(steps)}"
+    )
     con = connect(ROOT / cfg.project["database"])
     ensure_tables(con)
     status = 0
@@ -61,8 +63,14 @@ def run(args) -> int:
             from coffee.acquire import run_acquire
 
             ids = [s.strip() for s in args.sources.split(",")] if args.sources else None
-            outcomes = run_acquire(cfg, con, run_id=run_id, ids=ids, offline=args.offline,
-                                   manual=parse_manual(args.manual_file))
+            outcomes = run_acquire(
+                cfg,
+                con,
+                run_id=run_id,
+                ids=ids,
+                offline=args.offline,
+                manual=parse_manual(args.manual_file),
+            )
             write_run_log(run_id, "acquire", {"run_id": run_id, "outcomes": outcomes})
             if any(v.startswith(("rejected", "error", "missing")) for v in outcomes.values()):
                 status = 3
@@ -71,48 +79,78 @@ def run(args) -> int:
 
             result = run_license_audit(cfg, con, run_id, offline=args.offline)
             failed = [n for n, ok in result["checks"] if not ok]
-            print(f"license audit: {result['summary']['Dunkin']['matched_rows']} Dunkin', "
-                  f"{result['summary']['Starbucks']['matched_rows']} Starbucks, "
-                  f"{result['summary']['Both']['missing_both']} missing both coordinates; "
-                  f"checks failed: {failed or 'none'} -> reports/01_license_audit.md")
-            write_run_log(run_id, "license", {
-                "run_id": run_id, "checks": result["checks"],
-                "summary": result["summary"], "rows": result["rows"]})
+            print(
+                f"license audit: {result['summary']['Dunkin']['matched_rows']} Dunkin', "
+                f"{result['summary']['Starbucks']['matched_rows']} Starbucks, "
+                f"{result['summary']['Both']['missing_both']} missing both coordinates; "
+                f"checks failed: {failed or 'none'} -> reports/01_license_audit.md"
+            )
+            write_run_log(
+                run_id,
+                "license",
+                {
+                    "run_id": run_id,
+                    "checks": result["checks"],
+                    "summary": result["summary"],
+                    "rows": result["rows"],
+                },
+            )
             status = status or (4 if failed else 0)
         elif step == "controls":
             from coffee.controls import run_controls
 
             result = run_controls(cfg, con, run_id)
             failed = [n for n, ok in result["checks"] if not ok]
-            print(f"controls: Boston POP20 {result['residents']['pop20']:,} "
-                  f"(control {result['residents']['control_pop20']:,}); MA jobs "
-                  f"{result['jobs']['ma_total']:,}, Boston origin jobs "
-                  f"{result['origin_total']['jobs']:,} in {result['origin_total']['blocks']:,} "
-                  f"blocks; checks failed: {failed or 'none'} -> reports/01_controls.md")
-            write_run_log(run_id, "controls", {"run_id": run_id, "checks": result["checks"],
-                                               "residents": result["residents"],
-                                               "jobs": result["jobs"],
-                                               "origins": result["origin_total"]})
+            print(
+                f"controls: Boston POP20 {result['residents']['pop20']:,} "
+                f"(control {result['residents']['control_pop20']:,}); MA jobs "
+                f"{result['jobs']['ma_total']:,}, Boston origin jobs "
+                f"{result['origin_total']['jobs']:,} in {result['origin_total']['blocks']:,} "
+                f"blocks; checks failed: {failed or 'none'} -> reports/01_controls.md"
+            )
+            write_run_log(
+                run_id,
+                "controls",
+                {
+                    "run_id": run_id,
+                    "checks": result["checks"],
+                    "residents": result["residents"],
+                    "jobs": result["jobs"],
+                    "origins": result["origin_total"],
+                },
+            )
             status = status or (4 if failed else 0)
         elif step == "feasibility":
             from coffee.feasibility import run_feasibility
 
             result = run_feasibility(cfg, con, run_id, offline=args.offline)
             failed = [n for n, ok in result["checks"] if not ok]
-            print(f"feasibility: survival {result['rec']['survival']}, foot traffic "
-                  f"{result['rec']['foot_traffic']}, population {result['rec']['population']}; "
-                  f"checks failed: {failed or 'none'} -> reports/01_ml_feasibility.md")
-            write_run_log(run_id, "feasibility", {"run_id": run_id, "rec": result["rec"],
-                                                  "ped": result["ped"], "checks": result["checks"],
-                                                  "survival": result["survival"]})
+            print(
+                f"feasibility: survival {result['rec']['survival']}, foot traffic "
+                f"{result['rec']['foot_traffic']}, population {result['rec']['population']}; "
+                f"checks failed: {failed or 'none'} -> reports/01_ml_feasibility.md"
+            )
+            write_run_log(
+                run_id,
+                "feasibility",
+                {
+                    "run_id": run_id,
+                    "rec": result["rec"],
+                    "ped": result["ped"],
+                    "checks": result["checks"],
+                    "survival": result["survival"],
+                },
+            )
             status = status or (4 if failed else 0)
         elif step == "vintage":
             from coffee.vintage import run_vintage
 
             rows = run_vintage(cfg, con, run_id)
             loaded = sum(r["status"].startswith("loaded") for r in rows)
-            print(f"vintage matrix: {len(rows)} sources, {loaded} loaded "
-                  "-> reports/01_vintage_matrix.md")
+            print(
+                f"vintage matrix: {len(rows)} sources, {loaded} loaded "
+                "-> reports/01_vintage_matrix.md"
+            )
         else:
             print(f"step '{step}' is not built yet in this task.")
     con.close()

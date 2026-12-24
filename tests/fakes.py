@@ -8,8 +8,14 @@ import requests
 
 
 class FakeResponse:
-    def __init__(self, body=b"", status: int = 200, headers: dict | None = None,
-                 url: str = "", set_length: bool = True):
+    def __init__(
+        self,
+        body=b"",
+        status: int = 200,
+        headers: dict | None = None,
+        url: str = "",
+        set_length: bool = True,
+    ):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
             headers = {"Content-Type": "application/json", **(headers or {})}
@@ -31,7 +37,7 @@ class FakeResponse:
 
     def iter_content(self, size):
         for i in range(0, len(self.content), size):
-            yield self.content[i:i + size]
+            yield self.content[i : i + size]
 
     def raise_for_status(self):
         if self.status_code >= 400:

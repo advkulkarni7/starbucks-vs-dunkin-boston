@@ -29,10 +29,19 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
         raise RuntimeError(f"controls need accepted inputs for {missing}; run acquire first")
     blocks_src = f"/vsizip/{(ROOT / s10['path']).as_posix()}/CENSUS2020BLOCKS_POLY.shp"
     control = cfg.controls["resident_control"]["boston_pop20"]
-    checks = run_sql_file(con, SQL, {
-        "blocks_src": blocks_src, "xwalk_path": (ROOT / s18["path"]).as_posix(),
-        "wac_path": (ROOT / s17["path"]).as_posix(), "wac_year": 2024,
-        "boston_town": BOSTON_TOWN, "boston_mcd": BOSTON_MCD, "boston_pop_control": control})
+    checks = run_sql_file(
+        con,
+        SQL,
+        {
+            "blocks_src": blocks_src,
+            "xwalk_path": (ROOT / s18["path"]).as_posix(),
+            "wac_path": (ROOT / s17["path"]).as_posix(),
+            "wac_year": 2024,
+            "boston_town": BOSTON_TOWN,
+            "boston_mcd": BOSTON_MCD,
+            "boston_pop_control": control,
+        },
+    )
     res = _one(con, "SELECT * FROM control_residents")
     jobs = _one(con, "SELECT * FROM control_jobs")
     # SUM(pop20) stays NULL for blocks absent from the MassGIS layer: not observed, not zero.
@@ -41,19 +50,27 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
         "ELSE 'LODES subdivision only' END, "
         "COUNT(*), SUM(pop20), SUM(jobs), "
         "SUM(CASE WHEN NOT in_s10 THEN 1 ELSE 0 END) "
-        "FROM control_boston_assignment GROUP BY 1 ORDER BY 1").fetchall()
+        "FROM control_boston_assignment GROUP BY 1 ORDER BY 1"
+    ).fetchall()
     origins = con.execute(
         "SELECT point_source, COUNT(*), SUM(pop20), SUM(jobs), COUNT(*) FILTER (WHERE jobs > 0) "
-        "FROM origin_block_point GROUP BY 1 ORDER BY 1").fetchall()
-    origin_total = _one(con, "SELECT COUNT(*) AS blocks, SUM(pop20) AS pop20, SUM(jobs) AS jobs, "
-                             "COUNT(*) FILTER (WHERE NOT in_s10) AS xwalk_only_blocks, "
-                             "SUM(jobs) FILTER (WHERE NOT in_s10) AS xwalk_only_jobs "
-                             "FROM origin_block_point")
+        "FROM origin_block_point GROUP BY 1 ORDER BY 1"
+    ).fetchall()
+    origin_total = _one(
+        con,
+        "SELECT COUNT(*) AS blocks, SUM(pop20) AS pop20, SUM(jobs) AS jobs, "
+        "COUNT(*) FILTER (WHERE NOT in_s10) AS xwalk_only_blocks, "
+        "SUM(jobs) FILTER (WHERE NOT in_s10) AS xwalk_only_jobs "
+        "FROM origin_block_point",
+    )
     xwalk_job_blocks = con.execute(
         "SELECT geoid20, jobs, lat, lon FROM origin_block_point WHERE NOT in_s10 AND jobs > 0 "
-        "ORDER BY jobs DESC, geoid20").fetchall()
+        "ORDER BY jobs DESC, geoid20"
+    ).fetchall()
     # How closely the crosswalk's point matches the MassGIS internal point where both exist.
-    agreement = _one(con, """
+    agreement = _one(
+        con,
+        """
         WITH d AS (
             SELECT ST_Distance(o.geom, ST_Transform(ST_Point(x.lon, x.lat), 'EPSG:4269',
                                                     'EPSG:26986')) AS m
@@ -61,7 +78,8 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
         SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE m <= 1) AS within_1m,
                COUNT(*) FILTER (WHERE m <= 50) AS within_50m,
                quantile_cont(m, 0.5) AS median_m, quantile_cont(m, 0.95) AS p95_m,
-               MAX(m) AS max_m FROM d""")
+               MAX(m) AS max_m FROM d""",
+    )
     in_boundary = None
     s08 = latest_accepted(con, "S08", "water_included")
     if s08:
@@ -70,23 +88,39 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
             "WITH b AS (SELECT ST_Transform(ST_Union_Agg(geom), 'EPSG:4326', 'EPSG:26986') AS g "
             f"FROM ST_Read('{boundary}')) "
             "SELECT o.point_source, COUNT(*) FILTER (WHERE ST_Intersects(b.g, o.geom)), COUNT(*) "
-            "FROM origin_block_point o, b GROUP BY 1 ORDER BY 1").fetchall()
+            "FROM origin_block_point o, b GROUP BY 1 ORDER BY 1"
+        ).fetchall()
     statewide = _one(con, "SELECT COUNT(*) AS blocks, SUM(pop20) AS pop20 FROM stg_block2020")
     xwalk_blocks = con.execute("SELECT COUNT(*) FROM stg_lodes_xwalk").fetchone()[0]
     wac_schema = json.loads(s17["schema"]) if s17["schema"] else []
-    n09 = con.execute("SELECT label, status, bytes, last_modified FROM source_check "
-                      "WHERE source_id = 'N09' ORDER BY checked_utc DESC LIMIT 2").fetchall()
+    n09 = con.execute(
+        "SELECT label, status, bytes, last_modified FROM source_check "
+        "WHERE source_id = 'N09' ORDER BY checked_utc DESC LIMIT 2"
+    ).fetchall()
 
     if res["pop20"] != control:
-        add_exception(con, "S10", "error",
-                      f"Boston POP20 {res['pop20']} differs from control {control}", source="S10")
+        add_exception(
+            con,
+            "S10",
+            "error",
+            f"Boston POP20 {res['pop20']} differs from control {control}",
+            source="S10",
+        )
     for name, ok in ((c.name, c.passed) for c in checks):
         if not ok:
             add_exception(con, "controls", "error", f"check {name} failed", source="S10/S17/S18")
 
     def metric(mid, value, unit, universe, limitation=None):
-        add_metric(con, mid, value, run_id=run_id, unit=unit, universe=universe,
-                   query="sql/04_origins.sql", limitation=limitation)
+        add_metric(
+            con,
+            mid,
+            value,
+            run_id=run_id,
+            unit=unit,
+            universe=universe,
+            query="sql/04_origins.sql",
+            limitation=limitation,
+        )
 
     metric("res_boston_pop20", res["pop20"], "people", "2020 Census blocks, MassGIS TOWN")
     metric("res_boston_blocks", res["blocks"], "blocks", "2020 Census blocks, MassGIS TOWN")
@@ -95,22 +129,52 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
     lim = "LODES primary jobs (JT01) by workplace block; not daily physical attendance."
     metric("jobs_ma_total_2024", jobs["ma_total"], "jobs", "LODES8.5 WAC 2024 JT01", lim)
     metric("jobs_boston_2024", jobs["boston_s10"], "jobs", "Boston = MassGIS TOWN", lim)
-    metric("jobs_boston_xwalk_2024", jobs["boston_xwalk"], "jobs",
-           "Boston = LODES county subdivision", lim)
-    metric("jobs_boston_zero_res_blocks_2024", jobs["boston_zero_res_jobs"], "jobs",
-           "Boston blocks with zero 2020 residents", lim)
+    metric(
+        "jobs_boston_xwalk_2024",
+        jobs["boston_xwalk"],
+        "jobs",
+        "Boston = LODES county subdivision",
+        lim,
+    )
+    metric(
+        "jobs_boston_zero_res_blocks_2024",
+        jobs["boston_zero_res_jobs"],
+        "jobs",
+        "Boston blocks with zero 2020 residents",
+        lim,
+    )
     universe = "Boston origin points: MassGIS town blocks plus crosswalk-only blocks"
     metric("origins_boston_blocks", origin_total["blocks"], "blocks", universe)
-    metric("origins_xwalk_only_blocks", origin_total["xwalk_only_blocks"], "blocks",
-           "Crosswalk Boston blocks absent from the MassGIS layer")
+    metric(
+        "origins_xwalk_only_blocks",
+        origin_total["xwalk_only_blocks"],
+        "blocks",
+        "Crosswalk Boston blocks absent from the MassGIS layer",
+    )
     metric("jobs_boston_origins_2024", origin_total["jobs"], "jobs", universe, lim)
-    metric("jobs_xwalk_only_blocks_2024", origin_total["xwalk_only_jobs"] or 0, "jobs",
-           "Crosswalk Boston blocks absent from the MassGIS layer", lim)
-    out = {"residents": res, "jobs": jobs, "assignment": assign, "statewide": statewide,
-           "origins": origins, "origin_total": origin_total, "xwalk_job_blocks": xwalk_job_blocks,
-           "agreement": agreement, "in_boundary": in_boundary,
-           "xwalk_blocks": xwalk_blocks, "checks": [(c.name, c.passed) for c in checks],
-           "wac_schema": wac_schema, "n09": n09, "inputs": {"S10": s10, "S17": s17, "S18": s18}}
+    metric(
+        "jobs_xwalk_only_blocks_2024",
+        origin_total["xwalk_only_jobs"] or 0,
+        "jobs",
+        "Crosswalk Boston blocks absent from the MassGIS layer",
+        lim,
+    )
+    out = {
+        "residents": res,
+        "jobs": jobs,
+        "assignment": assign,
+        "statewide": statewide,
+        "origins": origins,
+        "origin_total": origin_total,
+        "xwalk_job_blocks": xwalk_job_blocks,
+        "agreement": agreement,
+        "in_boundary": in_boundary,
+        "xwalk_blocks": xwalk_blocks,
+        "checks": [(c.name, c.passed) for c in checks],
+        "wac_schema": wac_schema,
+        "n09": n09,
+        "inputs": {"S10": s10, "S17": s17, "S18": s18},
+    }
     write_report(out, report_path or ROOT / "reports" / "01_controls.md", run_id)
     return out
 
@@ -177,8 +241,11 @@ def write_report(c: dict, path: Path, run_id: str) -> None:
         shown = f"{pop:,}" if pop is not None else "not in S10"
         lines.append(f"| {label} | {n:,} | {shown} | {nj:,} | {absent:,} |")
     ot = c["origin_total"]
-    same = ("the same" if ot["jobs"] == jobs["boston_xwalk"]
-            else "different: blocks that only MassGIS calls Boston are listed above")
+    same = (
+        "the same"
+        if ot["jobs"] == jobs["boston_xwalk"]
+        else "different: blocks that only MassGIS calls Boston are listed above"
+    )
     lines += [
         "",
         "Residents in blocks absent from the MassGIS layer are not observed there; the MassGIS "
@@ -210,8 +277,9 @@ def write_report(c: dict, path: Path, run_id: str) -> None:
     ]
     if c["xwalk_job_blocks"]:
         lines += ["| GEOID20 | 2024 jobs | Crosswalk point (lat, lon) |", "| --- | ---: | --- |"]
-        lines += [f"| {g} | {nj:,} | {lat:.5f}, {lon:.5f} |"
-                  for g, nj, lat, lon in c["xwalk_job_blocks"]]
+        lines += [
+            f"| {g} | {nj:,} | {lat:.5f}, {lon:.5f} |" for g, nj, lat, lon in c["xwalk_job_blocks"]
+        ]
     else:
         lines.append("None of them has jobs.")
     a = c["agreement"]
