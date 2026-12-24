@@ -749,4 +749,4 @@ def write_review6_report(con, review6: Path, queue: Path, audit: dict, target: P
         ),
         "",
     ]
-    target.write_text("\n".join(lines), encoding="utf-8")
+    target.write_text("\n".join(lines), encoding="utf-8", newline="\n")
