@@ -58,6 +58,18 @@ def write_mailmap(clone: Path, noreply: str) -> Path:
     return path
 
 
+def _rmtree(path: Path) -> None:
+    """Delete a clone; Git's pack files are read-only on Windows."""
+    import os
+    import stat
+
+    def unlock(fn, p, _exc):
+        os.chmod(p, stat.S_IWRITE)
+        fn(p)
+
+    shutil.rmtree(path, onexc=unlock)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True, help="empty folder outside this repository")
@@ -124,7 +136,7 @@ def main() -> int:
     (SCRUB / "publish_check.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "target"}, indent=2))
     if not a.keep:
-        shutil.rmtree(target, ignore_errors=True)
+        _rmtree(target)
     return 0 if ok and ident_ok else (3 if ok else 1)
 
 
