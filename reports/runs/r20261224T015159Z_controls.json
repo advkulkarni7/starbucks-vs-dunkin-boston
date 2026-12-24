@@ -1,0 +1,56 @@
+{
+  "run_id": "r20261224T015159Z",
+  "checks": [
+    [
+      "boston_pop20_matches_control",
+      true
+    ],
+    [
+      "block_geoid_is_15_chars",
+      true
+    ],
+    [
+      "wac_geoid_is_15_chars",
+      true
+    ],
+    [
+      "xwalk_geoid_is_15_chars",
+      true
+    ],
+    [
+      "block_keys_unique",
+      true
+    ],
+    [
+      "wac_keys_unique",
+      true
+    ],
+    [
+      "join_kept_every_wac_block",
+      true
+    ],
+    [
+      "jobs_partition_reconciles",
+      true
+    ]
+  ],
+  "residents": {
+    "blocks": 5975,
+    "pop20": 675647,
+    "housing20": 301702,
+    "zero_pop_blocks": 1383,
+    "control_pop20": 675647
+  },
+  "jobs": {
+    "wac_blocks": 50433,
+    "ma_total": 3332120,
+    "boston_xwalk": 653942,
+    "other_ma": 2678178,
+    "unresolved": 0,
+    "boston_s10": 653873,
+    "not_in_s10": 69,
+    "boston_job_blocks": 3845,
+    "boston_zero_res_job_blocks": 400,
+    "boston_zero_res_jobs": 226201
+  }
+}
