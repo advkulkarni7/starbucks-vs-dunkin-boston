@@ -55,6 +55,10 @@ def tenk_benchmark(path: Path) -> dict:
         def num(s):
             return float(s.replace(",", ""))
 
+        # [D38] The same segment table continues with licensed, other and total net revenues.
+        # Reading the total confirms the extracted figure is the company-operated line.
+        tot = re.compile(r" [\d.]+ % [\d.]+ % Licensed coffeehouses ([\d,]+\.\d) [\d,]+\.\d "
+                         r".{0,80}?Total net revenues ([\d,]+\.\d)").match(text, seg.end())
         revenue = num(seg.group(3)) * 1e6
         start, end = int(num(cnt.group(1))), int(num(cnt.group(5)))
         out = {"extracted": True, "fiscal_year_end": seg.group(1),
@@ -64,6 +68,11 @@ def tenk_benchmark(path: Path) -> dict:
                "opened": int(num(cnt.group(2))), "closed": int(num(cnt.group(3))),
                "derived_avg_revenue_per_coffeehouse_usd": revenue / ((start + end) / 2),
                "derived_revenue_per_year_end_coffeehouse_usd": revenue / end}
+        if tot:
+            total = num(tot.group(2)) * 1e6
+            out |= {"na_licensed_revenue_usd": num(tot.group(1)) * 1e6,
+                    "na_total_net_revenue_usd": total,
+                    "company_operated_line_confirmed": revenue < total}
         if comp:
             out |= {"comparable_sales_pct": float(comp.group(2)),
                     "comparable_transactions_pct": float(comp.group(3)),
@@ -338,6 +347,14 @@ def write_report(f: dict, path: Path, run_id: str) -> None:
             f"${bench['derived_revenue_per_year_end_coffeehouse_usd'] / 1e6:,.2f} million on the "
             "year-end count. Labeled **derived**; it covers the U.S. and Canada, not Boston.",
         ]
+        if bench.get("company_operated_line_confirmed"):
+            share = bench["na_company_operated_revenue_usd"] / bench["na_total_net_revenue_usd"]
+            lines.append(
+                "- Line check [D38]: the revenue figure is the segment table's "
+                f"“Company-operated coffeehouses” line, {share:.1%}"
+                f" of the ${bench['na_total_net_revenue_usd'] / 1e6:,.1f} million North America "
+                "total net revenues (licensed coffeehouses "
+                f"${bench['na_licensed_revenue_usd'] / 1e6:,.1f} million), not the segment total.")
         if "comparable_sales_pct" in bench:
             lines.append("- North America comparable coffeehouse sales "
                          f"+{bench['comparable_sales_pct']}"

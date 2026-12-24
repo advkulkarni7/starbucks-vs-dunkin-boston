@@ -1,5 +1,5 @@
 {
-  "note": "Dated desk checks for benchmark sources that are manual (N07, N08) and for the MPO count-type codes. Each entry records what was found, where, and what still needs a primary source. Figures marked secondary are not used in any model until confirmed from the primary document.",
+  "note": "Dated desk checks for the benchmark sources (N06, N07, N08) and for the MPO count-type codes. Each entry records what was found, where, and what still needs a primary source. Figures marked secondary are not used in any model until confirmed from the primary document.",
   "checks": [
     {
       "source_id": "N07",
@@ -7,11 +7,13 @@
       "question": "Is a Dunkin' Item 19 publicly obtainable?",
       "finding": "Third-party summaries of Dunkin's 2026 FDD (issued 26 Mar 2026) say Item 19 is published and report a fiscal 2025 average unit volume (gross sales) of $1,372,069 across 7,010 reporting restaurants, with traditional drive-thru and non-drive-thru restaurants reported separately.",
       "evidence": "secondary",
+      "label": "unverified",
+      "used": false,
       "urls": [
         "https://www.franchisechatter.com/2026/08/26/dunkin-franchise-review-2026-costs-fees-news-average-revenues-and-or-profits/",
         "https://www.vettedbiz.com/resources/dunkin-franchise"
       ],
-      "status": "likely obtainable; primary FDD not yet retrieved",
+      "status": "unverified [D38]: not used until the franchise disclosure document itself is obtained; primary FDD not yet retrieved",
       "next_step": "Download the current Dunkin' FDD from a public state franchise registry (Wisconsin DFI, California DFPI, Minnesota CARDS) and record Item 19 directly. Until then, no Dunkin' dollar benchmark is used."
     },
     {
@@ -26,7 +28,20 @@
         "https://dailycoffeenews.com/2026/09/15/nca-more-americans-are-drinking-specialty-coffee-and-ordering-by-app/"
       ],
       "status": "published summaries available",
-      "next_step": "In Phase 5, set the occasion purchase-probability ranges [D33] from the latest NCA figures confirmed on an NCA page, with the date and URL beside each."
+      "next_step": "In Phase 5, set the occasion purchase-probability ranges [D33] around the recorded prior, and replace it if a newer edition is confirmed on an NCA page.",
+      "prior_recorded": {"date": "2026-12-23", "decision": "D38", "daily_share_of_adults": 0.1848, "arithmetic": "0.66 past-day drinkers x 0.28 of them with coffee prepared away from home", "caveat": "prepared away from home includes coffee that was not bought; used as a prior for the D33 occasion purchase probabilities, not as an observed purchase rate"}
+    },
+    {
+      "source_id": "N06",
+      "date": "2026-12-23",
+      "question": "Is $26,363.9M the company-operated coffeehouse revenue line, not total segment revenue? [D38]",
+      "finding": "Yes. The FY2026 10-K segment table (fiscal year ended 27 Sep 2026) lists North America net revenues: company-operated coffeehouses $26,363.9M (91.2%), licensed coffeehouses $2,529.1M (8.8%), other $4.8M, total net revenues $28,897.8M. Company-operated coffeehouses in North America: 11,018 at 28 Sep 2025 and 10,902 at 27 Sep 2026 (U.S. 9,974, Canada 925, Siren Retail 3).",
+      "evidence": "primary (SEC filing, data/raw/N06); checked by coffee.feasibility.tenk_benchmark",
+      "label": "derived",
+      "used": true,
+      "urls": ["https://www.sec.gov/Archives/edgar/data/829224/000082922426000162/sbux-20260927.htm"],
+      "status": "confirmed",
+      "next_step": "Phase 5 calibrates the Starbucks projection to $2.41M per North America company-operated coffeehouse, labeled derived. It covers the U.S. and Canada and every format, not Boston street stores."
     },
     {
       "source_id": "S27",

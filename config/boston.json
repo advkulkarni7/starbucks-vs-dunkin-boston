@@ -389,7 +389,8 @@
     "hour_snapshots": {"value": ["Tue 06:30", "Tue 07:30", "Tue 12:30", "Tue 17:30", "Sat 09:30", "Sun 08:30"], "origin": "Playbook"},
     "earlier_opening_window": {"value": {"window": "the hour before each store's verified opening", "step_min": 15}, "origin": "D28"},
     "foot_traffic_station_feature": {"value": {"start": "07:00", "end": "09:00", "half_hour_slots": 4}, "origin": "D23"},
-    "foot_traffic_count_years": {"value": {"exclude_years": [2020, 2021], "alternative": "count year as a feature", "choice": null}, "origin": "D24"},
+    "foot_traffic_count_years": {"value": {"exclude_years": [2020, 2021], "alternative": "count year as a feature", "choice": "count year as a feature"}, "origin": "D24; D35"},
+    "foot_traffic_labels": {"value": {"labels": "weekday 07:00-09:00 P counts from every MPO town", "count_year_feature": true, "folds": "leave whole towns out", "final_test": ["16 Boston locations", "18 field sessions"], "min_locations": 40, "check_at": "start of Phase 4", "fallback": "activity index labeled \"index\"; model reported as dropped"}, "origin": "D35"},
     "crossing_penalty_s": {"value": 15, "origin": "Playbook"},
     "routing_target": {"value": {"min_share_reviewed_route_state": 0.98}, "origin": "Playbook"},
     "cross_validation": {"value": {"folds": 5, "group": "neighborhood", "seed": 20261223}, "origin": "Proposed"},
@@ -397,8 +398,12 @@
     "model_keep_thresholds": {"value": {"c_index_min": 0.60, "temporal_auc_min": 0.60, "beat_baseline": true}, "origin": "Proposed"},
     "monte_carlo_draws": {"value": 10000, "origin": "Proposed"},
     "relocation_rule": {"value": {"same_brand_within_m": 400, "within_months": 12}, "origin": "Proposed"},
+    "store_life_rules": {"value": {"one_life": "same business at the same address, reissued within 12 months", "reissue_within_months": 12, "history_start": "2007-01-01", "history_start_entry": "delayed entry from 2007-01-01 [D21]", "no_issue_date": "excluded and counted"}, "origin": "D34"},
     "population_check": {"value": {"city_total_tolerance": 0.03}, "origin": "Proposed"},
-    "label_feasibility": {"value": {"min_closures": 50, "min_count_locations": 40}, "origin": "Proposed"}
+    "label_feasibility": {"value": {"min_closures": 50, "closures_counted": "real closures after the store-life rules", "min_count_locations": 40, "count_locations_scope": "every MPO town"}, "origin": "Proposed; D34; D35"},
+    "city_boundary": {"value": {"membership": "S08 water_included (Boston_Outline FeatureServer/0)", "display": "S08 water_excluded (Planning/OpenData MapServer/9)", "origins": "assigned by block, not by polygon"}, "origin": "D37"},
+    "sales_benchmarks": {"value": {"starbucks": {"source_id": "N06", "value_usd": 2405465, "label": "derived", "basis": "FY2026 10-K: North America company-operated coffeehouse net revenue $26,363.9M (not the $28,897.8M segment total) over the average of 11,018 and 10,902 company-operated coffeehouses"}, "dunkin": {"source_id": "N07", "value_usd": null, "status": "none until the franchise disclosure document itself is obtained; the third-party $1,372,069 stays unverified in config/benchmark_checks.json"}}, "origin": "D38"},
+    "purchase_probability_prior": {"value": {"source_id": "N08", "release": "NCA National Coffee Data Trends, Spring 2026", "past_day_share_of_adults": 0.66, "away_from_home_share_of_past_day_drinkers": 0.28, "daily_share_of_adults": 0.1848, "note": "coffee prepared away from home, which includes coffee not bought; a prior, not an observed purchase rate", "use": "prior for the three D33 occasion purchase probabilities"}, "origin": "D38"}
   },
   "controls": {
     "license_audit_2026_12_23": {

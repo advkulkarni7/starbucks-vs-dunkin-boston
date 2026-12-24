@@ -86,7 +86,9 @@ def test_10k_extraction(tmp_path):
         "<html><body><p>Segment Information Results of operations by segment (in millions) : "
         "North America Fiscal Year Ended Sep 27, 2026 Sep 28, 2025 Sep 27, 2026 Sep 28, 2025 As a "
         "% of North America Total Net Revenues Net revenues: Company-operated coffeehouses $ "
-        "26,363.9 $ 24,793.0 91.2 %</p><p>Total North America 11,018 230 (346) — (116) 10,902 "
+        "26,363.9 $ 24,793.0 91.2 % 90.6 % Licensed coffeehouses 2,529.1 2,575.6 8.8 9.4 Other "
+        "4.8 4.5 0.0 0.0 Total net revenues 28,897.8 27,373.1 100.0 100.0</p>"
+        "<p>Total North America 11,018 230 (346) — (116) 10,902 "
         "International: China</p><p>North America total net revenues for fiscal 2026 increased "
         "$1.5 billion, or 6%, primarily driven by an increase in company-operated coffeehouses "
         "revenue due to a 6.6% increase in comparable coffeehouse sales ($1.6 billion), driven by "
@@ -100,3 +102,7 @@ def test_10k_extraction(tmp_path):
     assert (b["na_company_operated_start"], b["na_company_operated_end"]) == (11_018, 10_902)
     assert b["derived_avg_revenue_per_coffeehouse_usd"] == pytest.approx(26_363.9e6 / 10_960)
     assert b["average_ticket_pct"] == 3.0
+    # [D38] the extracted figure is the company-operated line, not the segment total
+    assert b["na_total_net_revenue_usd"] == pytest.approx(28_897.8e6)
+    assert b["na_licensed_revenue_usd"] == pytest.approx(2_529.1e6)
+    assert b["company_operated_line_confirmed"] is True

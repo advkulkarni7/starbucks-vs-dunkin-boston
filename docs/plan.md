@@ -42,7 +42,7 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 
 ## Decisions log
 
-33 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning and D19–D33 after the plan review. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D33 carries its decision ID in square brackets, for example [D19].
+38 decisions are fixed, all made on 23 Dec 2026: D01–D18 during planning, D19–D33 after the plan review and D34–D38 at the Phase 1 gate. To change one, add a new row with the reason; never edit an old row. Text changed by D19–D38 carries its decision ID in square brackets, for example [D19].
 
 | ID | Decision | Reason |
 | --- | --- | --- |
@@ -79,6 +79,11 @@ The project recommends where Dunkin’ and Starbucks should each open up to two 
 | D31 | Shortlist rule (clarifies D27). Robust under both resident baselines: shortlisted. Robust only under modeled residents: eligible if the population model met its keep rule, recommended only after its field check confirms the housing change, and labeled “baseline-sensitive”. Robust only under 2020 counts: reserve at most, unless the population model was dropped. If the population model is dropped, the 2020 baseline decides alone. | Restores “modeled leads” when the model is validated, with the 2020 counts as the guard when it is not |
 | D32 | Suitability features exclude predicted foot traffic, in both the temporal holdout and the final model, so the validated model is the one used. Its time-varying inputs (jobs, residents, transit distance) stay. Foot traffic still appears on each evidence card as its own number. | Predicted foot traffic is a 2025 output with no cutoff-year version |
 | D33 | Huff occasion rates: pass-by, home-based and work-based each have their own daily purchase probability, each a Monte Carlo range, not a split of one rate. Calibration scales all three by one common factor to the benchmark, so their ratios carry the uncertainty that the rank-stability check tests. Pass-by choice uses detour time as its cost. | Clarifies D22’s “occasion shares” |
+| D34 | Survival: conditional go, confirmed in Phase 2. Renewals and re-licensing join into store lives: the same business at the same address, reissued within 12 months, is one life. An issue date of 2007-01-01 marks the history start (a migration artifact); those stores get delayed entry from 2007-01-01 [D21]. Licenses with no issue date (118 in the Phase 1 snapshot) are excluded and counted in the report. Go needs at least 50 real closures after these rules; otherwise survival is descriptive only. | Phase 1 found 199 closure candidates, but a February 2012 re-licensing wave and inactivation clusters in 2012 and 2022 look administrative |
+| D35 | Foot traffic: Boston-only labels fail (16 locations with weekday 7–9 a.m. pedestrian counts, below 40). At the start of Phase 4 the regional route is checked first. Labels: weekday 7–9 a.m. pedestrian (P) counts from every MPO town, with count year as a feature [D24]. Validation: whole towns are left out; the final test is the 16 Boston locations and the 18 field sessions. If the region also has fewer than 40 locations, the activity-index fallback is built, labeled “index”, and the model is reported as dropped [D17]. Updates D06 and D23. | Boston alone has too few count locations; the MPO counts cover the whole region |
+| D36 | Population: go. The FY11 backtest needs harmonized residential-unit and building-type definitions; if harmonization is not credible, baseline B is reported side by side [D19]. | FY11 exists, but its unit and building-type fields (S\_UNIT\_RES, R\_BLDG\_STYL, PTYPE) differ from FY21’s (RES\_UNITS, BLDG\_TYPE) |
+| D37 | Source substitutions. S08: the Boston\_Outline FeatureServer, the boundary Analyze Boston lists as water-included, decides city membership; the water-excluded boundary is for map display. S19: the keyless ACS summary files. MassGIS: the public download bucket. The Data sources table lists the live endpoints. | The playbook’s COBBoundary service is gone, the Census API now requires a key, and mass.gov pages refuse automated requests |
+| D38 | Benchmarks. Starbucks: $2.41M per North America company-operated coffeehouse, derived from the FY2026 10-K and labeled “derived”: company-operated coffeehouse net revenue of $26,363.9M (confirmed as that line, not the $28,897.8M segment total) over the average of 11,018 and 10,902 company-operated coffeehouses. Dunkin’: the third-party $1,372,069 figure is not used until the franchise disclosure document itself is obtained; it stays in the desk-check file, marked “unverified”. NCA Spring 2026 is the prior for the D33 purchase probabilities: 66% of adults drank coffee in the past day × 28% of them had coffee prepared away from home ≈ 18% of adults per day. | Only primary or clearly derived figures calibrate the projection |
 
 ## Questions and how each is answered
 
@@ -157,7 +162,7 @@ Can someone grab coffee on the way to the T with 2 extra minutes of walking?
 ### AI/ML questions
 
 - How many people live here now? Population model: current residents per block. Phase 4.
-- How many people walk past? Foot-traffic model: predicted weekday 7–9 a.m. pedestrians per hour per street segment, with a P10–P90 interval. Phase 4.
+- How many people walk past? Foot-traffic model: predicted weekday 7–9 a.m. pedestrians per hour per street segment, with a P10–P90 interval. Phase 4. If the regional labels also fall short, an activity index labeled “index” answers instead. [D35]
 - Would a store here last? Survival model: 3- and 5-year survival probability per candidate and brand. Phase 5.
 - Does this place look like where each brand lasts? Suitability model: a percentile and its top drivers. Phase 5.
 - What could a store here sell? Huff projection: P10, P50 and P90 net new annual sales after cannibalization, plus break-even orders per day where costs are sourced. Phase 5.
@@ -232,53 +237,55 @@ Each phase starts only when the gate above it passes. v1 ships at gate 6, and th
 
 38 source entries feed v1 and 2 more serve Phase 7. N09 was added for the population backtest and survival features. [D19, D20] “S” IDs follow the playbook register; “N” IDs were added during planning.
 
-| ID | Source | Vintage | Used for | Phase |
-| --- | --- | --- | --- | --- |
-| S01 | Boston active food licenses (Analyze Boston) | Live; snapshot in Phase 1 | Brand lists, license audit, competitor leads | 1–2 |
-| N01 | Boston food establishment inspections, including inactive licenses | History to date; coverage confirmed in Phase 1 | Store openings and closures for the survival model; the history start date for left truncation [D21] | 1–2, 5 |
-| S02 | Overture Maps Places | Release 2026-12-16.0; older releases if still hosted | Missed outlets, competitors, closure cross-check | 2 |
-| S03 | Dunkin’ store locator | Manual, dated checks | Outlet verification, posted hours | 2, 5 |
-| S04 | Starbucks store locator | Manual, dated checks | Outlet verification, posted hours | 2, 5 |
-| S05 | MassGIS address points | Current release | Recover missing coordinates | 2 |
-| S06 | Massport Logan terminal maps | Manual, dated checks | Terminal, gate and security side | 2 |
-| S07 | Boston street address management (SAM) | Manual lookups | Address exceptions | 2 |
-| S08 | Boston city boundary | Snapshot | City membership of outlets and candidates | 1 |
-| S09 | Boston planning neighborhoods | Snapshot | Summaries, cross-validation folds | 1 |
-| S10 | MassGIS 2020 Census blocks (POP20, HOUSING20) | 2020 | Resident baseline, origins, population-model target | 1, 4 |
-| N02 | 2020 Census P.L. 94-171 table P5 (group quarters) | 2020 | Separate group quarters from household population | 4 |
-| N09 | 2010 Census blocks and the Census 2010–2020 block relationship file | 2010 | Population backtest [D19]; nearest-Census residents for survival features [D20] | 1, 4–5 |
-| S11 | OpenStreetMap Massachusetts extract (Geofabrik) | Frozen at download | Walking graph, entrances, café tags | 3 |
-| S12 | Boston FY26 parcels | Assessed 1 Jan 2025 | Candidate frontages | 5 |
-| N03 | Boston property assessment, FY21 and FY26; FY11 or the nearest earlier year if one exists [D19] | Assessed 1 Jan 2020 and 1 Jan 2025 (1 Jan 2010 for FY11) | Population-model features; 2010→2020 backtest if the older file exists [D19] | 4 |
-| S13 | Boston zoning subdistricts | Snapshot | Candidate flags | 5 |
-| S14 | Boston Main Street districts | Snapshot | Corridor labels | 5 |
-| S15 | Boston sidewalk inventory | Update date checked | Route checks, foot-traffic feature | 3–4 |
-| S16 | MassGIS municipalities | Latest | Naming cross-border stores | 4 |
-| N04 | MassGIS statewide orthoimagery | Latest release | Entrance and frontage review in QGIS | 2, 5 |
-| S35 | Boston coastal flood resilience overlay | Effective vintage | Candidate due-diligence flag | 5 |
-| S17 | LODES workplace jobs (WAC, primary jobs) | 2024, version 8.5; earlier LODES8 years as published [D20] | Jobs weight, ML features; jobs in each store’s opening year for survival [D20] | 1, 4–5 |
-| S18 | LODES geographic crosswalk | Matches the LODES release | Job reconciliation | 1 |
-| S19 | ACS 5-year detailed tables | 2020–2024; 2021–2025 due 21 Jan 2027; earlier 5-year releases for survival features [D20] | Household size, occupancy, renters, cars, clustering features; B08301 transit-commuting share for the Huff pass-by occasion [D22] | 4–5 |
-| N05 | Census Bureau city population estimate | Latest vintage | Check on the population model | 4 |
-| S20 | LODES employed residents (RAC) | 2024 | Comparison of where workers live | 4 |
-| S23 | MBTA GTFS schedules (LAMP archive) | Version matched to the 2025 data; archived versions for opening-year entrances [D20] | Station entrances; opening-year entrances for survival where archived [D20] | 3–5 |
-| S24 | MBTA historic faregate entries | Calendar 2025 | Weekday 7–9 a.m. station entries (four half-hour slots): foot-traffic feature only [D23]; Huff attractiveness input [D22] | 4–5 |
-| S26 | MBTA bus ridership | Fall 2025 | Bus boardings feature | 4 |
-| S27 | Boston Region MPO pedestrian counts | Varies by location and year; recent years only, excluding 2020–2021, or count year as a feature [D24] | The only foot-traffic label [D23] | 1, 4 |
-| S31 | Boston Article 80 development projects | Snapshot | Completed-housing check; pipeline for the growth projection | 4–5 |
-| S32 | MassGIS colleges and universities | Metadata date | Features, campus checks | 4–5 |
-| S34 | MassGIS hospitals | Metadata date | Features, Longwood case | 4–5 |
-| S39–S40 | Dunkin’ and Starbucks iced coffee menu pages, plus your price checks | Dated observations | Average ticket, price study | 5 |
-| N06 | Starbucks annual report (Form 10-K) | Latest fiscal year | Average store revenue benchmark | 5 |
-| N07 | Dunkin’ franchise disclosure document, Item 19 | Latest, if publicly obtainable | Sales benchmark | 5 |
-| N08 | National Coffee Association published data summaries | Latest | Purchase-rate assumption range | 5 |
-| S37 | Open Streets and Open Newbury dates | 2025 | Back Bay/Newbury comparison | 7 |
-| S38 | NOAA Boston Logan daily weather | Daily | Weather matching | 7 |
+| ID | Source | Vintage | Used for | Phase | Endpoint [D37] |
+| --- | --- | --- | --- | --- | --- |
+| S01 | Boston active food licenses (Analyze Boston) | Live; snapshot in Phase 1 | Brand lists, license audit, competitor leads | 1–2 | CKAN resource `f1e13724-284d-478c-b8bc-ef042aa5b70b` |
+| N01 | Boston food establishment inspections, including inactive licenses | History to date; coverage confirmed in Phase 1 | Store openings and closures for the survival model; the history start date for left truncation [D21] | 1–2, 5 | CKAN resource `4582bec6-2b4f-4f9e-bc55-cbaa73117f4c` |
+| S02 | Overture Maps Places | Release 2026-12-16.0; older releases if still hosted | Missed outlets, competitors, closure cross-check | 2 | `s3://overturemaps-us-west-2/release/2026-12-16.0/theme=places/type=place/*` |
+| S03 | Dunkin’ store locator | Manual, dated checks | Outlet verification, posted hours | 2, 5 | Manual: `www.dunkindonuts.com/locations/us/ma/boston/` |
+| S04 | Starbucks store locator | Manual, dated checks | Outlet verification, posted hours | 2, 5 | Manual: `www.starbucks.com/store-locator` |
+| S05 | MassGIS address points | Current release | Recover missing coordinates | 2 | MassGIS bucket `gdbs/MassGIS_AddressPoints.zip` |
+| S06 | Massport Logan terminal maps | Manual, dated checks | Terminal, gate and security side | 2 | Manual: `maps.massport.com` |
+| S07 | Boston street address management (SAM) | Manual lookups | Address exceptions | 2 | Manual: `sam.boston.gov` (later) |
+| S08 | Boston city boundary: the water-included polygon for membership, the water-excluded polygon for map display [D37] | Snapshot | City membership of outlets and candidates; map display [D37] | 1 | Membership: `services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/Boston_Outline/FeatureServer/0`; display: `gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/9` |
+| S09 | Boston planning neighborhoods | Snapshot | Summaries, cross-validation folds | 1 | `gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5` |
+| S10 | MassGIS 2020 Census blocks (POP20, HOUSING20) | 2020 | Resident baseline, origins, population-model target | 1, 4 | MassGIS bucket `shapefiles/census2020/CENSUS2020_BLK_BG_TRCT.zip` |
+| N02 | 2020 Census P.L. 94-171 table P5 (group quarters) | 2020 | Separate group quarters from household population | 4 | `www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Massachusetts/ma2020.pl.zip` |
+| N09 | 2010 Census blocks and the Census 2010–2020 block relationship file | 2010 | Population backtest [D19]; nearest-Census residents for survival features [D20] | 1, 4–5 | MassGIS bucket `shapefiles/census2010/CENSUS2010_BLK_BG_TRCT_SHP.zip`; `www2.census.gov/geo/docs/maps-data/data/rel2020/t10t20/TAB2010_TAB2020_ST25.zip` |
+| S11 | OpenStreetMap Massachusetts extract (Geofabrik) | Frozen at download | Walking graph, entrances, café tags | 3 | `download.geofabrik.de/north-america/us/massachusetts-latest.osm.pbf` |
+| S12 | Boston FY26 parcels | Assessed 1 Jan 2025 | Candidate frontages | 5 | `gis.bostonplans.org/hosting/rest/services/FY26_Parcels_Detailed/FeatureServer/0` |
+| N03 | Boston property assessment, FY21 and FY26; FY11 or the nearest earlier year if one exists [D19] | Assessed 1 Jan 2020 and 1 Jan 2025 (1 Jan 2010 for FY11) | Population-model features; 2010→2020 backtest if the older file exists [D19] | 4 | CKAN resources FY21 `c4b7331e-e213-45a5-adda-052e4dd31d41`, FY26 `ee73430d-96c0-423e-ad21-c4cfb54c8961`, FY11 `110e8ded-d7cd-40d2-a72c-e4f3c7e9c541` |
+| S13 | Boston zoning subdistricts | Snapshot | Candidate flags | 5 | `gis.bostonplans.org/hosting/rest/services/Zoning_Subdistricts_Data/FeatureServer/0` |
+| S14 | Boston Main Street districts | Snapshot | Corridor labels | 5 | `gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/0` (later) |
+| S15 | Boston sidewalk inventory | Update date checked | Route checks, foot-traffic feature | 3–4 | `gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/0` (later) |
+| S16 | MassGIS municipalities | Latest | Naming cross-border stores | 4 | MassGIS bucket `shapefiles/state/townssurvey_shp.zip` (later) |
+| N04 | MassGIS statewide orthoimagery | Latest release | Entrance and frontage review in QGIS | 2, 5 | Manual: MassGIS orthoimagery services (later) |
+| S35 | Boston coastal flood resilience overlay | Effective vintage | Candidate due-diligence flag | 5 | `gis.bostonplans.org/hosting/rest/services/Coastal_Flood_Resilience_Overlay_District/FeatureServer/0` (later) |
+| S17 | LODES workplace jobs (WAC, primary jobs) | 2024, version 8.5; earlier LODES8 years as published [D20] | Jobs weight, ML features; jobs in each store’s opening year for survival [D20] | 1, 4–5 | `lehd.ces.census.gov/data/lodes/LODES8/ma/wac/ma_wac_S000_JT01_{year}.csv.gz` |
+| S18 | LODES geographic crosswalk | Matches the LODES release | Job reconciliation | 1 | `lehd.ces.census.gov/data/lodes/LODES8/ma/ma_xwalk.csv.gz` |
+| S19 | ACS 5-year detailed tables, from the keyless summary files [D37] | 2020–2024; 2021–2025 due 21 Jan 2027; earlier 5-year releases for survival features [D20] | Household size, occupancy, renters, cars, clustering features; B08301 transit-commuting share for the Huff pass-by occasion [D22] | 4–5 | `www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b08301.dat`, with `…/documentation/Geos20245YR.txt` |
+| N05 | Census Bureau city population estimate | Latest vintage | Check on the population model | 4 | `www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv` |
+| S20 | LODES employed residents (RAC) | 2024 | Comparison of where workers live | 4 | `lehd.ces.census.gov/data/lodes/LODES8/ma/rac/` (later) |
+| S23 | MBTA GTFS schedules (LAMP archive) | Version matched to the 2025 data; archived versions for opening-year entrances [D20] | Station entrances; opening-year entrances for survival where archived [D20] | 3–5 | `cdn.mbta.com/archive/archived_feeds.txt`, the version in effect on 2025-10-01 |
+| S24 | MBTA historic faregate entries | Calendar 2025 | Weekday 7–9 a.m. station entries (four half-hour slots): foot-traffic feature only [D23]; Huff attractiveness input [D22] | 4–5 | `www.arcgis.com/sharing/rest/content/items/7859894afb5641ce91a2bb03599fdf5b/data` |
+| S26 | MBTA bus ridership | Fall 2025 | Bus boardings feature | 4 | `www.arcgis.com/sharing/rest/content/items/8daf4a33925a4df59183f860826d29ee/data` (later) |
+| S27 | Boston Region MPO pedestrian counts | Varies by location and year; count year is a feature [D24, D35] | The only foot-traffic label [D23]: weekday 7–9 a.m. P counts from every MPO town, with Boston’s 16 locations held out as the final test [D35] | 1, 4 | `www.ctps.org/geoserver/www/apps/bp-counts-app-01262024/data/csv/bp_counts.csv`, with `…/data/json/ctps_bp_count_locations_pt.geo.json` |
+| S31 | Boston Article 80 development projects | Snapshot | Completed-housing check; pipeline for the growth projection | 4–5 | `gis.bostonplans.org/hosting/rest/services/Hosted/A80_project_points_display/FeatureServer/0` (later) |
+| S32 | MassGIS colleges and universities | Metadata date | Features, campus checks | 4–5 | MassGIS bucket `shapefiles/state/colleges.zip` (later) |
+| S34 | MassGIS hospitals | Metadata date | Features, Longwood case | 4–5 | MassGIS bucket `shapefiles/state/hospitals.zip` (later) |
+| S39–S40 | Dunkin’ and Starbucks iced coffee menu pages, plus your price checks | Dated observations | Average ticket, price study | 5 | Manual: Dunkin’ and Starbucks iced coffee menu pages |
+| N06 | Starbucks annual report (Form 10-K) | Latest fiscal year | Average store revenue benchmark: $2.41M per North America company-operated coffeehouse, labeled “derived” [D38] | 5 | `www.sec.gov/Archives/edgar/data/829224/000082922426000162/sbux-20260927.htm` |
+| N07 | Dunkin’ franchise disclosure document, Item 19 | Latest, if publicly obtainable | Sales benchmark, used only once the document itself is obtained; the third-party figure stays “unverified” [D38] | 5 | Manual: a state franchise registry, such as Wisconsin DFI |
+| N08 | National Coffee Association published data summaries | Latest | Purchase-rate assumption range; Spring 2026 is the prior for the occasion purchase probabilities [D33, D38] | 5 | Manual: `www.ncausa.org` newsroom |
+| S37 | Open Streets and Open Newbury dates | 2025 | Back Bay/Newbury comparison | 7 | Manual: `content.boston.gov` announcement (later) |
+| S38 | NOAA Boston Logan daily weather | Daily | Weather matching | 7 | Manual: NOAA NCEI station USW00014739 (later) |
 
 - Optional sources: S07, S14, S15, S16, N04, S35, S20, S32, S34, N07, N08 and N09 [D19]. A missing one switches off only its module.
 - Every download gets a manifest row: URL, resource ID, retrieval time, source date, SHA-256, bytes, rows, schema signature and license note.
 - Confirm in Phase 1: closed licenses in N01 and the date its history begins [D21], field names in both N03 years and whether an earlier year exists [D19], which earlier LODES and ACS years exist [D20], whether N07 is obtainable, and Boston coverage in S27 by count year [D24].
 - Attribution is kept for OpenStreetMap, Overture source credits and MassGIS. Locator checks stay manual and dated; no bulk copies of locators, ratings or menus.
+- Endpoints [D37]: each was live on 23 Dec 2026, except those marked “later”, which are probed in the phase that loads them; config/boston.json holds the full access parameters. “MassGIS bucket” is https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/, used because mass.gov pages refuse automated requests. CKAN resources on data.boston.gov are resolved at run time.
+- S08 [D37]: “water included” is the publisher’s name for the Boston\_Outline polygon. It covers 126.7 km², taking in inland water and islands but not the harbor; the water-excluded polygon covers 125.1 km². Outlets and candidates sit on land, so it suits membership. Origins are assigned to Boston by block, not by this polygon.
 
 ## Architecture, tooling and repository
 
@@ -522,12 +529,14 @@ Phase 1 proves that every core source loads, reconciles to its control and is ve
 
 ### Gate
 
-- [ ] License counts reproduced, or every difference explained.
-- [ ] 675,647 residents reproduced, or the revision documented.
-- [ ] Job totals reconcile.
-- [ ] Every core source loaded, or flagged with what it disables.
-- [ ] Go or no-go recorded for the survival, foot-traffic and population models.
-- [ ] Fixture tests pass.
+- [x] License counts reproduced, or every difference explained.
+- [x] 675,647 residents reproduced, or the revision documented.
+- [x] Job totals reconcile.
+- [x] Every core source loaded, or flagged with what it disables.
+- [x] Go or no-go recorded for the survival, foot-traffic and population models.
+- [x] Fixture tests pass.
+
+Passed on 23 Dec 2026 and tagged phase-1. Survival: conditional go [D34]. Foot traffic: no-go on Boston labels, regional route next [D35]. Population: go [D36].
 
 ### Questions it starts
 
@@ -576,9 +585,12 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
 9. Build the store history for the survival model.
    - One row per store life from the inspection history: brand, category, address, first license date, closure date or still open.
    - Flag stores already open when the history begins: their opening date is unobserved and their entry date is the history start. [D21]
-   - Join renewals and name changes into one life.
+   - History start: an issue date of 2007-01-01 is a migration artifact that marks the history start, so those stores get delayed entry from 2007-01-01. [D21, D34]
+   - Join renewals, re-licensing and name changes into one life: the same business at the same address, reissued within 12 months, is one life. [D34]
+   - Exclude licenses with no issue date and count them in the report. [D34]
    - Relocation rule: the same brand reopening within 400 m and 12 months is a move, not a closure (proposed).
    - Cross-check closures against older Overture releases where they are still hosted.
+   - Survival go or no-go: go needs at least 50 real closures after these rules; otherwise survival is descriptive only. [D34]
 10. Run quality checks.
     - Blind recheck of 20 accepted and 20 excluded matches per brand, stratified by venue.
     - Source overlap matrix, unresolved cases by neighborhood, and a waterfall from raw hits to qualified street outlets.
@@ -594,7 +606,7 @@ Phase 2 turns license rows into verified outlets with public entrances, builds t
 
 - [ ] Every included outlet has a decision and a plausible public entrance.
 - [ ] Matching precision, recall and F1 reported on held-out labeled pairs, against the rule baseline.
-- [ ] Store-history coverage recorded and the survival go or no-go confirmed.
+- [ ] Store-history coverage recorded and the survival go or no-go confirmed: at least 50 real closures after the store-life rules. [D34]
 - [ ] Every source record has a disposition in the waterfall.
 
 ### Questions answered
@@ -695,6 +707,7 @@ Phase 4 answers who has the shorter walk citywide, models how many people live i
 4. Model: LightGBM regression on log household population, trained on 2020.
 5. Validation: GroupKFold by neighborhood, 5 folds, on 2020 data. Report MAE, RMSE and block-group error. It must beat baseline A on the held-out neighborhoods. [D19]
    - Comparison with B, on blocks whose housing changed: a 2010→2020 backtest if an earlier assessment file exists (fit on 2010 blocks, predict 2020, and build B from 2010 block shares). Otherwise B is reported side by side. [D19]
+   - FY11 exists, so the backtest runs, on residential-unit and building-type definitions harmonized across FY11 and FY21: FY11 has S\_UNIT\_RES, R\_BLDG\_STYL and PTYPE where later years have RES\_UNITS and BLDG\_TYPE. If the harmonization is not credible, B is reported side by side. [D36]
 6. Prediction: apply the model to FY26 features (as of 1 Jan 2025), then add 2020 group quarters back.
 7. Checks.
    - The city total sits within ±3% of the latest Census city estimate (proposed).
@@ -706,19 +719,21 @@ Phase 4 answers who has the shorter walk citywide, models how many people live i
 
 1. Label: MPO street counts only, normalized to weekday 7–9 a.m. pedestrians per hour, both directions. The station-entry target is dropped. [D23]
    - Count years: recent years only, excluding 2020–2021, or count year added as a feature. [D24]
+   - Boston alone has 16 qualifying locations, below 40, so Phase 4 starts with the regional route: weekday 7–9 a.m. pedestrian (P) counts from every MPO town, with count year as a feature. [D24, D35]
 2. Features per segment.
    - Jobs and residents within 400 m and 800 m by network.
    - Station entries within 400 m (distance-decayed), weekday 7–9 a.m. in four half-hour slots from 2025 gate data, using months with at least 10 valid weekdays. A feature only. [D23]
    - Nearby bus boardings.
    - Land-use mix, food and retail density, local betweenness, intersection density and sidewalk width.
    - College and hospital proximity, and distance to downtown.
+   - Regional labels can use only features with statewide coverage (OSM, LODES, Census blocks, MBTA and MassGIS layers); Boston-only layers such as the sidewalk inventory drop out of the regional model (proposed). [D35]
 3. Baseline: a log-linear direct-demand regression with five features.
 4. Model: LightGBM with monotonic constraints on the density features, plus quantile models for P10, P50 and P90.
-5. Validation: leave-location-out folds and neighborhood folds. Report RMSE on log volume and Spearman rank correlation; it must beat the baseline on Spearman.
+5. Validation: leave-location-out folds and neighborhood folds. Report RMSE on log volume and Spearman rank correlation; it must beat the baseline on Spearman. With regional labels, folds leave whole towns out, and the final test is the 16 Boston locations and the 18 field sessions. [D35]
 6. Interpretation: a SHAP summary and the top drivers per segment.
 7. Prediction: every segment within 15 minutes of an outlet or candidate.
 8. Independent test: the Phase 5 field counts, with predictions frozen before counting.
-9. Fallback: a composite activity index validated against the counts, if the model fails or labels are too few.
+9. Fallback: a composite activity index validated against the counts, if the model fails or labels are too few. If the region also has fewer than 40 locations, the index is built, labeled “index”, and the model is reported as dropped. [D35]
 
 ### Outputs
 
@@ -731,7 +746,7 @@ Phase 4 answers who has the shorter walk citywide, models how many people live i
 - [ ] At least 98% of each weight sits in a reviewed route state.
 - [ ] Bound order and monotonicity tests pass.
 - [ ] The population model is kept (beats baseline A on held-out neighborhoods) or dropped with the fallback in place. [D19]
-- [ ] The foot-traffic model is kept (beats its baseline) or dropped with the fallback in place.
+- [ ] The foot-traffic model is kept (beats its baseline) or reported as dropped, with the activity index, labeled “index”, in place. [D35]
 
 ### Questions answered
 
@@ -768,6 +783,7 @@ A separate commuter ranking scores the share of eligible origins newly within a 
 
 1. Data: fact\_store\_history for all coffee-first stores. Time runs from opening; the event is closure; relocations and open stores are censored.
    - Left truncation: stores already open when the inspection history begins enter the Cox model with delayed entry at the history start, or are excluded. The random survival forest uses only stores whose opening date is observed. [D21]
+   - Store lives follow the Phase 2 store-life rules; the history start is 2007-01-01. [D34]
 2. Features from the opening year only. No 2025 model output, such as predicted foot traffic or modeled residents, is a survival feature. [D20]
    - Time-varying, as of the opening year: jobs within 10 minutes from that year’s LODES; residents within 10 minutes from the nearest Census or ACS; competitor and same-brand density within 5 minutes from fact\_store\_history. [D20]
    - Static, because no history exists: network centrality and intersection density, treated as unchanged since opening. Walk time to the nearest rapid-transit entrance is static too, except where the GTFS archive covers the opening year; there it uses that year’s entrances. [D20]
@@ -778,7 +794,7 @@ A separate commuter ranking scores the share of eligible origins newly within a 
    - Random survival forest: kept only if it beats Cox on the stores whose opening date is observed. [D21, D26]
 4. Validation: concordance index and integrated Brier score with spatial folds, plus calibration of 5-year survival.
 5. Output: 3- and 5-year survival probability per candidate and brand.
-6. Stop rule: the register keep rule. A C-index under 0.60, failing to beat the baseline, or too few closures leaves descriptive Kaplan–Meier curves only. [D26]
+6. Stop rule: the register keep rule. A C-index under 0.60, failing to beat the baseline, or too few closures leaves descriptive Kaplan–Meier curves only. [D26] Too few means fewer than 50 real closures after the store-life rules. [D34]
 
 ### 5C. Suitability model (where to open)
 
@@ -808,9 +824,9 @@ P_{ij} = \frac{A_j e^{-\beta t_{ij}}}{\sum_k \left( A_k e^{-\beta t_{ik}} \right
 ```
 
 3. A is attractiveness by brand and format, shaped by foot traffic and station entries [D22]; t is walking time, the extra detour time for the pass-by occasion [D22, D33]; β is distance decay. All three are assumption ranges.
-4. Visits = the sum over occasions of occasion pool size × that occasion’s daily purchase probability × choice probability. Pass-by, home-based and work-based each have their own purchase probability, each a Monte Carlo range, not a split of one rate. [D22, D33] Sales = visits × average ticket × operating days.
+4. Visits = the sum over occasions of occasion pool size × that occasion’s daily purchase probability × choice probability. Pass-by, home-based and work-based each have their own purchase probability, each a Monte Carlo range, not a split of one rate. [D22, D33] Their prior is the NCA Spring 2026 figure of about 18% of adults per day: 66% drank coffee in the past day, and 28% of those had coffee prepared away from home. [D38] Sales = visits × average ticket × operating days.
 5. Cannibalization: the drop in the brand’s existing stores’ visits when a candidate is added. Net new sales = candidate sales minus cannibalized sales.
-6. Calibration: scale all three occasion purchase probabilities by one common factor so the brand’s modeled average existing store matches its public benchmark range. Their ratios stay uncertain, and the rank-stability check tests them. [D33]
+6. Calibration: scale all three occasion purchase probabilities by one common factor so the brand’s modeled average existing store matches its public benchmark range. Their ratios stay uncertain, and the rank-stability check tests them. [D33] Starbucks’ benchmark is the derived $2.41M per North America company-operated coffeehouse from the FY2026 10-K, labeled “derived”. Dunkin’ has none until its franchise disclosure document is obtained, so until then the Dunkin’ projection takes the Risks fallback: a relative index with no dollars. [D38]
 7. Monte Carlo: 10,000 draws over β, attractiveness, the three occasion purchase probabilities and ticket [D33]. Report P10, P50 and P90, plus a tornado chart of the drivers, and check that site ranks stay stable across the ratios of the occasion rates. [D22, D33]
 8. Break-even orders per day: only in the Excel worksheet with sourced cost inputs; otherwise “insufficient inputs”.
 9. Labeling: every number says “projected” and lists its assumptions beside it.
@@ -962,9 +978,9 @@ Every model follows the same rules: point-in-time features, spatial validation, 
 | Model | Question | Label | Method | Baseline | Validation | Keep rule |
 | --- | --- | --- | --- | --- | --- | --- |
 | Store matching | Are two records the same outlet? | Hand-labeled pairs | Splink or logistic regression | Name match within 75 m | Held-out pairs: precision, recall, F1 | Beats the rule on F1 |
-| Population | How many people live here now? | 2020 household population | LightGBM regression | A: units × household size (keep rule). B: 2020 block shares, comparison only [D19] | Neighborhood folds on 2020 data: MAE, block-group error; B compared on housing-changed blocks (2010→2020 backtest) or side by side [D19] | Beats baseline A on held-out neighborhoods [D19] |
-| Foot traffic | How many people walk past? | MPO street counts only; station entries are a feature [D23] | LightGBM with quantiles | Log-linear direct-demand model | Leave-location-out: log RMSE, Spearman; field counts | Beats the baseline on Spearman |
-| Survival | Would a store here last? | Store lifetimes and closures; delayed entry for left-truncated stores [D21] | Cox model (interpretable); random survival forest [D26] | Kaplan–Meier by brand and format [D26] | Spatial folds: C-index, integrated Brier score | Cox: C-index of at least 0.60 and beats Kaplan–Meier. Random survival forest: also beats Cox on stores with observed openings [D21, D26] |
+| Population | How many people live here now? | 2020 household population | LightGBM regression | A: units × household size (keep rule). B: 2020 block shares, comparison only [D19] | Neighborhood folds on 2020 data: MAE, block-group error; B compared on housing-changed blocks (2010→2020 backtest on harmonized FY11 and FY21 definitions [D36]) or side by side [D19] | Beats baseline A on held-out neighborhoods [D19] |
+| Foot traffic | How many people walk past? | MPO street counts only; station entries are a feature [D23]; P counts from every MPO town, count year as a feature [D35] | LightGBM with quantiles | Log-linear direct-demand model | Leave-town-out [D35]: log RMSE, Spearman; final test on the 16 Boston locations and the field counts [D35] | Beats the baseline on Spearman; fewer than 40 regional locations: dropped, index fallback [D35] |
+| Survival | Would a store here last? | Store lifetimes and closures; delayed entry for left-truncated stores [D21]; Phase 2 store-life rules, at least 50 real closures [D34] | Cox model (interpretable); random survival forest [D26] | Kaplan–Meier by brand and format [D26] | Spatial folds: C-index, integrated Brier score | Cox: C-index of at least 0.60 and beats Kaplan–Meier. Random survival forest: also beats Cox on stores with observed openings [D21, D26] |
 | Suitability | Does this place fit the brand? | Brand outlets, positive-unlabeled | PU learning with LightGBM; no predicted foot traffic [D32] | Rank by jobs plus residents within 10 min | Temporal holdout with features as of the cutoff year [D25]: AUC, precision in top 10% | AUC of at least 0.60 and beats the baseline |
 | Corridor types | What kind of corridor is this? | None | k-means; Gaussian mixture | None | Silhouette, BIC, bootstrap stability | Stable and readable clusters |
 
@@ -973,7 +989,7 @@ Every model follows the same rules: point-in-time features, spatial validation, 
 - Point-in-time features: every feature row has an as-of date, and training joins only features dated before the label event.
 - Leakage checks: a store never contributes to its own features, and suitability never sees same-brand distance or density.
 - Survival features come from each store’s opening year; features with no history are static and listed as static in 5B. [D20]
-- Foot-traffic labels are MPO street counts only; station entries are features. [D23]
+- Foot-traffic labels are MPO street counts only; station entries are features. [D23] Labels come from every MPO town, with count year as a feature, and folds leave whole towns out. [D35]
 - Spatial validation: folds split by neighborhood, so nearby blocks never sit in both training and test data.
 - Small data first: simple models, regularization and a small parameter grid. No large hyperparameter search.
 - Uncertainty: quantile models or conformal intervals for predictions; Monte Carlo for projections.
@@ -1020,11 +1036,12 @@ A phase gate passes only when its tests pass. A failed test holds the affected o
 | Test | Condition | If it fails |
 | --- | --- | --- |
 | Feature timing | No feature is dated after its label event | Rebuild features point-in-time |
-| Split integrity | No neighborhood or count location sits in both training and test folds | Rebuild the folds |
+| Split integrity | No town [D35], neighborhood or count location sits in both training and test folds | Rebuild the folds |
 | Baseline | Each kept model meets its model-register keep rule on held-out data [D26] | Drop the model and use the fallback |
 | Population comparison | Baseline B is never the keep rule; it is reported on housing-changed blocks (backtest) or side by side [D19] | Fix the validation report |
 | Prediction sanity | Predictions are non-negative; population totals reconcile within tolerance | Inspect features and targets |
 | Survival censoring | Open stores are censored; relocations never count as closures | Fix store-history logic |
+| Store lives | The same business at the same address, reissued within 12 months, is one life; licenses with no issue date are excluded and counted; no entry date precedes 2007-01-01 [D34] | Fix store-history logic |
 | Left truncation | Stores open before the history start enter at the history start or are excluded; none enters the random survival forest; no entry date precedes the history start [D21] | Fix entry times in fact\_store\_history |
 | Huff shares | Choice probabilities sum to 1 for every demand point | Fix the denominator set |
 | Huff occasions | Pass-by plus home-based residents equal each origin’s residents with no overlap; foot traffic and station entries enter only through attractiveness [D22] | Fix the occasion build |
@@ -1056,14 +1073,14 @@ Every risk has a fallback that keeps v1 shippable, and none of them blocks the c
 | Risk | Early sign | Fallback |
 | --- | --- | --- |
 | The license portal serves a challenge page | HTML arrives instead of CSV | Use the manually downloaded official CSV as an explicit input |
-| The inspection history lacks closures | Fewer than 50 closures in Phase 1 | Descriptive survival curves only; older Overture releases as a cross-check |
-| Too few Boston pedestrian counts | Fewer than 40 count locations | An activity index validated against the counts and field sessions |
+| The inspection history lacks closures | Fewer than 50 real closures after the Phase 2 store-life rules [D34] | Descriptive survival curves only; older Overture releases as a cross-check |
+| Too few pedestrian counts | Fewer than 40 count locations: Boston has 16, so the MPO region is checked next [D35] | An activity index labeled “index”, validated against the counts and field sessions; the model is reported as dropped [D35] |
 | Assessment fields differ between FY21 and FY26 | The Phase 1 schema check | The simple dasymetric method |
 | Posted hours are sparse | Many outlets with unknown hours | Structural access; the earlier-opening test only where hours are verified |
 | A geospatial package fails on Windows | Import or install errors | conda-forge, then WSL2 |
 | Citywide routing is slow | A run takes over an hour | Tighter cutoffs, caching, then igraph |
 | Models overfit the small samples | Validation scores far below training scores | Simpler models, fewer features, the stop rule |
-| No usable public sales benchmark | 10-K or Item 19 figures unusable | Show the projection as a relative index, with no dollars |
+| No usable public sales benchmark | 10-K or Item 19 figures unusable; Dunkin’s Item 19 counts as unusable until the document itself is obtained [D38] | Show the projection as a relative index, with no dollars |
 | The pinned Overture release is gone | Release not listed | Pin the nearest supported release and log the change |
 | The best pair ties the naive pair | Zero difference | Report the tie and lead with another validated finding |
 | Field sessions are disrupted | Rain, events or construction | Repeat the session and record the conditions |
@@ -1109,7 +1126,7 @@ exceptions, data lineage and open decisions.
 | 2 | Label 150–300 matching pairs; adjudicate every outlet; check Logan, North Station and Longwood |
 | 3 | Hand-check at least 12 routes in QGIS |
 | 4 | Review model validation and approve keep or drop for the population and foot-traffic models |
-| 5 | Collect posted hours; review candidate exclusions; run site reviews, 18 count sessions and the price checks; make the final picks |
+| 5 | Collect posted hours; review candidate exclusions; run site reviews, 18 count sessions and the price checks; obtain the Dunkin’ franchise disclosure document from a state registry [D38]; make the final picks |
 | 6 | Write the memo, record the walkthrough and fill the resume bullets with reproduced numbers |
 
 ## Appendix
@@ -1137,7 +1154,8 @@ These values go into config/boston.json in Phase 1. “Playbook” values come f
 | Hour snapshots | Tue 06:30, 07:30, 12:30, 17:30; Sat 09:30; Sun 08:30 | Playbook |
 | Earlier-opening window | The hour before each store’s verified opening, in 15-minute steps [D28] | D28 |
 | Foot-traffic station feature | Weekday 07:00–09:00, four half-hour slots [D23] | D23 |
-| Foot-traffic count years | Recent years, excluding 2020–2021, or count year as a feature [D24] | D24 |
+| Foot-traffic count years | Count year as a feature [D24, D35] | D24; D35 |
+| Foot-traffic labels | Weekday 7–9 a.m. P counts from every MPO town; folds leave whole towns out; final test on the 16 Boston locations and the 18 field sessions; under 40 regional locations: activity index labeled “index”, model dropped [D35] | D35 |
 | Crossing penalty | +15 s per major crossing, as a sensitivity | Playbook |
 | Routing target | At least 98% of weight in a reviewed route state | Playbook |
 | Cross-validation | 5 folds grouped by neighborhood; seed 20261223 | Proposed |
@@ -1145,8 +1163,12 @@ These values go into config/boston.json in Phase 1. “Playbook” values come f
 | Model keep thresholds | C-index and temporal AUC of at least 0.60; beat the baseline | Proposed |
 | Monte Carlo draws | 10,000 | Proposed |
 | Relocation rule | Same brand within 400 m and 12 months | Proposed |
+| Store-life rules | Same business at the same address, reissued within 12 months: one life. 2007-01-01 issue dates mark the history start, with delayed entry. Licenses with no issue date: excluded and counted [D34] | D34 |
 | Population check | City total within ±3% of the latest Census estimate | Proposed |
-| Label feasibility | At least 50 closures; at least 40 count locations | Proposed |
+| Label feasibility | At least 50 real closures after the store-life rules [D34]; at least 40 count locations across MPO towns [D35] | Proposed; D34; D35 |
+| City boundary | Membership: S08 water-included polygon; map display: S08 water-excluded polygon [D37] | D37 |
+| Sales benchmarks | Starbucks: $2.41M per North America company-operated coffeehouse, derived from the FY2026 10-K; Dunkin’: none until the franchise disclosure document is obtained [D38] | D38 |
+| Purchase-probability prior | About 18% of adults per day: NCA Spring 2026, 66% past-day × 28% of them away from home [D38] | D38 |
 
 ### Data collection forms
 
