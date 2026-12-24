@@ -14,7 +14,6 @@ from coffee import __version__
 from coffee.inventory import STEPS as INVENTORY_STEPS
 
 LATER = {
-    "models": 4,
     "scenarios": 5,
     "project": 5,
     "export": 6,
@@ -79,6 +78,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--steps", default="all", help="comma list: matrix, metrics (default all)"
     )
 
+    models = sub.add_parser("models", help="Phase 4B and 4C: population and foot-traffic models")
+    models.add_argument("--config", default="config/boston.json", help="path to boston.json")
+    models.add_argument("--steps", default="all", help="population, foot_traffic (default all)")
+
     for name, phase in LATER.items():
         cmd = sub.add_parser(name, help=f"built in Phase {phase}")
         cmd.add_argument("rest", nargs=argparse.REMAINDER)
@@ -93,6 +96,10 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.command == "models":
+        from coffee.models.run import main as run_models
+
+        return run_models(args)
     if args.command == "baseline":
         from coffee.baseline.run import main as run_baseline
 

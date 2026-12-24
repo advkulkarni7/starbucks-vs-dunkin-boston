@@ -2,13 +2,13 @@
 
 Written and approved 24 Dec 2026 by the automated process under D51 (not human-reviewed). Source of truth: `docs/plan.md` (Phase 4). Seed 20261223. Order: 4A with 2020 residents and jobs first, then 4B (modeled residents join 4A), then 4C.
 
-## 1. Gate (docs/plan.md, Phase 4)
+## 1. Gate (docs/plan.md, Phase 4), ticked 24 Dec 2026 by the automated process under D51 (not human-reviewed)
 
-- [ ] The four groups plus unknown add up to the full base for every weight.
-- [ ] At least 98% of each weight sits in a reviewed route state.
-- [ ] Bound order and monotonicity tests pass.
-- [ ] The population model is kept (beats baseline A on held-out neighborhoods) or dropped with the fallback in place. [D19]
-- [ ] The foot-traffic model is kept (beats its baseline) or reported as dropped, with the activity index, labeled "index", in place. [D35]
+- [x] The four groups plus unknown add up to the full base for every weight.
+- [x] At least 98% of each weight sits in a reviewed route state.
+- [x] Bound order and monotonicity tests pass.
+- [x] The population model is kept (beats baseline A on held-out neighborhoods) or dropped with the fallback in place. [D19]
+- [x] The foot-traffic model is kept (beats its baseline) or reported as dropped, with the activity index, labeled "index", in place. [D35]
 
 ## 2. 4A: access baseline (`python -m coffee baseline`)
 
@@ -91,3 +91,5 @@ Written and approved 24 Dec 2026 by the automated process under D51 (not human-r
 | --- | --- | --- |
 | Plan approval | 24 Dec 2026 | Approved by the automated process under D51 (not human-reviewed). |
 | 4A | 24 Dec 2026 | Decided by the automated process, not human-reviewed (D51). D59 (analysis definitions) and D60 (fragment re-snap: 113 of 133 'disconnected' origins were OSM fragments near the main graph) logged. Q1 leader Dunkin' (10-minute resident reach 52.3% against 22.4%, primary set; modeled). Q2: the lead is mostly extra stores. Gate checks for groups, bounds, monotonicity and the 98% reviewed share pass. `reports/04_access.md`. |
+| 4B, 4C | 24 Dec 2026 | Decided by the automated process (D51). Population kept: held-out MAE 16.84 against 20.55 (D61 calibrated units). Foot traffic kept: leave-town-out Spearman 0.790 against 0.637; Boston test 0.745 (D62 residual bands). |
+| Gate | 24 Dec 2026 | Checked and tagged `phase-4` by the automated process under D51 (not human-reviewed). `reports/04_gate_report.md`. |

@@ -24,6 +24,7 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 # Phase 4 analysis code builds long report rows and metric expressions
 "src/coffee/baseline/*.py" = ["E501"]
+"src/coffee/models/*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

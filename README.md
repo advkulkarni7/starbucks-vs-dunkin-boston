@@ -11,7 +11,8 @@ the working rules for the coding agent are in the local working notes (not publi
 | 1. Setup and source proof | Passed, tag `phase-1` (23 Dec 2026) |
 | 2. Store inventory, matching model and store history | Passed, tag `phase-2` (24 Dec 2026); gate report [`reports/02_gate_report.md`](reports/02_gate_report.md) |
 | 3. Walking network pilot | Passed, tag `phase-3` (24 Dec 2026); gate report [`reports/03_gate_report.md`](reports/03_gate_report.md) |
-| 4. Boston baseline, population and foot-traffic models | In progress |
+| 4. Boston baseline, population and foot-traffic models | Passed, tag `phase-4` (24 Dec 2026); gate report [`reports/04_gate_report.md`](reports/04_gate_report.md) |
+| 5. Expansion, ML scoring, projections and field validation | In progress |
 
 ## Who made the calls (provenance)
 

@@ -230,9 +230,11 @@
       "phase1": "download",
       "access": {"method": "http", "files": [
         {"url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b08301.dat", "name": "acsdt5y2024-b08301.dat", "expect": "txt"},
+        {"url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25010.dat", "name": "acsdt5y2024-b25010.dat", "expect": "txt"},
+        {"url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25002.dat", "name": "acsdt5y2024-b25002.dat", "expect": "txt"},
         {"url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20245YR.txt", "name": "Geos20245YR.txt", "expect": "txt"}],
         "api": {"base": "https://api.census.gov/data", "dataset": "acs/acs5", "available_years_from": 2009}},
-      "notes": "Keyless ACS table-based summary files (playbook section 3). The Census API answered metadata keyless on 23 Dec 2026 but refused data queries without a key. Phase 1 loads one table (B08301); full pulls come in Phase 4.",
+      "notes": "Keyless ACS table-based summary files (playbook section 3). The Census API answered metadata keyless on 23 Dec 2026 but refused data queries without a key. Phase 1 loads one table (B08301); Phase 4 adds B25010 (average household size) and B25002 (occupancy) for population baseline A [D19].",
       "license_note": "U.S. Census Bureau: public domain", "confirmed": "2026-12-23", "decisions": ["D20", "D22"]
     },
     {

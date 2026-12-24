@@ -1,0 +1,48 @@
+{
+  "run_id": "r20261224T100141Z",
+  "locations": 74,
+  "towns": 25,
+  "boston_locations": 16,
+  "sessions": 195,
+  "cv": {
+    "model": {
+      "rmse_log": 1.0369840474913483,
+      "spearman": 0.7897484506884218
+    },
+    "baseline": {
+      "rmse_log": 1.343191428404001,
+      "spearman": 0.6366618538926322
+    }
+  },
+  "boston_test": {
+    "n": 16,
+    "model": {
+      "spearman": 0.7446653965971541,
+      "rmse_log": 1.1527630891732679
+    },
+    "baseline": {
+      "spearman": 0.36470588235294116,
+      "rmse_log": 1.5203119886999747
+    }
+  },
+  "keep": true,
+  "residual_band_log": {
+    "p10": -1.5726741053433526,
+    "p90": 1.1253547909964288
+  },
+  "shap_top": {
+    "downtown_m": 0.4382,
+    "res_800": 0.4225,
+    "jobs_400": 0.3448,
+    "jobs_800": 0.3115,
+    "college_m": 0.195,
+    "hospital_m": 0.1837,
+    "junctions_400": 0.115,
+    "count_year": 0.1019,
+    "food_retail_400": 0.0834,
+    "res_400": 0.0273,
+    "entries_400": 0.0066
+  },
+  "method": "LightGBM with monotone density features for P50; P10 and P90 from its leave-town-out residuals (modeled pedestrians per hour, weekday 7-9 a.m.)",
+  "segments_predicted": 268394
+}

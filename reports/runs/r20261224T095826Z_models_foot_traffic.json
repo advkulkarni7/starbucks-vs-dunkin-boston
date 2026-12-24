@@ -1,0 +1,5 @@
+{
+  "run_id": "r20261224T095826Z",
+  "status": "failed",
+  "error": "LightGBMError('Cannot use ``monotone_constraints`` in quantile objective, please disable it.')"
+}
