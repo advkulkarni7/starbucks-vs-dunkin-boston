@@ -110,7 +110,7 @@ def run_controls(cfg, con, run_id: str, *, report_path: Path | None = None) -> d
         boundary = (ROOT / s08["path"]).as_posix()
         in_boundary = con.execute(
             "WITH b AS (SELECT ST_Transform(ST_Union_Agg(geom), 'EPSG:4326', 'EPSG:26986') AS g "
-            f"FROM ST_Read('{boundary}')) "
+            f"FROM ST_Read('{boundary}', allowed_drivers = ['GeoJSONSeq'])) "
             "SELECT o.point_source, COUNT(*) FILTER (WHERE ST_Intersects(b.g, o.geom)), COUNT(*) "
             "FROM origin_block_point o, b GROUP BY 1 ORDER BY 1"
         ).fetchall()

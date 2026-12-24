@@ -9,7 +9,7 @@
 
 CREATE OR REPLACE TABLE ev_boundary AS
 SELECT ST_Transform(ST_Union_Agg(geom), 'EPSG:4326', 'EPSG:26986') AS geom
-FROM ST_Read('{{boundary_path}}');
+FROM ST_Read('{{boundary_path}}', allowed_drivers = ['GeoJSONSeq']);
 
 CREATE OR REPLACE TABLE ev_bbox AS
 WITH b AS (

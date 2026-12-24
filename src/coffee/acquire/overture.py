@@ -39,7 +39,7 @@ def fetch_overture(session, access: dict, dest: Path, boundary_path: Path) -> li
         SELECT ST_Transform(ST_Buffer(ST_Transform(ST_Union_Agg(geom), 'EPSG:4326', 'EPSG:26986'),
                                       {float(access["buffer_m"])}),
                             'EPSG:26986', 'EPSG:4326') AS g
-        FROM ST_Read('{_q(boundary_path)}')""")
+        FROM ST_Read('{_q(boundary_path)}', allowed_drivers = ['GeoJSONSeq'])""")
     xmin, ymin, xmax, ymax = con.execute(
         "SELECT ST_XMin(g), ST_YMin(g), ST_XMax(g), ST_YMax(g) FROM clip"
     ).fetchone()
