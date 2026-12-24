@@ -1,6 +1,6 @@
 # Phase 3: showcase route (signature question groundwork)
 
-Run `r20261224T091741Z`. Origin `O-250250304003001` (a 2020 block about 500 m from North Station); entrance `S-door-north-valenti` (GTFS). Walk times are **modeled** at 80 m/min on the OSM graph.
+Run `r20261224T094559Z`. Origin `O-250250304003001` (a 2020 block about 500 m from North Station); entrance `S-door-north-valenti` (GTFS). Walk times are **modeled** at 80 m/min on the OSM graph.
 
 | Walk | Minutes | Extra walk (minutes) | Door |
 | --- | ---: | ---: | --- |

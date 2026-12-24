@@ -177,6 +177,23 @@ def step_snap(cfg, con, run_id: str) -> dict:
     pts["connector_m"], pts["component"], pts["snap_status"] = (
         s["connector_m"], s["component"], s["status"])  # fmt: skip
     pts["snap_x"], pts["snap_y"] = s["snap_xy"][:, 0], s["snap_xy"][:, 1]
+    pts["fragment_resnap"] = False
+    minor = np.nonzero(pts["component"].to_numpy() != 0)[0]
+    if len(minor):  # [D60] an OSM fragment near the main graph is not a real disconnection
+        main = nw.snappable & (nw.component[nw.u] == 0)
+        nw_main = r.Network(nw.node_id, nw.xy, nw.u, nw.v, nw.length, nw.direction,
+                            nw.major_crossing, nw.component, main)  # fmt: skip
+        sm = nw_main.snap(pts[["x", "y"]].to_numpy()[minor])
+        ok = sm["connector_m"] <= r.QUARANTINE_M
+        idx = minor[ok]
+        for col, val in (("segment", sm["segment"][ok]), ("t", sm["t"][ok]),
+                         ("connector_m", sm["connector_m"][ok]),
+                         ("component", sm["component"][ok]),
+                         ("snap_status", sm["status"][ok]),
+                         ("snap_x", sm["snap_xy"][ok, 0]),
+                         ("snap_y", sm["snap_xy"][ok, 1])):  # fmt: skip
+            pts.loc[idx, col] = val
+        pts.loc[idx, "fragment_resnap"] = True
     # inside the graph extent? a point beyond it cannot be routed: quarantined
     con.register("_p", pts)
     con.execute("""
@@ -197,6 +214,7 @@ def step_snap(cfg, con, run_id: str) -> dict:
         "points": len(pts),
         "by_kind_status": {f"{k}/{st}": n for k, st, n, *_ in stats},
         "moved_within_block": moved,
+        "fragment_resnaps": int(pts["fragment_resnap"].sum()),
     }
     res = con.execute("""
         SELECT kind, resolution, COUNT(*), round(SUM(coalesce(pop_w, 0))),
@@ -216,6 +234,10 @@ def step_snap(cfg, con, run_id: str) -> dict:
         "On a minor component |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
         *[f"| {a} | {b} | {c} | {d} | {e} | {f} |" for a, b, c, d, e, f in stats],
+        "",
+        f"Points on a small OSM fragment (a driveway or parking aisle) with the main graph within "
+        f"100 m were re-snapped to the main graph [D60]: {int(pts['fragment_resnap'].sum())}. "
+        "Points still on a minor component are real disconnections.",
         "",
         "## Every quarantined snap resolved or excluded [D57]",
         "",

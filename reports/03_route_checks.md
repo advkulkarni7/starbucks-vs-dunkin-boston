@@ -1,6 +1,6 @@
 # Phase 3: hand-checked routes (desk check)
 
-Run `r20261224T092052Z`. **Desk check by the automated process, not human-reviewed (D51)**: each route was rendered over the graph and judged from the image and its numbers, not in QGIS and not on site. Valid means the route follows walkable ways, crosses rail, water and limited-access roads only on a bridge, underpass or crossing, and is not shorter than the straight line.
+Run `r20261224T094559Z`. **Desk check by the automated process, not human-reviewed (D51)**: each route was rendered over the graph and judged from the image and its numbers, not in QGIS and not on site. Valid means the route follows walkable ways, crosses rail, water and limited-access roads only on a bridge, underpass or crossing, and is not shorter than the straight line.
 
 | Route | Test | Target | Network m | Straight m | Minutes | Verdict | Reason |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |

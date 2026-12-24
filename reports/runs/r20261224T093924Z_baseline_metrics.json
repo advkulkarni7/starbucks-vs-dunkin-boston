@@ -1,0 +1,55 @@
+{
+  "run_id": "r20261224T093924Z",
+  "weights": [
+    "pop",
+    "jobs"
+  ],
+  "origins": 6156,
+  "reviewed_share": {
+    "pop": 0.999994009269563,
+    "jobs": 0.9970745184770281
+  },
+  "states": {
+    "pop": {
+      "beyond": 2227.0,
+      "disconnected": 154.3,
+      "reached": 673261.6,
+      "unknown": 4.0
+    },
+    "jobs": {
+      "beyond": 269.0,
+      "disconnected": 839.6,
+      "reached": 650920.3,
+      "unknown": 1913.1
+    }
+  },
+  "q1_leader": "Dunkin",
+  "q1_reach_primary_pop_600": {
+    "Dunkin": 0.5227648461400702,
+    "Starbucks": 0.22363453104949774
+  },
+  "q2_primary_pop": {
+    "larger": "Dunkin",
+    "smaller": "Starbucks",
+    "k": 24,
+    "n_larger": 65,
+    "reach_larger": 353204.5,
+    "reach_smaller": 151098.0,
+    "draw_mean": 171258.2525,
+    "draw_p10": 149807.5,
+    "draw_p90": 191785.9,
+    "lead": 202106.5,
+    "extra_stores": 181946.2475,
+    "placement": 20160.252500000002,
+    "share_draws_beating_smaller": 0.886,
+    "total": 675647.0,
+    "threshold_s": 600.0,
+    "external": "none"
+  },
+  "gate": {
+    "groups_sum": true,
+    "bounds_ordered": true,
+    "monotone": true,
+    "reviewed_98": true
+  }
+}
