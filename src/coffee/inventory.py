@@ -97,10 +97,19 @@ def _decisions(cfg, con, run_id, args):
             decisions.ROOT_FIELD / "review11_blind_audit.csv",
             decisions.ROOT / "data" / "interim" / "review" / "review11_blind_audit_key.csv",
         )
-        out["blind_audit"] = {k: audit.get(k) for k in ("lines", "key_sha256")}
+        out["blind_audit"] = {k: audit.get(k) for k in ("lines", "key_sha256", "draw_unchanged")}
         if audit["lines"]:
             report = decisions.ROOT / "reports" / "02_review6.md"
             decisions.write_review6_report(con, review6, queue, audit, report)
+        if audit.get("kept"):  # the audit is labeled: score it against the key
+            key = decisions.ROOT / "data" / "interim" / "review" / "review11_blind_audit_key.csv"
+            scored = decisions.score_blind_audit(
+                decisions.ROOT_FIELD / "review11_blind_audit.csv", key
+            )
+            decisions.write_audit_report(
+                con, scored, audit["key_sha256"], decisions.ROOT / "reports" / "02_blind_audit.md"
+            )
+            out["blind_audit"]["agreement"] = scored["groups"]
     return out
 
 

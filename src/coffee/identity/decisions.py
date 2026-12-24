@@ -542,9 +542,7 @@ def build_blind_audit(con, path: Path, key_path: Path, per_decision: int = 20) -
     import hashlib
     import random
 
-    if path.exists() and any((r.get("label") or "").strip() for r in _read_csv(path)):
-        print(f"decisions: {path} has labels; it is kept as is")
-        return {"lines": 0}
+    labeled = path.exists() and any((r.get("label") or "").strip() for r in _read_csv(path))
     rng = random.Random(SEED)
     parcel = dict(con.execute("SELECT record_id, gis_id FROM geo_record_parcel").fetchall())
     campus = {g for (g,) in con.execute("SELECT gis_id FROM geo_campus_parcel").fetchall()}
@@ -581,10 +579,138 @@ def build_blind_audit(con, path: Path, key_path: Path, per_decision: int = 20) -
                     | {c: "" for c in LABEL_COLS})  # fmt: skip
         key.append({"audit_id": f"BA-{i:02d}", "pair_id": p["pair_id"], "decision": decision,
                     "venue": v, "brand": p["brand"]})  # fmt: skip
+    if labeled:  # never overwritten; say whether today's draw is still the labeled one
+        kept = _read_csv(key_path) if key_path.exists() else []
+        same = [{k: str(v) for k, v in x.items()} for x in key] == kept
+        warn = "" if same else " (WARNING: the auto pools changed since it was drawn)"
+        print(f"decisions: {path} has labels; it is kept as is{warn}")
+        digest = hashlib.sha256(key_path.read_bytes()).hexdigest() if key_path.exists() else None
+        return {"lines": len(kept), "strata": strata, "key_sha256": digest, "kept": True,
+                "draw_unchanged": same}  # fmt: skip
     _write_csv(path, rows)
     _write_csv(key_path, key)
     digest = hashlib.sha256(key_path.read_bytes()).hexdigest()
     return {"lines": len(rows), "strata": strata, "key_sha256": digest}
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float] | tuple[None, None]:
+    """95% Wilson interval for k of n."""
+    if n == 0:
+        return None, None
+    ph = k / n
+    centre = (ph + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * ((ph * (1 - ph) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def score_blind_audit(field: Path, key_path: Path) -> dict:
+    """[D45, D51] Agreement between the blind audit's labels and the rule's decisions: an
+    auto-accept agrees with a match label, an auto-reject with a non_match; unsure labels are
+    counted and left out. The labels are the automated process's (D51), so this is agreement with the automated process's
+    labels, not accuracy against human ground truth."""
+    labels = {r["audit_id"]: r for r in _read_csv(field)}
+    lines = []
+    for k in _read_csv(key_path):
+        r = labels[k["audit_id"]]
+        lab = (r.get("label") or "").strip()
+        want = "match" if k["decision"] == "auto_accept" else "non_match"
+        agrees = None if lab in ("", "unsure") else lab == want
+        lines.append({**k, "label": lab, "agrees": agrees, "notes": r.get("notes", "")})
+    sure = [x for x in lines if x["agrees"] is not None]
+
+    def share(xs):
+        k = sum(x["agrees"] for x in xs)
+        lo, hi = wilson(k, len(xs))
+        return {"agree": k, "n": len(xs), "rate": k / len(xs) if xs else None, "lo": lo, "hi": hi}
+
+    groups = {"all": sure}
+    for field_name in ("decision", "brand", "venue"):
+        for v in sorted({x[field_name] for x in sure}):
+            groups[f"{field_name}={v}"] = [x for x in sure if x[field_name] == v]
+    return {
+        "lines": lines,
+        "unsure": len(lines) - len(sure),
+        "groups": {g: share(xs) for g, xs in groups.items()},
+    }
+
+
+def _label_note(notes: str) -> str:
+    """The free note a label carries after its provenance text."""
+    return notes.split("2026-12-24; ", 1)[1] if "2026-12-24; " in notes else ""
+
+
+def write_audit_report(con, scored: dict, key_sha256: str | None, target: Path) -> None:
+    """reports/02_blind_audit.md: agreement of the blind audit with the rule, every disagreement
+    with its evidence, and the provenance of the labels."""
+    recs = _band_records(con)
+    pairs = {p["pair_id"]: p for p in _rows(con, "SELECT * FROM idn_pair")}
+    g = scored["groups"]
+
+    def pct(x):
+        return (
+            "n/a"
+            if x["rate"] is None
+            else (
+                f"{x['agree']}/{x['n']} = {x['rate']:.0%} "
+                f"(95% interval {x['lo']:.0%}-{x['hi']:.0%})"
+            )
+        )
+
+    names = {"all": "All sure labels", "decision=auto_accept": "Auto-accepted links",
+             "decision=auto_reject": "Auto-rejected links"}  # fmt: skip
+    rows = [[names.get(k, k.replace("=", ": ")), pct(v)] for k, v in g.items()]
+    off = [x for x in scored["lines"] if x["agrees"] is False]
+    body = []
+    for x in off:
+        p = pairs.get(x["pair_id"])
+        a, b = (recs[p["a_id"]], recs[p["b_id"]]) if p else ({}, {})
+        body.append([x["audit_id"], x["decision"], x["venue"], x["brand"], x["label"],
+                     round(p["distance_m"]) if p and p["distance_m"] is not None else "",
+                     a.get("address") or "", b.get("address") or "",
+                     _label_note(x["notes"])])  # fmt: skip
+    lines = [
+        "# Review 11: blind audit of the rule's links",
+        "",
+        "**Provenance [D51]: the 40 labels were decided by the automated process in a separate chat, without the "
+        "answer key, and are not human-reviewed.** The figures below are agreement between the "
+        "D46 rule and automated labels, not accuracy against human ground truth.",
+        "",
+        "The file `field/review11_blind_audit.csv` showed the evidence only (sources, names, "
+        "addresses, details and points; no decision, draft, pair id or distance). The answer key "
+        f"`data/interim/review/review11_blind_audit_key.csv` (SHA-256 `{key_sha256}`) was opened "
+        "after the labels were written. An auto-accept agrees with a match label, an auto-reject "
+        f"with a non_match label; unsure labels are left out ({scored['unsure']}).",
+        "",
+        *_md_table(["Group", "Agreement with the rule"], rows),
+        "",
+        f"## Disagreements ({len(off)})",
+        "",
+        *(
+            _md_table(
+                [
+                    "Line",
+                    "Rule",
+                    "Venue",
+                    "Brand",
+                    "Label",
+                    "Metres",
+                    "Record A",
+                    "Record B",
+                    "Label note",
+                ],
+                body,
+            )  # fmt: skip
+            if body
+            else ["None: every sure label agrees with the rule's decision."]
+        ),
+        "",
+        "With 20 links per side, an interval this wide is the honest reading: the audit can rule "
+        "out a poor rule, not certify a near-perfect one. The labeler and the rule's author are the "
+        "same system (the automated process), and the map points carry the distance the rule uses, so agreement "
+        "here measures consistency, not independent validity.",
+        "",
+    ]
+    target.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def _md_table(head: list[str], rows: list[list]) -> list[str]:

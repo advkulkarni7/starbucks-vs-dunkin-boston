@@ -176,4 +176,28 @@ def test_blind_audit_hides_the_decision(tmp_path, monkeypatch):
     rows = list(csv.DictReader(field.open(encoding="utf-8")))
     rows[0]["label"] = "match"
     decisions._write_csv(field, rows)
-    assert decisions.build_blind_audit(con, field, key, per_decision=10)["lines"] == 0
+    again = decisions.build_blind_audit(con, field, key, per_decision=10)
+    assert again["kept"] and again["draw_unchanged"] and again["lines"] == 20
+    assert list(csv.DictReader(field.open(encoding="utf-8")))[0]["label"] == "match"
+
+
+def test_score_blind_audit(tmp_path):
+    field, key = tmp_path / "audit.csv", tmp_path / "key.csv"
+    decisions._write_csv(field, [
+        {"audit_id": "BA-01", "label": "match", "notes": "x 2026-12-24; one store"},
+        {"audit_id": "BA-02", "label": "match", "notes": ""},
+        {"audit_id": "BA-03", "label": "non_match", "notes": ""},
+        {"audit_id": "BA-04", "label": "unsure", "notes": ""}])  # fmt: skip
+    cols = ("audit_id", "pair_id", "decision", "venue", "brand")
+    keyed = [("BA-01", "p1", "auto_accept", "street", "Dunkin"),
+             ("BA-02", "p2", "auto_reject", "logan", "Dunkin"),
+             ("BA-03", "p3", "auto_reject", "street", "Starbucks"),
+             ("BA-04", "p4", "auto_accept", "street", "Starbucks")]  # fmt: skip
+    decisions._write_csv(key, [dict(zip(cols, k, strict=True)) for k in keyed])
+    s = decisions.score_blind_audit(field, key)
+    assert s["unsure"] == 1
+    assert s["groups"]["all"]["agree"] == 2 and s["groups"]["all"]["n"] == 3
+    assert s["groups"]["decision=auto_reject"]["agree"] == 1
+    lo, hi = decisions.wilson(20, 20)
+    assert hi == 1.0 and 0.8 < lo < 0.85
+    assert decisions._label_note("decided by the automated process; entered 2026-12-24; one store") == "one store"
