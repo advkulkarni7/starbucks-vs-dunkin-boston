@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import hashlib
+import io
 import shutil
 from pathlib import Path
 
@@ -41,8 +42,34 @@ OBS_COLS = [
 
 
 def read_checklist(path: Path = CHECKLIST) -> list[dict]:
-    with Path(path).open(encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
+    """Read the checklist as saved by a script or by Excel (UTF-8, UTF-8 with BOM, or ANSI)."""
+    raw = Path(path).read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252")  # Excel's plain "CSV" save on Windows
+    return list(csv.DictReader(io.StringIO(text, newline="")))
+
+
+DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%Y/%m/%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M",
+                "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M")  # fmt: skip
+
+
+def parse_date(value: str | None) -> dt.date | None:
+    """ISO dates and Excel's US dates (12/24/2026, with or without a time). Two-digit years and
+    anything else return None, so the caller reports the value instead of guessing."""
+    text = (value or "").strip()
+    for fmt in DATE_FORMATS:
+        try:
+            return dt.datetime.strptime(text, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def is_shore_line(row: dict) -> bool:
+    """Shore-review lines need no locator check after D44: they are skipped on import."""
+    return "shore review" in (row.get("hint") or "")
 
 
 def has_fills(rows: list[dict]) -> bool:
@@ -54,6 +81,8 @@ def validate(rows: list[dict], today: dt.date | None = None) -> tuple[list[dict]
     today = today or dt.date.today()
     obs, problems = [], []
     for r in rows:
+        if is_shore_line(r):
+            continue  # D44: cross-border or boundary review, not a locator question
         listed = (r.get("locator_listed") or "").strip().lower()
         filled = any((r.get(c) or "").strip() for c in USER_COLS)
         if not listed:
@@ -63,10 +92,10 @@ def validate(rows: list[dict], today: dt.date | None = None) -> tuple[list[dict]
         if listed not in ANSWERS:
             problems.append(f"{r['check_id']}: locator_listed '{listed}' is not yes, no or unsure")
             continue
-        try:
-            checked = dt.date.fromisoformat((r.get("checked_date") or "").strip())
-        except ValueError:
-            problems.append(f"{r['check_id']}: checked_date missing or not YYYY-MM-DD")
+        checked = parse_date(r.get("checked_date"))
+        if checked is None:
+            shown = (r.get("checked_date") or "").strip() or "(blank)"
+            problems.append(f"{r['check_id']}: checked_date {shown!r} is missing or unreadable")
             continue
         if checked > today:
             problems.append(f"{r['check_id']}: checked_date {checked} is in the future")
@@ -181,25 +210,32 @@ def _write_report(path: Path, run_id, src, modified, rows, obs, problems, sha) -
         "A blank `locator_listed` means not checked, never “no”.",
         "",
     ]
+    shore = [r for r in rows if is_shore_line(r)]
+    lines += [
+        "| Priority | Lines | Filled | Yes | No | Unsure | Left out (problem) | Not checked |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for pri, label in (
+        (1, "1 license rows"),
+        (2, "2 evidence only, open"),
+        (3, "3 evidence only, closed or unknown"),
+    ):
+        mine = [r for r in rows if int(r["priority"]) == pri and not is_shore_line(r)]
+        filled = sum(any((r.get(c) or "").strip() for c in USER_COLS) for r in mine)
+        got = [o for o in obs if o["priority"] == pri]
+        counts = [sum(o["listed"] == a for o in got) for a in ("yes", "no", "unsure")]
+        left = filled - len(got)
+        lines.append(
+            f"| {label} | {len(mine)} | {filled} | {counts[0]} | {counts[1]} | "
+            f"{counts[2]} | {left} | {len(mine) - filled} |"
+        )
+    lines += [
+        "",
+        f"Shore-review lines skipped after D44: {len(shore)} (not imported, filled or not).",
+    ]
     if not obs and not problems:
-        lines += ["**No filled lines were found.** Nothing was imported.", ""]
-    else:
-        lines += [
-            "| Priority | Lines | Yes | No | Unsure | Not checked |",
-            "| --- | ---: | ---: | ---: | ---: | ---: |",
-        ]
-        for pri, label in (
-            (1, "1 license rows"),
-            (2, "2 evidence only, open"),
-            (3, "3 evidence only, closed or unknown"),
-        ):
-            n = sum(int(r["priority"]) == pri for r in rows)
-            got = [o for o in obs if o["priority"] == pri]
-            counts = [sum(o["listed"] == a for o in got) for a in ("yes", "no", "unsure")]
-            lines.append(
-                f"| {label} | {n} | {counts[0]} | {counts[1]} | {counts[2]} | {n - len(got)} |"
-            )
-        if problems:
-            lines += ["", "Lines left out (fix and save again):", "", *[f"- {p}" for p in problems]]
+        lines += ["", "**No filled lines were found.** Nothing was imported."]
+    if problems:
+        lines += ["", "Lines left out (fix and save again):", "", *[f"- {p}" for p in problems]]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

@@ -56,3 +56,25 @@ def test_mlflow_local_store_round_trip(tmp_path):
     assert got.data.params["seed"] == "20261223"
     assert got.data.metrics["check"] == 1.0
     assert ensure_experiment("scaffold-test", store=store, artifacts=artifacts) == exp_id
+
+
+def test_metrics_without_a_run_log_are_marked_superseded(tmp_path):
+    from coffee.db import connect
+    from coffee.governance import (
+        add_metric,
+        ensure_tables,
+        mark_superseded_metrics,
+        untraced_metrics,
+    )
+
+    con = connect(":memory:")
+    ensure_tables(con)
+    for run in ("r20260101T000000Z", "r20260102T000000Z"):
+        add_metric(con, "m1", 1.0, run_id=run)
+    (tmp_path / "r20260102T000000Z_controls.json").write_text("{}", encoding="utf-8")
+    assert untraced_metrics(con, tmp_path) == [("r20260101T000000Z", 1)]
+    marked = mark_superseded_metrics(con, tmp_path)
+    assert marked == [("r20260101T000000Z", 1, "r20260102T000000Z")]
+    assert untraced_metrics(con, tmp_path) == []
+    rows = con.execute("SELECT run_id, status FROM report_metric ORDER BY 1").fetchall()
+    assert rows == [("r20260101T000000Z", "superseded"), ("r20260102T000000Z", None)]

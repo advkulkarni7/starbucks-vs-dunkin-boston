@@ -118,3 +118,44 @@ def test_filled_file_becomes_dated_observations_with_manifest_rows(tmp_path):
     ).fetchall()
     assert man == [("S03", "manual", 1), ("S04", "manual", 2)]
     assert (tmp_path / "raw" / "S03" / "r1" / "check.csv").exists()
+
+
+def test_excel_dates_are_normalized_and_unreadable_ones_reported():
+    from coffee.identity.locators import parse_date
+
+    assert parse_date("12/24/2026") == dt.date(2026, 12, 24)
+    assert parse_date("1/5/2026") == dt.date(2026, 1, 5)
+    assert parse_date("12/24/2026 9:15") == dt.date(2026, 12, 24)
+    assert parse_date("2026-12-24") == dt.date(2026, 12, 24)
+    for bad in ("12/24/26", "24.12.2026", "Dec 24", "", None):
+        assert parse_date(bad) is None  # reported, never guessed
+    rows = [
+        line("L001", "S03", 1, locator_listed="yes", checked_date="12/24/2026"),
+        line("L002", "S03", 1, locator_listed="no", checked_date="12/24/26"),
+    ]
+    obs, problems = validate(rows, today=dt.date(2026, 12, 24))
+    assert [o["checked_date"] for o in obs] == [dt.date(2026, 12, 24)]
+    assert problems == ["L002: checked_date '12/24/26' is missing or unreadable"]
+
+
+def test_shore_lines_are_skipped_even_when_filled():
+    rows = [
+        line(
+            "E002",
+            "S03",
+            2,
+            locator_listed="yes",
+            checked_date="2026-12-24",
+            hint="at 42.3, -71.1; outside the S08 polygon but within 100 m: shore review [D41]",
+        )
+    ]
+    obs, problems = validate(rows, today=dt.date(2026, 12, 24))
+    assert obs == [] and problems == []
+
+
+def test_excel_ansi_csv_is_read(tmp_path):
+    from coffee.identity.locators import read_checklist
+
+    path = write(tmp_path / "c.csv", [line("L001", "S03", 1, notes="Caffè counter")])
+    path.write_bytes(path.read_text(encoding="utf-8").encode("cp1252"))
+    assert read_checklist(path)[0]["notes"] == "Caffè counter"

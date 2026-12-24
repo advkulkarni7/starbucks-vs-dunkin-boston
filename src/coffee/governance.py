@@ -109,6 +109,9 @@ def new_run_id() -> str:
 
 def ensure_tables(con: duckdb.DuckDBPyConnection) -> None:
     con.execute(DDL)
+    # status: NULL for a current row; 'superseded' when its run log was not kept.
+    con.execute("ALTER TABLE report_metric ADD COLUMN IF NOT EXISTS status VARCHAR")
+    con.execute("ALTER TABLE report_metric ADD COLUMN IF NOT EXISTS status_note VARCHAR")
 
 
 def add_manifest_row(con: duckdb.DuckDBPyConnection, row: dict) -> None:
@@ -203,7 +206,9 @@ def add_metric(
     limitation: str | None = None,
 ) -> None:
     con.execute(
-        "INSERT OR REPLACE INTO report_metric VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO report_metric (metric_id, scenario, geography, universe, value, "
+        "numerator, denominator, unit, label, query, run_id, limitation) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
             metric_id,
             scenario,
@@ -235,3 +240,57 @@ def export_manifest(con: duckdb.DuckDBPyConnection, path: Path) -> int:
         writer.writerow([d[0] for d in cur.description])
         writer.writerows(rows)
     return len(rows)
+
+
+def logged_runs(runs_dir: Path) -> set[str]:
+    """Run IDs that have at least one run log in reports/runs."""
+    return {p.name.split("_", 1)[0] for p in Path(runs_dir).glob("r*_*.json")}
+
+
+def mark_superseded_metrics(con: duckdb.DuckDBPyConnection, runs_dir: Path) -> list[tuple]:
+    """Mark metric rows whose run log was not kept as superseded, naming the later run.
+
+    Returns (run_id, rows, later_run) for each run marked. Rows are kept, never deleted.
+    """
+    ensure_tables(con)
+    logged = logged_runs(runs_dir)
+    runs = [
+        r
+        for (r,) in con.execute(
+            "SELECT DISTINCT run_id FROM report_metric WHERE status IS NULL ORDER BY 1"
+        ).fetchall()
+    ]
+    marked = []
+    for run in (r for r in runs if r not in logged):
+        later = con.execute(
+            "SELECT min(b.run_id) FROM report_metric a JOIN report_metric b "
+            "USING (metric_id, scenario, geography, universe) WHERE a.run_id = ? AND b.run_id > ?",
+            [run, run],
+        ).fetchall()[0][0]
+        note = (
+            f"run log not kept; the same metric was rerun in {later}"
+            if later
+            else "run log not kept; no later run of this metric"
+        )
+        n = con.execute("SELECT COUNT(*) FROM report_metric WHERE run_id = ?", [run]).fetchall()[0][
+            0
+        ]
+        con.execute(
+            "UPDATE report_metric SET status = 'superseded', status_note = ? WHERE run_id = ?",
+            [note, run],
+        )
+        marked.append((run, n, later))
+    return marked
+
+
+def untraced_metrics(con: duckdb.DuckDBPyConnection, runs_dir: Path) -> list[tuple]:
+    """Metric rows with no run log that are not marked superseded: must be empty."""
+    ensure_tables(con)
+    logged = logged_runs(runs_dir)
+    return [
+        r
+        for r in con.execute(
+            "SELECT run_id, COUNT(*) FROM report_metric WHERE status IS NULL GROUP BY 1"
+        ).fetchall()
+        if r[0] not in logged
+    ]
