@@ -1,0 +1,61 @@
+{
+  "run_id": "r20261224T042910Z",
+  "summary": {
+    "rows": 153,
+    "by_brand": {
+      "Dunkin": 109,
+      "Starbucks": 44
+    },
+    "in_portal": {
+      "Dunkin": 107,
+      "Starbucks": 42
+    },
+    "outside_portal": 4,
+    "unclassified": 4,
+    "hosts": 16,
+    "franchisee": 10,
+    "store_numbers": 16,
+    "location_labels": 13,
+    "logan_rows": 18,
+    "format_hints": 3,
+    "plain": 80
+  },
+  "checks": [
+    [
+      "norm_covers_every_hit",
+      true
+    ],
+    [
+      "norm_keys_unique",
+      true
+    ],
+    [
+      "raw_names_preserved",
+      true
+    ],
+    [
+      "rows_outside_portal_set_are_slash_joined",
+      true
+    ],
+    [
+      "every_row_has_an_address_key",
+      true
+    ],
+    [
+      "logan_fields_only_on_logan_rows",
+      true
+    ],
+    [
+      "franchisee_text_stays_restricted",
+      true
+    ],
+    [
+      "franchisee_flag_matches_restricted_table",
+      true
+    ],
+    [
+      "sql_and_python_address_keys_agree",
+      true
+    ]
+  ]
+}

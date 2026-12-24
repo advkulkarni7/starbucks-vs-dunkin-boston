@@ -1,0 +1,154 @@
+row_number,brand,name,address_raw,address_key_norm,store_number,host,location_label,gate,terminal,terminal_area,security_side,format_hint,franchisee,unclassified,in_portal_set,parse_rules,check
+913,Dunkin,Dunkin,100 Cambridge,100 cambridge,,,,,,,,,,,True,,
+914,Dunkin,Dunkin,11 Broadway,11 broadway,,,,,,,,,,,True,,
+915,Dunkin,Dunkin,214 Beacon,214 beacon,,,,,,,,,,,True,,
+916,Dunkin,Dunkin,44 Parker,44 parker,,,,,,,,,,,True,,
+917,Dunkin,Dunkin,5318 Washington,5318 washington,,,,,,,,,,,True,,
+918,Dunkin,DUNKIN',157 Seaport,157 seaport,,,,,,,,,,,True,,
+919,Dunkin,DUNKIN',1621 Blue Hill,1621 blue hill,,,,,,,,,,,True,,
+920,Dunkin,DUNKIN',1 First,1 first,,,,,,,,,,,True,,
+921,Dunkin,DUNKIN',300 Cambridge,300 cambridge,,,,,,,,,,,True,,
+922,Dunkin,DUNKIN',684 American Legion,684 american legion,,,,,,,,,,,True,,
+923,Dunkin,DUNKIN',715 Boylston,715 boylston,,,,,,,,,,,True,,
+924,Dunkin,DUNKIN DONUT,16 KNEELAND,16 kneeland,,,,,,,,,,,True,,
+925,Dunkin,DUNKIN DONUT,326 Congress,326 congress,,,,,,,,,,,True,,
+926,Dunkin,Dunkin Donuts,100 William T Morrissey,100 william t morrissey,,,,,,,,,,,True,,
+927,Dunkin,Dunkin Donuts,115 Forsyth,115 forsyth,,,,,,,,,,,True,,
+928,Dunkin,Dunkin Donuts,1200 Hyde Park,1200 hyde park,,,,,,,,,,,True,,
+929,Dunkin,Dunkin Donuts,1236 Dorchester,1236 dorchester,,,,,,,,,,,True,,
+930,Dunkin,Dunkin Donuts,1443 Tremont,1443 tremont,,,,,,,,,,,True,,
+931,Dunkin,Dunkin Donuts,147 Tremont,147 tremont,,,,,,,,,,,True,,
+932,Dunkin,Dunkin Donuts,153 Massachusetts,153 massachusetts,,,,,,,,,,,True,,
+933,Dunkin,Dunkin Donuts,1580 Dorchester,1580 dorchester,,,,,,,,,,,True,,
+934,Dunkin,Dunkin Donuts,15 Transportation,15 transportation,,,,,,,,,,,True,,
+935,Dunkin,Dunkin Donuts,1627 Tremont,1627 tremont,,,,,,,,,,,True,,
+936,Dunkin,Dunkin Donuts,179 BRIGHTON,179 brighton,,,,,,,,,,,True,,
+937,Dunkin,Dunkin Donuts,1912 Beacon,1912 beacon,,,,,,,,,,,True,,
+938,Dunkin,Dunkin Donuts,1931 Dorchester,1931 dorchester,,,,,,,,,,,True,,
+939,Dunkin,Dunkin Donuts,1 Harbor,1 harbor,,,,,,,,,,,True,,
+940,Dunkin,Dunkin Donuts,200 Terminal,200 terminal,,,,,,,,,,,True,,Logan
+941,Dunkin,Dunkin Donuts,210 HARVARD,210 harvard,,,,,,,,,,,True,,
+942,Dunkin,Dunkin Donuts,2290 Dorchester,2290 dorchester,,,,,,,,,,,True,,
+943,Dunkin,Dunkin Donuts,2489 Washington,2489 washington,,,,,,,,,,,True,,
+944,Dunkin,Dunkin Donuts,283 Huntington,283 huntington,,,,,,,,,,,True,,
+945,Dunkin,Dunkin Donuts,315 Centre,315 centre,,,,,,,,,,,True,,
+946,Dunkin,Dunkin Donuts,31 WM C KELLY,31 william c kelly,,,,,,,,,,,True,,
+947,Dunkin,Dunkin Donuts,344 Washington,344 washington,,,,,,,,,,,True,,
+948,Dunkin,Dunkin Donuts,37 Huntington,37 huntington,,,,,,,,,,,True,,
+949,Dunkin,Dunkin Donuts,405 D,405 d,,,,,,,,,,,True,,
+950,Dunkin,Dunkin Donuts,4175 WASHINGTON,4175 washington,,,,,,,,,,,True,,
+951,Dunkin,Dunkin Donuts,510 Southampton,510 southampton,,,,,,,,,,,True,,
+952,Dunkin,Dunkin Donuts,530 Commonwealth,530 commonwealth,,,,,,,,,,,True,,
+953,Dunkin,Dunkin Donuts,598 Washington,598 washington,,,,,,,,,,,True,,
+954,Dunkin,Dunkin Donuts,616 MASSACHUSETTS,616 massachusetts,,,,,,,,,,,True,,
+955,Dunkin,Dunkin Donuts,711 Atlantic,711 atlantic,,,,,,,,,,,True,,
+956,Dunkin,Dunkin Donuts,719 Gallivan,719 gallivan,,,,,,,,,,,True,,
+957,Dunkin,Dunkin Donuts,736 Cambridge,736 cambridge,,,,,,,,,,,True,,
+958,Dunkin,Dunkin Donuts,750 Washington,750 washington,,,,,,,,,,,True,,
+959,Dunkin,Dunkin Donuts,75 L,75 l,,,,,,,,,,,True,,
+960,Dunkin,Dunkin Donuts,77 MILK ST,77 milk,,,,,,,,,,,True,,
+961,Dunkin,Dunkin Donuts,875 William T Morrissey,875 william t morrissey,,,,,,,,,,,True,,
+962,Dunkin,Dunkin' Donuts,1131 Tremont,1131 tremont,,,,,,,,,,,True,,
+963,Dunkin,Dunkin' Donuts,13 Maverick,13 maverick,,,,,,,,,,,True,,
+964,Dunkin,Dunkin' Donuts,1926 Columbus,1926 columbus,,,,,,,,,,,True,,
+965,Dunkin,Dunkin' Donuts,1 DEACONESS,1 deaconess,,,,,,,,,,,True,,
+966,Dunkin,Dunkin' Donuts,21 AUSTIN,21 austin,,,,,,,,,,,True,,
+967,Dunkin,Dunkin' Donuts,235 Washington,235 washington,,,,,,,,,,,True,,
+968,Dunkin,Dunkin' Donuts,2360 Washington,2360 washington,,,,,,,,,,,True,,
+969,Dunkin,Dunkin' Donuts,256 Boston,256 boston,,,,,,,,,,,True,,
+970,Dunkin,Dunkin' Donuts,356 Bennington,356 bennington,,,,,,,,,,,True,,
+971,Dunkin,Dunkin' Donuts,7 Walk Hill,7 walk hill,,,,,,,,,,,True,,
+972,Dunkin,Dunkin' Donuts,847 Dorchester,847 dorchester,,,,,,,,,,,True,,
+973,Dunkin,Dunkin' Donuts,951 Bennington,951 bennington,,,,,,,,,,,True,,
+974,Dunkin,DUNKIN DONUTS',20 North,20 north,,,,,,,,,,,True,,
+975,Dunkin,DUNKIN DONUTS',800 Boylston,800 boylston,,,,,,,,,,,True,,
+976,Dunkin,DUNKIN' DONUTS,16 Tremont,16 tremont,,,,,,,,,,,True,,
+977,Dunkin,DUNKIN' DONUTS #0311,818 Harrison,818 harrison,0311,,,,,,,,,,True,store_number,
+978,Dunkin,Dunkin Donuts/1138 Washington St.,1138 Washington,1138 washington,,,1138 washington st,,,,,,,,True,location_matches_address,
+979,Dunkin,Dunkin Donuts (209 North Harvard St.),209 NORTH HARVARD,209 north harvard,,,209 north harvard st,,,,,,,,True,location_matches_address,
+980,Dunkin,Dunkin Donuts (219 Cambridge),219 Cambridge,219 cambridge,,,219 cambridge,,,,,,,,True,location_matches_address,
+981,Dunkin,Dunkin Donuts(757 Centre St.),757 Centre,757 centre,,,757 centre st,,,,,,,,True,location_matches_address,
+982,Dunkin,Dunkin Donuts (895 Morton St.),895 Morton,895 morton,,,895 morton st,,,,,,,,True,location_matches_address,
+983,Dunkin,Dunkin Donuts/Airside,400 Terminal,400 terminal,,,,,,,post-security,,,,True,security:airside,Logan
+984,Dunkin,DUNKIN DONUTS (ALLSTON),509 Cambridge,509 cambridge,,,allston,,,,,,,,True,location_matches_address,
+985,Dunkin,Dunkin Donuts-Amer Airlines/Landside,200 LOGAN AIRPORT TRMNL B,200 logan airport terminal b,,american airlines,,,B,,pre-security,,,,True,"host_logan_label,security:landside,terminal_from_address",host; Logan
+986,Dunkin,DUNKIN DONUTS(ARRIVAL),100 Terminal,100 terminal,,,,,,arrival,,,,,True,terminal_area,Logan
+987,Dunkin,Dunkin Donuts at Old Colony,75 OLD COLONY,75 old colony,,,old colony,,,,,,,,True,location_matches_address,
+988,Dunkin,DUNKIN DONUTS BLUE HILL AVE,456 Blue Hill,456 blue hill,,,blue hill ave,,,,,,,,True,location_matches_address,
+989,Dunkin,Dunkin' Donuts([franchisee]),155 Spring,155 spring,,,,,,,,,[restricted],,True,franchisee_suffix,franchisee label
+990,Dunkin,Dunkin Donuts (Canal St.),168 Canal,168 canal,,,canal st,,,,,,,,True,location_matches_address,
+991,Dunkin,Dunkin Donuts (Causeway St.),55 Causeway,55 causeway,,,causeway st,,,,,,,,True,location_matches_address,
+992,Dunkin,DUNKIN DONUTS (CITY PLACE),8 Park,8 park,,,,,,,,,,city place,True,unclassified,unclassified label
+993,Dunkin,DUNKIN DONUTS(DEPARTURE),100 LOGAN AIRPORT TRMNL A,100 logan airport terminal a,,,,,A,departure,,,,,True,"terminal_area,terminal_from_address",Logan
+994,Dunkin,DUNKIN DONUTS/[franchisee],100 Legends,100 legends,,,,,,,,,[restricted],,True,franchisee_suffix,franchisee label
+995,Dunkin,DUNKIN DONUTS(FRANKLIN),265 Franklin,265 franklin,,,franklin,,,,,,,,True,location_matches_address,
+996,Dunkin,DUNKIN DONUTS/GALLERIA,340 Longwood,340 longwood,,,,,,,,,,galleria,True,unclassified,unclassified label
+997,Dunkin,DUNKIN DONUTS @ HAYDEN HALL,330 HUNTINGTON,330 huntington,,hayden hall,,,,,,,,,True,host_at,host
+998,Dunkin,DUNKIN DONUTS/HYDE PK AVE,1800 Hyde Park,1800 hyde park,,,hyde park ave,,,,,,,,True,location_matches_address,
+999,Dunkin,Dunkin Donuts Kiosk,640 Atlantic,640 atlantic,,,,,,,,kiosk,,,True,format,format
+1000,Dunkin,Dunkin Donuts @ MBTA Station,145 Dartmouth,145 dartmouth,,mbta station,,,,,,,,,True,host_at,host
+1001,Dunkin,Dunkin Donuts North Station,100 Legends,100 legends,,,,,,,,,,north station,True,unclassified,unclassified label
+1002,Dunkin,DUNKIN DONUTS/[franchisee],66 CORNHILL,66 cornhill,,,,,,,,,[restricted],,True,franchisee_suffix,franchisee label
+1003,Dunkin,DUNKIN DONUTS(SATELLITE),100 Terminal,100 terminal,,,,,,satellite,,,,,True,terminal_area,Logan
+1004,Dunkin,DUNKIN DONUTS/[franchisee],440 Massachusetts,440 massachusetts,,,,,,,,,,[franchisee],True,unclassified,unclassified label
+1005,Dunkin,Dunkin Donuts @ Stop & Shop,1100 MASSACHUSETTS,1100 massachusetts,,stop and shop,,,,,,,,,True,host_at,host
+1006,Dunkin,Dunkin Donuts (V.F.W. Pkwy.),1435 V F W,1435 vfw,,,v f w pkwy,,,,,,,,True,location_matches_address,
+1007,Dunkin,DUNKIN DONUTS/[franchisee],500 Terminal,500 terminal,,,,,,,,,[restricted],,True,franchisee_suffix,franchisee label; Logan
+1008,Dunkin,DUNKIN' DONUTS-[franchisee],111 State,111 state,,,,,,,,,[restricted],,True,franchisee_repeated,franchisee label
+1009,Dunkin,DUNKIN' DONUTS/[franchisee],1 Summer,1 summer,,,,,,,,,[restricted],,True,franchisee_repeated,franchisee label
+1010,Dunkin,DUNKIN'DONUTS/[franchisee],101 Summer,101 summer,,,,,,,,,[restricted],,True,franchisee_repeated,franchisee label
+1011,Dunkin,DUNKIN DONUTS([franchisee]),942 Hyde Park,942 hyde park,,,,,,,,,[restricted],,True,franchisee_suffix,franchisee label
+1012,Dunkin,DUNKIN/DONUT/[franchisee],630 Washington,630 washington,,,,,,,,,[restricted],,True,"brand_fragment,franchisee_repeated",franchisee label
+1013,Dunkin,Dunkin Gate C 29,300 Terminal,300 terminal,,,,C29,,,,,,,True,gate,Logan
+1014,Dunkin,Dunkin Gate C Baggage Claim,300 Terminal,300 terminal,,,,C,,baggage claim,,,,,True,"gate,terminal_area",Logan
+1015,Dunkin,Dunkin/Hudson Gate C25,300 Terminal,300 terminal,,hudson,,C25,,,,,,,True,"gate,host_logan_label",host; Logan
+1016,Dunkin,DUNKIN ([franchisee]),4610 Washington,4610 washington,,,,,,,,,[restricted],,True,franchisee_suffix,franchisee label
+1017,Dunkin,Dunkin (store 1916),1 Harborside,1 harborside,1916,,,,,,,,,,True,store_number,
+1018,Dunkin,Dunkin-Term E Airside,100 Terminal,100 terminal,,,,,E,,post-security,,,,True,"security:airside,terminal",Logan
+1200,Dunkin,Franciscan Children's Hospital/Dunkin Donuts,30 Warren,30 warren,,franciscan childrens hospital,,,,,,,,,False,host_start,host; outside portal set
+2613,Dunkin,Sodexo @ Dunkin,550 Huntington,550 huntington,,sodexo,,,,,,,,,True,host_start,host
+2761,Dunkin,Stop & Shop/Dunkin Donuts #18,535 Freeport,535 freeport,18,stop and shop,,,,,,,,,False,"store_number,host_start",host; outside portal set
+893,Starbucks,Double Tree Club Hotel/Starbucks,821 WASHINGTON,821 washington,,double tree club hotel,,,,,,,,,False,host_start,host; outside portal set
+1789,Starbucks,Macy's Starbucks Kiosk,450 Washington,450 washington,,macys,,,,,,kiosk,,,True,"host_prefix,format",host; format
+1833,Starbucks,MassArt Starbucks,625 Huntington,625 huntington,,massart,,,,,,,,,True,host_prefix,host
+2378,Starbucks,Renaissance Hotel (Starbucks),606 Congress,606 congress,,renaissance hotel,,,,,,,,,True,host_start,host
+2697,Starbucks,Starbucks,100 LOGAN AIRPORT TRMNL A,100 logan airport terminal a,,,,,A,,,,,,True,terminal_from_address,Logan
+2698,Starbucks,Starbucks,1341 Boylston,1341 boylston,,,,,,,,,,,True,,
+2699,Starbucks,Starbucks,200 Terminal,200 terminal,,,,,,,,,,,True,,Logan
+2700,Starbucks,Starbucks,45 Transportation,45 transportation,,,,,,,,,,,True,,
+2701,Starbucks,Starbucks,700 Atlantic,700 atlantic,,,,,,,,,,,True,,
+2702,Starbucks,Starbucks,700 COMMONWEALTH,700 commonwealth,,,,,,,,,,,True,,
+2703,Starbucks,Starbucks,99 Seaport,99 seaport,,,,,,,,,,,True,,
+2704,Starbucks,Starbucks at Cafe 73,73 Tremont,73 tremont,,cafe 73,,,,,,,,,True,host_at,host
+2705,Starbucks,Starbucks - B18,200 Terminal,200 terminal,,,,B18,,,,,,,True,gate,Logan
+2706,Starbucks,Starbucks B1-B3 Pre-Security,200 Terminal,200 terminal,,,,B1-B3,,,pre-security,,,,True,"security:presecurity,gate",Logan
+2707,Starbucks,Starbucks - B27,200 Terminal,200 terminal,,,,B27,,,,,,,True,gate,Logan
+2708,Starbucks,Starbucks Bike,300 Longwood,300 longwood,,,,,,,,bike,,,True,format,format
+2709,Starbucks,Starbucks@Boston Children's Hospital,300 Longwood,300 longwood,,boston childrens hospital,,,,,,,,,True,host_at,host
+2710,Starbucks,Starbucks @ Boston Logan Wharf Marriott,296 State,296 state,,boston logan wharf marriott,,,,,,,,,True,host_at,host
+2711,Starbucks,Starbucks Coffee,110 Huntington,110 huntington,,,,,,,,,,,True,,
+2712,Starbucks,Starbucks Coffee,140 Brookline,140 brookline,,,,,,,,,,,True,,
+2713,Starbucks,Starbucks Coffee,1 Thompson,1 thompson,,,,,,,,,,,True,,
+2714,Starbucks,Starbucks Coffee,2 Park,2 park,,,,,,,,,,,True,,
+2715,Starbucks,Starbucks Coffee,440 William F McClellan,440 william f mcclellan,,,,,,,,,,,True,,
+2716,Starbucks,Starbucks Coffee,500 Boylston,500 boylston,,,,,,,,,,,True,,
+2717,Starbucks,Starbucks Coffee,50 Park,50 park,,,,,,,,,,,True,,
+2718,Starbucks,Starbucks Coffee,749 Broadway,749 broadway,,,,,,,,,,,True,,
+2719,Starbucks,Starbucks Coffee #22253,1304 Commonwealth,1304 commonwealth,22253,,,,,,,,,,True,store_number,
+2720,Starbucks,Starbucks Coffee #22566,48 Northern,48 northern,22566,,,,,,,,,,True,store_number,
+2721,Starbucks,Starbucks Coffee #50497,20 District,20 district,50497,,,,,,,,,,True,store_number,
+2722,Starbucks,Starbucks Coffee # 7224,364 Brookline,364 brookline,7224,,,,,,,,,,True,store_number,
+2723,Starbucks,Starbucks Coffee #7550,2 ATLANTIC,2 atlantic,7550,,,,,,,,,,True,store_number,
+2724,Starbucks,Starbucks Coffee # 7804,283 Longwood,283 longwood,7804,,,,,,,,,,True,store_number,
+2725,Starbucks,Starbucks Coffee # 7805,90 Oliver,90 oliver,7805,,,,,,,,,,True,store_number,
+2726,Starbucks,STARBUCKS COFFEE # 7823,470 Washington,470 washington,7823,,,,,,,,,,True,store_number,
+2727,Starbucks,Starbucks Coffee # 801,1 CHARLES ST,1 charles,801,,,,,,,,,,True,store_number,
+2728,Starbucks,Starbucks Coffee # 822,435 STUART ST,435 stuart,822,,,,,,,,,,True,store_number,
+2729,Starbucks,Starbucks Coffee #9463,84 State,84 state,9463,,,,,,,,,,True,store_number,
+2730,Starbucks,Starbucks Coffee-C10,300 Terminal,300 terminal,,,,C10,,,,,,,True,gate,Logan
+2731,Starbucks,Starbucks Coffee-C28,300 Terminal,300 terminal,,,,C28,,,,,,,True,gate,Logan
+2732,Starbucks,Starbucks Coffee Co.,1 Financial,1 financial,,,,,,,,,,,True,,
+2733,Starbucks,STARBUCKS COFFEE CO.,222 Cambridge,222 cambridge,,,,,,,,,,,True,,
+2734,Starbucks,Starbucks Coffee Co. #7808,1804 Centre,1804 centre,7808,,,,,,,,,,True,store_number,
+2735,Starbucks,Starbucks Coffee Co. #872,350 Newbury,350 newbury,872,,,,,,,,,,True,store_number,
+3081,Starbucks,The Westin Boston Waterfront/Starbucks,425 Summer,425 summer,,the westin boston waterfront,,,,,,,,,False,host_start,host; outside portal set

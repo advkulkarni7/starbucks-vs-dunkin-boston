@@ -126,10 +126,10 @@ def latest_accepted(con: duckdb.DuckDBPyConnection, source_id: str, label: str) 
         "ORDER BY fetched_utc DESC LIMIT 1",
         [source_id, label],
     )
-    row = cur.fetchone()
-    if row is None:
+    rows = cur.fetchall()  # fetch to the end: DuckDB 2.0 blocks register() on an open result
+    if not rows:
         return None
-    return dict(zip([d[0] for d in cur.description], row, strict=True))
+    return dict(zip([d[0] for d in cur.description], rows[0], strict=True))
 
 
 def add_check(

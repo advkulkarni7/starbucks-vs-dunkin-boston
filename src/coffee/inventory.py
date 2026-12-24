@@ -24,8 +24,15 @@ STEPS: dict[str, int] = {
     "qa": 11,
 }
 
+
+def _normalize(cfg, con, run_id, args):
+    from coffee.identity.license_parse import run_normalize
+
+    return run_normalize(cfg, con, run_id, args)
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
-BUILT: dict[str, Callable] = {}
+BUILT: dict[str, Callable] = {"normalize": _normalize}
 
 
 def parse_steps(value: str) -> list[str]:
