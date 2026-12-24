@@ -34,7 +34,8 @@ def parse_manual(values: list[str]) -> dict[str, Path]:
 def write_run_log(run_id: str, step: str, payload: dict) -> Path:
     path = ROOT / "reports" / "runs" / f"{run_id}_{step}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
+    text = json.dumps(payload, indent=2, default=str) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
 

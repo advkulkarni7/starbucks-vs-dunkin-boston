@@ -128,6 +128,13 @@ def add_check(con: duckdb.DuckDBPyConnection, source_id: str, label: str, status
 
 def add_exception(con: duckdb.DuckDBPyConnection, entity: str, severity: str, detail: str, *,
                   source: str | None = None, resolution: str | None = None) -> str:
+    """Log an anomaly once: an identical open entry (same entity, detail, resolution) is reused."""
+    found = con.execute(
+        "SELECT issue_id FROM audit_exceptions WHERE entity = ? AND detail = ? "
+        "AND resolution IS NOT DISTINCT FROM ? AND severity = ?",
+        [entity, detail, resolution, severity]).fetchone()
+    if found:
+        return found[0]
     n = con.execute("SELECT COUNT(*) FROM audit_exceptions").fetchone()[0]
     issue_id = f"EX{n + 1:04d}"
     con.execute(
