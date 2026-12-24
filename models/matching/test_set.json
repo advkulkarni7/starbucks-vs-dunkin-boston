@@ -1,0 +1,371 @@
+{
+  "frozen_utc": "2026-12-24T05:38:48Z",
+  "seed": 20261223,
+  "size": 60,
+  "rule": "equal shares per distance band; systematic draw by source pair within a band",
+  "candidate_pairs": 1064,
+  "candidate_pairs_sha256": "851336e4d7bf8097acceed9c89da0c0898d5bc07e4e851601fbd8b094b0eec8b",
+  "pair_ids_sha256": "bd7efae484a5f2e7e8f35cde38cff84d036e940625863266c054933028d50ad2",
+  "pairs": [
+    {
+      "pair_id": "08cacd0c9bb4",
+      "band": "0-25 m",
+      "source_pair": "S01-S02",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "4924e626e0d6",
+      "band": "0-25 m",
+      "source_pair": "S01-S02",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "9a9583d43d77",
+      "band": "0-25 m",
+      "source_pair": "S01-S02",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "e88563bb34e4",
+      "band": "0-25 m",
+      "source_pair": "S01-S02",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "30d1a65db71b",
+      "band": "0-25 m",
+      "source_pair": "S01-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "7b21de2ce4e1",
+      "band": "0-25 m",
+      "source_pair": "S01-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "e12d80225278",
+      "band": "0-25 m",
+      "source_pair": "S01-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "1146865ed6a2",
+      "band": "0-25 m",
+      "source_pair": "S02-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "5380de22e24c",
+      "band": "0-25 m",
+      "source_pair": "S02-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "8811b8bc74c5",
+      "band": "0-25 m",
+      "source_pair": "S02-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "b914bf999d25",
+      "band": "0-25 m",
+      "source_pair": "S02-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "f0233e77e309",
+      "band": "0-25 m",
+      "source_pair": "S02-S11",
+      "weight": 23.0833
+    },
+    {
+      "pair_id": "18baabe7e46e",
+      "band": "25-75 m",
+      "source_pair": "S01-S02",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "49d8edc6686a",
+      "band": "25-75 m",
+      "source_pair": "S01-S02",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "7340ac55dd05",
+      "band": "25-75 m",
+      "source_pair": "S01-S02",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "998c90e1a5be",
+      "band": "25-75 m",
+      "source_pair": "S01-S02",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "de3c94c631c9",
+      "band": "25-75 m",
+      "source_pair": "S01-S02",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "2a35271fcf06",
+      "band": "25-75 m",
+      "source_pair": "S01-S11",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "6b4eb749a1fd",
+      "band": "25-75 m",
+      "source_pair": "S01-S11",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "b91222130139",
+      "band": "25-75 m",
+      "source_pair": "S01-S11",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "e8c330d5369c",
+      "band": "25-75 m",
+      "source_pair": "S01-S11",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "556d13acc2dd",
+      "band": "25-75 m",
+      "source_pair": "S02-S11",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "96fd7eebd2c7",
+      "band": "25-75 m",
+      "source_pair": "S02-S11",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "2ccce0b9f5c7",
+      "band": "25-75 m",
+      "source_pair": "S11-S11",
+      "weight": 7.5
+    },
+    {
+      "pair_id": "0015ec946399",
+      "band": "75-150 m",
+      "source_pair": "S01-S01",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "1943c4e9335e",
+      "band": "75-150 m",
+      "source_pair": "S01-S02",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "85e1fbbb1d27",
+      "band": "75-150 m",
+      "source_pair": "S01-S02",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "d1a0750b0881",
+      "band": "75-150 m",
+      "source_pair": "S01-S02",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "2ae9b3e80e0f",
+      "band": "75-150 m",
+      "source_pair": "S01-S11",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "7b681773c7f8",
+      "band": "75-150 m",
+      "source_pair": "S01-S11",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "a99584f7ba94",
+      "band": "75-150 m",
+      "source_pair": "S01-S11",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "3ed399befe78",
+      "band": "75-150 m",
+      "source_pair": "S02-S02",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "f43c1b25f5aa",
+      "band": "75-150 m",
+      "source_pair": "S02-S02",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "603438bd58e1",
+      "band": "75-150 m",
+      "source_pair": "S02-S11",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "b2f3d53648a6",
+      "band": "75-150 m",
+      "source_pair": "S02-S11",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "7acbd43eadc8",
+      "band": "75-150 m",
+      "source_pair": "S11-S11",
+      "weight": 14.0833
+    },
+    {
+      "pair_id": "0176c2ff7a63",
+      "band": "150-300 m",
+      "source_pair": "S01-S02",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "44ca2308f0f2",
+      "band": "150-300 m",
+      "source_pair": "S01-S02",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "bcdc46e7e460",
+      "band": "150-300 m",
+      "source_pair": "S01-S02",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "2d34583c60f9",
+      "band": "150-300 m",
+      "source_pair": "S01-S11",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "b3b2b5b3e700",
+      "band": "150-300 m",
+      "source_pair": "S01-S11",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "3c1201b20761",
+      "band": "150-300 m",
+      "source_pair": "S02-S02",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "ad5cf63b4cd7",
+      "band": "150-300 m",
+      "source_pair": "S02-S02",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "0ee883756c18",
+      "band": "150-300 m",
+      "source_pair": "S02-S11",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "6858c177d7d6",
+      "band": "150-300 m",
+      "source_pair": "S02-S11",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "bef514d482d7",
+      "band": "150-300 m",
+      "source_pair": "S02-S11",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "01b64254bd31",
+      "band": "150-300 m",
+      "source_pair": "S11-S11",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "ce0c9c608636",
+      "band": "150-300 m",
+      "source_pair": "S11-S11",
+      "weight": 41.8333
+    },
+    {
+      "pair_id": "1b52366fbb96",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "29b8668fdbc7",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "3799b44ae08e",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "50242e430df0",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "6807558fedbb",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "77f0c27098b8",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "a44422859ba1",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "b7422717a306",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "cb89c5ad66d7",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "e1b6c3359659",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "e4e4ac9a69c9",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    },
+    {
+      "pair_id": "e9a1d7e626dc",
+      "band": "no distance",
+      "source_pair": "S01-S01",
+      "weight": 2.1667
+    }
+  ]
+}

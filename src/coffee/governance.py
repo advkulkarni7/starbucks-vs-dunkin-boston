@@ -285,12 +285,16 @@ def mark_superseded_metrics(con: duckdb.DuckDBPyConnection, runs_dir: Path) -> l
 
 def untraced_metrics(con: duckdb.DuckDBPyConnection, runs_dir: Path) -> list[tuple]:
     """Metric rows with no run log that are not marked superseded: must be empty."""
-    ensure_tables(con)
+    has_status = con.execute(
+        "SELECT COUNT(*) FROM information_schema.columns "
+        "WHERE table_name = 'report_metric' AND column_name = 'status'"
+    ).fetchall()[0][0]
+    where = "WHERE status IS NULL" if has_status else ""
     logged = logged_runs(runs_dir)
     return [
         r
         for r in con.execute(
-            "SELECT run_id, COUNT(*) FROM report_metric WHERE status IS NULL GROUP BY 1"
+            f"SELECT run_id, COUNT(*) FROM report_metric {where} GROUP BY 1"
         ).fetchall()
         if r[0] not in logged
     ]

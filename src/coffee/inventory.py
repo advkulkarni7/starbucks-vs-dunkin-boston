@@ -50,12 +50,19 @@ def _geography(cfg, con, run_id, args):
     return run_geography(cfg, con, run_id, args)
 
 
+def _pairs(cfg, con, run_id, args):
+    from coffee.identity.pairs import run_pairs
+
+    return run_pairs(cfg, con, run_id, args)
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
 BUILT: dict[str, Callable] = {
     "normalize": _normalize,
     "evidence": _evidence,
     "locators": _locators,
     "geography": _geography,
+    "pairs": _pairs,
 }
 
 
