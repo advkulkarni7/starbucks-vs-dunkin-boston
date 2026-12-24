@@ -1,0 +1,10 @@
+{
+  "run_id": "r20261224T013747Z",
+  "outcomes": {
+    "S17": "downloaded (1 file(s))",
+    "S18": "downloaded (1 file(s))",
+    "S19": "rejected: Census API did not return JSON for B08301: '<html style=\"font-size: 14px;\">\\n\\n<head>\\n    <title>Missing Key</title>\\n    <link rel=\"icon\" type=\"image/x-icon\" href=\"fa'",
+    "S23": "downloaded (2 file(s))",
+    "S27": "downloaded (2 file(s))"
+  }
+}

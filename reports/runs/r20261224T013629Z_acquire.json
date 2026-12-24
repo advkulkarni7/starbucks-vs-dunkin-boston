@@ -1,0 +1,10 @@
+{
+  "run_id": "r20261224T013629Z",
+  "outcomes": {
+    "S01": "downloaded (2 file(s))",
+    "S08": "downloaded (2 file(s))",
+    "S09": "downloaded (1 file(s))",
+    "S17": "rejected: SHA-256 mismatch for https://lehd.ces.census.gov/data/lodes/LODES8/ma/wac/ma_wac_S000_JT01_2024.csv.gz",
+    "S18": "rejected: SHA-256 mismatch for https://lehd.ces.census.gov/data/lodes/LODES8/ma/ma_xwalk.csv.gz"
+  }
+}

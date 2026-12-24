@@ -1,0 +1,33 @@
+{
+  "run_id": "r20261224T013847Z",
+  "outcomes": {
+    "S01": "reused (2 file(s))",
+    "N01": "downloaded (2 file(s))",
+    "S03": "manual check pending",
+    "S04": "manual check pending",
+    "S05": "downloaded (1 file(s))",
+    "S06": "manual check pending",
+    "S08": "reused (2 file(s))",
+    "S09": "reused (1 file(s))",
+    "S10": "downloaded (1 file(s))",
+    "N02": "checked: available",
+    "N09": "checked: available",
+    "S11": "downloaded (1 file(s))",
+    "S12": "downloaded (1 file(s))",
+    "N03": "downloaded (3 file(s))",
+    "S13": "downloaded (1 file(s))",
+    "S17": "reused (1 file(s))",
+    "S18": "reused (1 file(s))",
+    "S19": "downloaded (2 file(s))",
+    "N05": "checked: available",
+    "S23": "reused (2 file(s))",
+    "S24": "downloaded (1 file(s))",
+    "S27": "reused (2 file(s))",
+    "S39": "manual check pending",
+    "S40": "manual check pending",
+    "N06": "rejected: expected html, got text; content-type text/html",
+    "N07": "manual check pending",
+    "N08": "manual check pending",
+    "S02": "downloaded (1 file(s))"
+  }
+}
