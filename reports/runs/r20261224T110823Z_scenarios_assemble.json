@@ -1,0 +1,5 @@
+{
+  "run_id": "r20261224T110823Z",
+  "status": "failed",
+  "error": "KeyError(\"['status', 'street'] not in index\")"
+}

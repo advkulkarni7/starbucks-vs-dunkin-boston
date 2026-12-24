@@ -17,10 +17,10 @@ Written and approved 24 Dec 2026 by the automated process under D51 (not human-r
 | 5A candidates and gains | built | data in hand (S12 parcels, Phase 3 graph) |
 | 5B survival | built: Kaplan–Meier, Cox, random survival forest | go from Phase 2 (87 closures). Features are limited to what has history; anything static is labeled |
 | 5C suitability | built: PU learning with a temporal holdout | — |
-| 5D sales | built for Starbucks in dollars (derived benchmark); Dunkin' as a relative index | D38 |
-| 5E growth | built only if S31 Article 80 data can be acquired, else dropped under its stop rule | — |
+| 5D sales | built for Starbucks in dollars (derived benchmark); Dunkin' as a relative index [D64] | D38 |
+| 5E growth | built: S31 acquired 24 Dec 2026; 2030 horizon, delivery shares as scenario inputs [D65] | completed Article 80 housing is the D31 housing-change desk check [D65] |
 | 5F corridors | built | — |
-| 5G optimization | built: bit-set pair search and the 180-run grid | — |
+| 5G optimization | built: every pair enumerated (sparse union matrix), three objectives (access, projected sales, commuter detour), Pareto frontier, H2, the 180-run grid | at most 2 sites, so no solver is needed for 3 |
 | 5H hours | desk check from OSM `opening_hours` tags, dated, labeled "desk check" | brand locators cannot be checked (D52) |
 | 5I field counts and price checks | **dropped under their stop rule**, reported | they need a person in Boston; menu prices sit on brand sites that bar automated access or are unverified |
 | 5I site review | desk check from parcels, OSM, zoning (S13), the entrance rules and the case notes | — |

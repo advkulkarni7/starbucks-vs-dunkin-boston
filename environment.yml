@@ -26,5 +26,7 @@ dependencies:
   # Phase 5: survival models
   - lifelines
   - scikit-survival
+  # Phase 5 gate: Excel pair audit with formulas
+  - openpyxl
   # BLAS backend: OpenBLAS (MKL 2026.3 crashed SciPy's L-BFGS-B on this machine, 24 Dec 2026)
   - libblas=*=*openblas

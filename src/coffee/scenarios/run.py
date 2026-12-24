@@ -10,8 +10,8 @@ import pandas as pd
 
 from coffee import ROOT
 
-STEPS = ["candidates", "survival", "suitability", "sales", "corridors", "optimize", "hours",
-         "field", "assemble"]  # fmt: skip
+STEPS = ["candidates", "survival", "suitability", "sales", "corridors", "optimize", "growth",
+         "hours", "field", "assemble", "checks"]  # fmt: skip
 
 
 def _store(con, name: str, df: pd.DataFrame) -> None:

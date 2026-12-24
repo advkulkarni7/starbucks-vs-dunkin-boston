@@ -211,3 +211,30 @@ def nearest_competitor(con, speed: float = 80.0, limit: float = CUTOFF) -> pd.Se
     conn_c = np.where(s >= 0, comp["connector_m"].to_numpy()[np.clip(s - cn[0], 0, None)], 0) / sp
     total = d + origins["connector_m"].to_numpy() / sp + conn_c
     return pd.Series(total, index=origins["point_id"], name="t_competitor")
+
+
+def competitor_matrix(con, speed: float = 80.0) -> dict:
+    """od_competitor (origin -> coffee-first competitor within 1200 s) and competitor_transit
+    (competitor -> rapid-transit entrance within 1500 s), for the Huff choice set (5D)."""
+    nw = r.load(con)
+    sp = speed / 60.0
+    pts = con.execute("SELECT * EXCLUDE (geom) FROM net_point").df()
+    ok = pts["snap_status"] != "quarantined"
+    origins = pts[pts["kind"].isin(["origin", "origin_extra"]) & ok].reset_index(drop=True)
+    comp = pts[(pts["kind"] == "competitor") & ok].reset_index(drop=True)
+    ent = con.execute("SELECT * FROM transit_entrance").df()
+    m = nw.matrix([_snaps(origins), _snaps(comp), _snaps(ent)], speed)
+    on = np.arange(nw.n, nw.n + len(origins))
+    cn = np.arange(on[-1] + 1, on[-1] + 1 + len(comp))
+    en = np.arange(cn[-1] + 1, cn[-1] + 1 + len(ent))
+    rt = m.T.tocsr()
+    net = np.vstack([np.atleast_2d(dijkstra(rt, directed=True, indices=cn[i:i + 25],
+                                            limit=CUTOFF))[:, on] for i in range(0, len(cn), 25)])  # fmt: skip
+    od = _long(net, origins, comp, sp, "origin_id", "competitor_id")
+    dist = np.atleast_2d(dijkstra(rt, directed=True, indices=en, limit=DOOR_TRANSIT))[:, cn]
+    ct = _long(dist, comp, ent, sp, "competitor_id", "entrance_id")
+    for name, df in (("od_competitor", od), ("competitor_transit", ct)):
+        con.register("_t", df)
+        con.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM _t")
+        con.unregister("_t")
+    return {"od_competitor": len(od), "competitor_transit": len(ct)}

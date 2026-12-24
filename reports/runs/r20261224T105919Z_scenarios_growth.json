@@ -1,0 +1,5 @@
+{
+  "run_id": "r20261224T105919Z",
+  "status": "failed",
+  "error": "KeyError('new_residents_now_modeled')"
+}
