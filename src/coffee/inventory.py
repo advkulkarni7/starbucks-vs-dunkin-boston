@@ -13,6 +13,7 @@ from collections.abc import Callable
 STEPS: dict[str, int] = {
     "normalize": 2,
     "evidence": 3,
+    "locators": 3,
     "geography": 4,
     "pairs": 5,
     "match": 5,
@@ -37,8 +38,18 @@ def _evidence(cfg, con, run_id, args):
     return run_evidence(cfg, con, run_id, args)
 
 
+def _locators(cfg, con, run_id, args):
+    from coffee.identity.locators import import_locators
+
+    return import_locators(cfg, con, run_id, args)
+
+
 # step -> callable(cfg, con, run_id, args) returning a JSON-serializable run log payload
-BUILT: dict[str, Callable] = {"normalize": _normalize, "evidence": _evidence}
+BUILT: dict[str, Callable] = {
+    "normalize": _normalize,
+    "evidence": _evidence,
+    "locators": _locators,
+}
 
 
 def parse_steps(value: str) -> list[str]:

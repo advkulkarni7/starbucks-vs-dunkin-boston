@@ -353,9 +353,17 @@ def summarize(con, checklist: list[dict]) -> dict:
 
 
 def write_outputs(checklist, s, checks, run_id, report_dir: Path, field_dir: Path) -> None:
+    from coffee.identity.locators import has_fills, read_checklist
+
     field_dir.mkdir(parents=True, exist_ok=True)
     cols = list(checklist[0].keys())
-    with (field_dir / "review3_locator_checklist.csv").open("w", encoding="utf-8", newline="") as f:
+    target = field_dir / "review3_locator_checklist.csv"
+    if target.exists() and has_fills(read_checklist(target)):
+        # Never overwrite your filled checks: write the regenerated list beside the review files.
+        target = ROOT / "data" / "interim" / "review" / "review3_locator_checklist_regenerated.csv"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        print(f"evidence: the filled checklist is kept; the regenerated one is at {target}")
+    with target.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         w.writerows(checklist)

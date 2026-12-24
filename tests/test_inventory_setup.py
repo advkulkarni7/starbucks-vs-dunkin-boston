@@ -36,7 +36,7 @@ def test_both_brands_are_required(tmp_path):
 
 
 def test_inventory_steps_parse_in_plan_order():
-    assert list(inventory.STEPS)[:3] == ["normalize", "evidence", "geography"]
+    assert list(inventory.STEPS)[:4] == ["normalize", "evidence", "locators", "geography"]
     assert inventory.parse_steps("evidence, normalize") == ["evidence", "normalize"]
     with pytest.raises(SystemExit):
         inventory.parse_steps("snap")
