@@ -116,3 +116,19 @@ The environment gained `lightgbm` 4.7.0 and `shap` 0.54.1 from conda-forge. The 
 1. **Count timing.** The foot-traffic labels span count years 2005–2022 (count year is a feature). Predictions are set to 2019, the last pre-pandemic count year in the data.
 2. **Station entries add nothing** (SHAP ≈ 0). Most count locations are far from MBTA stations.
 3. **Same-system checks.** Every call here is the automated process's. The numbers are reproducible from the code and the seed, but no person has reviewed them.
+
+## Erratum (D67, 24 Dec 2026, after the `phase-4` tag)
+
+Found during the Phase 5 H3 check, decided by the automated process, not human-reviewed (D51). Eighteen of the 270 rapid-transit
+entrances used here are exit-only by MBTA's own GTFS pathways (no pathway leads from them to a platform; among
+them the Park Street exit escalators and the North Station Causeway Street and Valenti Way exits). They are now
+excluded (D67), and `od_transit`, `door_transit`, `transit_entrance` and `reports/04_access.md` were rebuilt in
+run `r20261224T111533Z` (252 entrances). Q1, Q2 and Q3 do not use entrances and are unchanged. The signature
+question changes slightly; the eligible base stays 3,346 origins and 407,575 residents:
+
+| Passing the brand's door adds at most (primary set, 2020 residents) | Dunkin' before → after | Starbucks before → after |
+| --- | ---: | ---: |
+| 2 minutes | 28.0% → **29.2%** | 4.4% → **4.4%** |
+| 5 minutes | 49.1% → **50.3%** | 12.7% → **13.8%** |
+
+The tag `phase-4` keeps the original report; the figures above supersede the signature table in it.

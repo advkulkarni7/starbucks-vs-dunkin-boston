@@ -1,0 +1,23 @@
+{
+  "run_id": "r20261224T112602Z",
+  "Dunkin": {
+    "train_positives": 99,
+    "test_openings": 28,
+    "unlabeled": 1737,
+    "c": 0.06719887349710217,
+    "auc_model": 0.6703881898182416,
+    "auc_baseline": 0.49848877374784106,
+    "precision_top10pct": 0.056818181818181816,
+    "keep": true
+  },
+  "Starbucks": {
+    "train_positives": 47,
+    "test_openings": 23,
+    "unlabeled": 1737,
+    "c": 0.053775485559394605,
+    "auc_model": 0.730957923456234,
+    "auc_baseline": 0.7298190283096795,
+    "precision_top10pct": 0.03977272727272727,
+    "keep": true
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "run_id": "r20261224T111623Z",
+  "outlets": 130,
+  "with_tag": 75,
+  "parsed": 68,
+  "snapshots": {
+    "Tu 06:30": {
+      "open": 64,
+      "closed": 4,
+      "unknown": 62
+    },
+    "Tu 07:30": {
+      "open": 67,
+      "closed": 1,
+      "unknown": 62
+    },
+    "Tu 12:30": {
+      "open": 67,
+      "closed": 1,
+      "unknown": 62
+    },
+    "Tu 17:30": {
+      "open": 48,
+      "closed": 20,
+      "unknown": 62
+    },
+    "Sa 09:30": {
+      "open": 61,
+      "closed": 3,
+      "unknown": 66
+    },
+    "Su 08:30": {
+      "open": 58,
+      "closed": 4,
+      "unknown": 68
+    }
+  },
+  "earlier_opening": {
+    "Dunkin": {
+      "best_earlier_opening": {
+        "brand": "Dunkin",
+        "outlet_id": "O-b24d4248ff0d39ef",
+        "tue_open": "06:00",
+        "people": 20062.0,
+        "person_minutes": 1203720.0
+      },
+      "new_store_people_same_hour": 10385.0,
+      "new_store_person_minutes": 623100.0
+    },
+    "Starbucks": {
+      "best_earlier_opening": {
+        "brand": "Starbucks",
+        "outlet_id": "O-8f4ec3adb8bfc1b9",
+        "tue_open": "06:30",
+        "people": 14773.0,
+        "person_minutes": 886380.0
+      },
+      "new_store_people_same_hour": 13297.0,
+      "new_store_person_minutes": 797820.0
+    }
+  },
+  "earlier_opening_tested_outlets": 50,
+  "longwood_0630": {
+    "residents": 4356.0,
+    "with_institutional": 4356.0,
+    "without_institutional": 4337.0,
+    "note": "open or unknown at 06:30 counts as reachable (an upper bound)"
+  }
+}

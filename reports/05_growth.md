@@ -1,6 +1,6 @@
 # Phase 5E: growth projection (Article 80 pipeline)
 
-Run `r20261224T110823Z`. Decided by the automated process, not human-reviewed (D51). Every number is **projected** from the scenario inputs below, at the 2030 horizon; none is an estimate of what will be built.
+Run `r20261224T111623Z`. Decided by the automated process, not human-reviewed (D51). Every number is **projected** from the scenario inputs below, at the 2030 horizon; none is an estimate of what will be built.
 
 | Article 80 status | Pipeline group | Delivery share by the horizon (scenario input) |
 | --- | --- | --- |

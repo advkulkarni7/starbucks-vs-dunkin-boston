@@ -29,6 +29,48 @@ CACHE = ROOT / "data" / "interim" / "network" / "cache"
 CUTOFF, EXTEND, TRANSIT, DOOR_TRANSIT = 1200.0, 3600.0, 900.0, 1500.0
 
 
+def enterable(stops: pd.DataFrame, pathways: pd.DataFrame) -> set[str]:
+    """[D67] Entrances (location_type 2) from which a rider can walk to a boarding location
+    (location_type 0 or 4) following GTFS pathway directions; a one-way pathway (exit gates, exit
+    escalators) is walked only from its from_stop. Entrances with no pathway at all are kept (no
+    evidence either way)."""
+    from collections import defaultdict, deque
+
+    adj = defaultdict(list)
+    for f, t, b in zip(pathways["from_stop_id"], pathways["to_stop_id"],
+                       pathways["is_bidirectional"].astype(str), strict=True):  # fmt: skip
+        adj[f].append(t)
+        if b == "1":
+            adj[t].append(f)
+    lt = stops.set_index("stop_id")["location_type"].fillna("0").astype(str).to_dict()
+    boarding = {k for k, v in lt.items() if v in ("0", "4", "")}
+    touched = set(pathways["from_stop_id"]) | set(pathways["to_stop_id"])
+    out = set()
+    for e in stops.loc[stops["location_type"].astype(str) == "2", "stop_id"]:
+        if e not in touched:
+            out.add(e)
+            continue
+        seen, q = {e}, deque([e])
+        while q:
+            u = q.popleft()
+            if u in boarding:
+                out.add(e)
+                break
+            for v in adj[u]:
+                if v not in seen:
+                    seen.add(v)
+                    q.append(v)
+    return out
+
+
+def enterable_entrances(con) -> set[str]:
+    from coffee.governance import latest_accepted
+
+    z = zipfile.ZipFile(ROOT / latest_accepted(con, "S23", "gtfs_feed")["path"])
+    read = lambda n: pd.read_csv(io.TextIOWrapper(z.open(n), encoding="utf-8"), dtype=str)  # noqa: E731
+    return enterable(read("stops.txt"), read("pathways.txt"))
+
+
 def rapid_stations(con) -> set[str]:
     """Parent stations served by GTFS route types 0 (light rail) or 1 (subway)."""
     from coffee.governance import latest_accepted
@@ -105,7 +147,10 @@ def build(con, speed: float = 80.0) -> dict:
 
     parent = _gtfs_entrances(con).set_index("stop_id")["parent_station"].to_dict()
     gt["parent"] = gt["ref_id"].map(parent)
-    rapid_ids = set(gt.loc[gt["parent"].isin(rapid), "point_id"])
+    can_enter = enterable_entrances(con)  # [D67] exit-only doors are not entrances
+    rapid_gt = gt[gt["parent"].isin(rapid)]
+    exit_only = sorted(rapid_gt.loc[~rapid_gt["ref_id"].isin(can_enter), "ref_id"])
+    rapid_ids = set(rapid_gt.loc[rapid_gt["ref_id"].isin(can_enter), "point_id"])
     ent = pts[pts["point_id"].isin(rapid_ids) & ok].reset_index(drop=True)
     ent["station"] = ent["ref_id"].map(parent)
     m = nw.matrix([_snaps(origins), _snaps(doors), _snaps(ent)], speed)
@@ -177,7 +222,7 @@ def build(con, speed: float = 80.0) -> dict:
         con.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM _t")
         con.unregister("_t")
     out.update({"origins": len(origins), "doors": len(doors), "rapid_entrances": len(ent),
-                "rapid_stations": len(set(ent["station"])), "od_pairs": len(od),
+                "rapid_stations": len(set(ent["station"])), "exit_only_excluded": exit_only, "od_pairs": len(od),
                 "transit_pairs": len(tr)})  # fmt: skip
     return out
 

@@ -1,6 +1,6 @@
 # Phase 5I: field validation (desk checks; field work dropped)
 
-Run `r20261224T110823Z`. **Desk check, decided by the automated process, not human-reviewed (D51).** No site was visited. Each finalist's site review uses the parcel, the frontage point, the walking graph, zoning (S13) and the competitor layer.
+Run `r20261224T111623Z`. **Desk check, decided by the automated process, not human-reviewed (D51).** No site was visited. Each finalist's site review uses the parcel, the frontage point, the walking graph, zoning (S13) and the competitor layer.
 
 Dropped under their stop rules (D63), and reported as dropped:
 - Pedestrian counts (18 sessions): needs a person in Boston (stop rule, D63). The foot-traffic predictions are frozen for any later count: SHA-256 `aa2041c430e61cdcdc228a929913d2d21907c1d4c5a54184951b06e3820c5b50`.
@@ -18,8 +18,8 @@ Finalists reviewed: 11.
 - Nearby cafés: 0 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Industrial (NEWMARKET IDA, Roxbury Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.869
-- Suitability percentile (modeled): 36.845
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 1824325.459
+- Suitability percentile (modeled): 30.340
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 1817184.267
 
 ## Dunkin: K-0500828000 (base-setting pick)
 
@@ -30,9 +30,9 @@ Finalists reviewed: 11.
 - Availability signs: not observable at a desk (no site visit, D51)
 - Nearby cafés: 2 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Multifamily Residential (MFR, South End Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
-- 5-year survival (modeled): 0.894
-- Suitability percentile (modeled): 1.180
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 54.129
+- 5-year survival (modeled): 0.895
+- Suitability percentile (modeled): 15.256
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 53.328
 
 ## Dunkin: K-2100407000 (best site of a top corridor (77 of 180 runs))
 
@@ -44,8 +44,8 @@ Finalists reviewed: 11.
 - Nearby cafés: 3 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Institutional (BOSTON UNIVERSITY IS, Allston/Brighton Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.874
-- Suitability percentile (modeled): 22.798
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 196.501
+- Suitability percentile (modeled): 42.372
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 196.491
 
 ## Dunkin: K-2100404000 (best site of a top corridor (77 of 180 runs))
 
@@ -56,9 +56,9 @@ Finalists reviewed: 11.
 - Availability signs: not observable at a desk (no site visit, D51)
 - Nearby cafés: 3 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Institutional (BOSTON UNIVERSITY IS, Allston/Brighton Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
-- 5-year survival (modeled): 0.873
-- Suitability percentile (modeled): 44.963
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 240.260
+- 5-year survival (modeled): 0.872
+- Suitability percentile (modeled): 61.025
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 240.249
 
 ## Starbucks: K-0800900020 (best site of a top corridor (40 of 180 runs))
 
@@ -69,9 +69,9 @@ Finalists reviewed: 11.
 - Availability signs: not observable at a desk (no site visit, D51)
 - Nearby cafés: 2 coffee-first, 1 Dunkin', 0 Starbucks within 400 m
 - Zoning: Industrial (NEWMARKET IDA, Roxbury Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
-- 5-year survival (modeled): 0.869
-- Suitability percentile (modeled): 55.210
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 4303412.164
+- 5-year survival (modeled): 0.870
+- Suitability percentile (modeled): 64.824
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 4299649.984
 
 ## Starbucks: K-0901710000 (best site of a top corridor (28 of 180 runs))
 
@@ -83,8 +83,8 @@ Finalists reviewed: 11.
 - Nearby cafés: 0 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Economic Development Area (DUDLEY SQUARE EDA, Roxbury Neighborhood); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.870
-- Suitability percentile (modeled): 66.782
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 1883747.862
+- Suitability percentile (modeled): 81.808
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 1891768.739
 
 ## Starbucks: K-0402246000 (best site of a top corridor (26 of 180 runs))
 
@@ -95,9 +95,9 @@ Finalists reviewed: 11.
 - Availability signs: not observable at a desk (no site visit, D51)
 - Nearby cafés: 6 coffee-first, 3 Dunkin', 0 Starbucks within 400 m
 - Zoning: Institutional (IS, Fenway Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
-- 5-year survival (modeled): 0.848
-- Suitability percentile (modeled): 49.396
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 2497513.860
+- 5-year survival (modeled): 0.849
+- Suitability percentile (modeled): 54.865
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 2427653.600
 
 ## Dunkin: K-2101595000 (best site of a top corridor (24 of 180 runs))
 
@@ -109,8 +109,8 @@ Finalists reviewed: 11.
 - Nearby cafés: 4 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Community Commercial (CC-2, Allston/Brighton Neighborhood); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.880
-- Suitability percentile (modeled): 60.794
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 101.553
+- Suitability percentile (modeled): 83.132
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 101.546
 
 ## Starbucks: K-0300441000 (best site of a top corridor (24 of 180 runs))
 
@@ -122,7 +122,7 @@ Finalists reviewed: 11.
 - Nearby cafés: 7 coffee-first, 1 Dunkin', 1 Starbucks within 400 m
 - Zoning: Protection Area (CAMBRIDGE STREET NORTH SIDE PROTECTION AREA, Cambridge Street North); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.855
-- Suitability percentile (modeled): 56.189
+- Suitability percentile (modeled): 70.409
 - Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): n/a
 
 ## Dunkin: K-0501153000 (best site of a top corridor (22 of 180 runs))
@@ -135,8 +135,8 @@ Finalists reviewed: 11.
 - Nearby cafés: 11 coffee-first, 0 Dunkin', 3 Starbucks within 400 m
 - Zoning: Stuart Street District (2, Stuart Street District); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.885
-- Suitability percentile (modeled): 26.195
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 73.583
+- Suitability percentile (modeled): 76.972
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 73.365
 
 ## Dunkin: K-2100480000 (best site of a top corridor (22 of 180 runs))
 
@@ -148,8 +148,8 @@ Finalists reviewed: 11.
 - Nearby cafés: 3 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Local Industrial (ASHFORD ST LI-1, Allston/Brighton Neighborhood) (zoning question); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.875
-- Suitability percentile (modeled): 72.539
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 108.571
+- Suitability percentile (modeled): 88.198
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 108.562
 
 ## Added at assembly (near-miss, reserve and rejection sites)
 
@@ -163,8 +163,8 @@ Finalists reviewed: 11.
 - Nearby cafés: 3 coffee-first, 0 Dunkin', 0 Starbucks within 400 m
 - Zoning: Community Commercial (CC-2, Allston/Brighton Neighborhood); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.877
-- Suitability percentile (modeled): 21.589
-- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 155.665
+- Suitability percentile (modeled): 50.892
+- Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): 155.655
 
 ## Dunkin: K-0302600000 (rejection: zoning question (Urban Plaza Open Space (OS-UP, Government Center/Markets)))
 
@@ -176,7 +176,7 @@ Finalists reviewed: 11.
 - Nearby cafés: 22 coffee-first, 6 Dunkin', 2 Starbucks within 400 m
 - Zoning: Urban Plaza Open Space (OS-UP, Government Center/Markets) (zoning question); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.882
-- Suitability percentile (modeled): 95.740
+- Suitability percentile (modeled): 92.516
 - Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): n/a
 
 ## Starbucks: K-0302600000 (rejection: zoning question (Urban Plaza Open Space (OS-UP, Government Center/Markets)))
@@ -189,5 +189,5 @@ Finalists reviewed: 11.
 - Nearby cafés: 22 coffee-first, 6 Dunkin', 2 Starbucks within 400 m
 - Zoning: Urban Plaza Open Space (OS-UP, Government Center/Markets) (zoning question); flood overlay: not checked (S35 not loaded)
 - 5-year survival (modeled): 0.827
-- Suitability percentile (modeled): 94.761
+- Suitability percentile (modeled): 92.401
 - Net new sales P50 (projected; Starbucks USD a year, Dunkin' index): n/a

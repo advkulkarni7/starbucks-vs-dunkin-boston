@@ -1,6 +1,6 @@
 # Phase 5J: the decision, per brand
 
-Run `r20261224T111120Z`. **Every call here is decided by the automated process, not human-reviewed (D51).** Walk times, gains, scores and model outputs are **modeled**; sales are **projected** from stated assumptions (Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are **observed**. No site was visited: the field review is a desk check (D63).
+Run `r20261224T111623Z`. **Every call here is decided by the automated process, not human-reviewed (D51).** Walk times, gains, scores and model outputs are **modeled**; sales are **projected** from stated assumptions (Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are **observed**. No site was visited: the field review is a desk check (D63).
 
 Population model kept: yes (it decides whether corridors robust only under modeled current residents can be eligible, D31).
 
@@ -70,7 +70,7 @@ Earlier opening reaches 20,062 people (1,203,720 person-minutes, best outlet O-b
 
 - Site K-0500828000 (Warren Avenue, Warren Avenue #1): top site in only 4 of 180 runs; 8 single setting changes each move the top site (below).
 - Zoning (S13, desk check): Multifamily Residential (MFR, South End Neighborhood) (zoning question) → **hold** until the use is confirmed as allowed.
-- Suitability percentile 1.180 (modeled; low means the site looks little like where the brand has opened) and 5-year survival 0.894 (modeled).
+- Suitability percentile 15.256 (modeled; low means the site looks little like where the brand has opened) and 5-year survival 0.895 (modeled).
 - Desk field review: 5 major-road crossings within 100 m; 2 coffee-first, 0 Dunkin', 0 Starbucks within 400 m; storefront availability not observable at a desk.
 - Decision change from the desk review: hold (zoning question); both rankings are kept.
 
@@ -162,7 +162,7 @@ A housing change counts as confirmed when completed Article 80 housing approved 
 - Best single: K-0801948000 on Washington Street #2 (score 2.347, modeled).
 - Best pair, access objective: K-0801948000, K-2101595000 (score 4.353); with distinct corridors: K-0801948000, K-2101595000 (4.353).
 - Against the naive top two 2.500, greedy 4.353, random pairs mean 1.099 (P90 1.960). H4: the best pair beats the naive top two by 1.853 points.
-- Best pair, projected-net-sales objective: K-2100404000, K-0800990000 (P50 $13,367,350, projected; second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo). The objectives disagree on the pair.
+- Best pair, projected-net-sales objective: K-2100404000, K-0800990000 (P50 $13,365,781, projected; second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo). The objectives disagree on the pair.
 - Plausibility: the sales projection is a Huff scenario with no outside option, so a site that becomes an origin's only coffee option within 20 minutes takes all of its occasions, and LODES places some employers' jobs in one block (diagnostic above). The top projected sites therefore run far above the average existing store; read them as a ranking under stated assumptions, not as revenue.
 
 ### Earlier opening against a new store (D28; desk-check hours)
@@ -173,7 +173,7 @@ Earlier opening reaches 14,773 people (886,380 person-minutes, best outlet O-8f4
 
 - Site K-0801948000 (Washington Street, Washington Street #2): top site in only 6 of 180 runs; 8 single setting changes each move the top site (below).
 - Zoning (S13, desk check): Industrial (NEWMARKET IDA, Roxbury Neighborhood) (zoning question) → **hold** until the use is confirmed as allowed.
-- Suitability percentile 36.845 (modeled; low means the site looks little like where the brand has opened) and 5-year survival 0.869 (modeled).
+- Suitability percentile 30.340 (modeled; low means the site looks little like where the brand has opened) and 5-year survival 0.869 (modeled).
 - Desk field review: 2 major-road crossings within 100 m; 0 coffee-first, 0 Dunkin', 0 Starbucks within 400 m; storefront availability not observable at a desk.
 - Decision change from the desk review: hold (zoning question); both rankings are kept.
 
@@ -209,6 +209,21 @@ Drop a corridor if its frontage is inaccessible, its route is invalid, a missed 
 | Ball Street #1 | K-0901710000 | not robust | no | no | no | yes | yes |
 
 "Missed store covers it" uses the uncertain-inventory check: the new reach left if every plausible unresolved outlet of the brand were real. Under half the new reach left → drop.
+
+## H3: wrong side of the tracks
+
+Candidates within 400 m (straight line) of a rapid-transit entrance: 492 (0 with no stored walk to it). Walking to that same entrance (modeled, 80 m/min) is at least twice the straight line and 400 m longer for 7; promising sites (top 50 of a brand) among them: none → H3 **not supported**.
+
+| Candidate | Street | Entrance | Straight line (m) | Walk (m, modeled) | Extra (m) | Promising |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| K-1605018010 | Patterson Street | S-door-cedgr-hillsdale | 333 | 1,538 | 1,206 | no |
+| K-0702737000 | Von Hillern Street | S-door-jfk-columbia | 181 | 1,321 | 1,140 | no |
+| K-0702849000 | Von Hillern Street | S-door-jfk-columbia | 363 | 1,234 | 871 | no |
+| K-1604909000 | Dorchester Avenue | S-door-cedgr-hillsdale | 393 | 1,087 | 693 | no |
+| K-0103711006 | Chelsea Street | S-door-wimnl-benning | 356 | 1,007 | 651 | no |
+| K-0703431004 | Washburn Street | S-door-andrw-exitonly | 254 | 825 | 571 | no |
+| K-0504200010 | Ipswich Street | S-door-kencl-commonwealth | 252 | 761 | 509 | no |
+| K-0400153000 | Dartmouth Street | S-door-bbsta-busways | 324 | 721 | 397 | no |
 
 ## Evidence cards
 

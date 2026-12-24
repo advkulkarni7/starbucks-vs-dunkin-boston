@@ -74,10 +74,19 @@ def suitability_card(res: dict, run_id: str) -> None:
         ],  # fmt: skip
         "",
         "Keep rule (D26): temporal AUC at least 0.60 and above the baseline. A brand whose model "
-        "is not kept shows its score as context only. With few test openings the AUC is noisy; a "
-        "margin of a few hundredths over the baseline (Starbucks) means the score adds little beyond "
-        "jobs plus residents. Unlabeled points include good sites no brand has used, so the AUC "
-        "understates skill.",
+        "is not kept shows its score as context only. With few test openings the AUC is noisy. "
+        + " ".join(
+            f"{b}: margin {res[b]['auc_model'] - res[b]['auc_baseline']:+.3f} over the baseline"
+            + (
+                " — kept by the letter of the rule, but indistinguishable from jobs plus residents; read "
+                "its score as adding nothing beyond them."
+                if 0 < res[b]["auc_model"] - res[b]["auc_baseline"] < 0.02
+                else "."
+            )
+            for b in ("Dunkin", "Starbucks")
+            if b in res
+        )
+        + " Unlabeled points include good sites no brand has used, so the AUC understates skill.",
         "",
     ]
     p = ROOT / "models" / "suitability" / "model_card.md"
@@ -422,6 +431,16 @@ def decision_report(out: dict, mart, run_id: str) -> None:
                 for x in o["stop_condition"]], "",
               "\"Missed store covers it\" uses the uncertain-inventory check: the new reach left if every plausible "
               "unresolved outlet of the brand were real. Under half the new reach left → drop.", ""]  # fmt: skip
+    h = out["h3"]
+    L += ["## H3: wrong side of the tracks", "",
+          f"Candidates within 400 m (straight line) of a rapid-transit entrance: {h['near_station']} "
+          f"({h['no_route']} with no stored walk to it). Walking to that same entrance (modeled, 80 m/min) is at least "
+          f"twice the straight line and 400 m longer for {h['fail_detour']}; promising sites (top 50 of a brand) among "
+          f"them: {', '.join(h['promising_fail']) or 'none'} → H3 **{'supported' if h['supported'] else 'not supported'}**.", "",
+          "| Candidate | Street | Entrance | Straight line (m) | Walk (m, modeled) | Extra (m) | Promising |",
+          "| --- | --- | --- | ---: | ---: | ---: | --- |",
+          *[f"| {x['candidate_id']} | {x['street']} | {x['entrance_id']} | {x['straight_m']:,.0f} | {x['walk_m']:,.0f} | "
+            f"{x['extra_m']:,.0f} | {_yn(x['promising'])} |" for x in h["largest_gaps"]], ""]  # fmt: skip
     L += [
         "## Evidence cards",
         "",

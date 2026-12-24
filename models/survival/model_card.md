@@ -1,6 +1,6 @@
 # Model card: survival (store success), Phase 5B
 
-Run `r20261224T102216Z`. Status: **Cox kept (the random survival forest did not beat it)**. Decided by the automated process, not human-reviewed (D51). Outputs are **modeled** survival probabilities, not predictions of any real store's fate.
+Run `r20261224T111623Z`. Status: **Cox kept (the random survival forest did not beat it)**. Decided by the automated process, not human-reviewed (D51). Outputs are **modeled** survival probabilities, not predictions of any real store's fate.
 
 Data: 422 store lives (joined reading, D34, D39) with a point; 310 with an observed opening (2008 or later) enter the models; 74 real closures among them.
 
@@ -12,9 +12,9 @@ Features as of the opening year (D20): jobs within 10 minutes from that year's L
 | --- | ---: | ---: | ---: | ---: |
 | km | 0.618 | 0.095 | 0.810 | 0.816 |
 | cox | 0.645 | 0.096 | 0.827 | 0.816 |
-| rsf | 0.604 | 0.098 | 0.783 | 0.816 |
+| rsf | 0.609 | 0.098 | 0.783 | 0.816 |
 
-Keep rules (D26): Cox needs a C-index of at least 0.60 and must beat Kaplan-Meier by category; the random survival forest must beat Cox. Proportional-hazards test, smallest p-value: 0.2367722547312161.
+Keep rules (D26): Cox needs a C-index of at least 0.60 and must beat Kaplan-Meier by category; the random survival forest must beat Cox. Proportional-hazards test, smallest p-value: 0.23694195692997544.
 
 Cox hazard ratios (standardized features; above 1 means a higher closure hazard):
 
@@ -23,10 +23,10 @@ Cox hazard ratios (standardized features; above 1 means a higher closure hazard)
 - jobs_10min: 1.054
 - competitors_400m: 1.068
 - same_category_400m: 0.913
-- betweenness_static: 1.022
+- betweenness_static: 1.021
 - intersections_static: 0.877
-- rapid_m_static: 0.905
-- downtown_m_static: 0.967
+- rapid_m_static: 0.904
+- downtown_m_static: 0.968
 
 ## Kaplan-Meier survival by category (observed openings)
 

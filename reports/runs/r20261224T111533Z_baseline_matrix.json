@@ -1,0 +1,29 @@
+{
+  "run_id": "r20261224T111533Z",
+  "origins": 6077,
+  "doors": 322,
+  "rapid_entrances": 252,
+  "rapid_stations": 80,
+  "exit_only_excluded": [
+    "door-bbsta-clarcolum",
+    "door-bbsta-clarendon1",
+    "door-bbsta-clarendon2",
+    "door-bbsta-dartmw",
+    "door-dwnxg-hawley",
+    "door-hymnl-newbury",
+    "door-jfk-sydneys",
+    "door-masta-camden",
+    "door-north-causewayexite",
+    "door-north-causewayexitw",
+    "door-north-valentiexite",
+    "door-north-valentiexitw",
+    "door-pktrm-exitalewife",
+    "door-pktrm-exitashbrain",
+    "door-pktrm-tremstair",
+    "door-rbmnl-beach",
+    "door-rbmnl-shirley",
+    "door-rugg-ruggles"
+  ],
+  "od_pairs": 49009,
+  "transit_pairs": 39807
+}

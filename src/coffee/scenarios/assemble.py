@@ -123,6 +123,37 @@ def rejection(con, brand: str, sv: pd.DataFrame, review: pd.DataFrame) -> dict |
             "straight_people": float(x["straight_people"]), "walk_people": float(x["walk_people"])}  # fmt: skip
 
 
+H3_NEAR_M, H3_EXTRA_M = 400.0, 400.0  # near a station; "fails on its detour" = 5+ extra minutes
+
+
+def h3(con) -> dict:
+    """H3, wrong side of the tracks: for candidates within 400 m (straight line) of a rapid-transit
+    entrance, the walk to that same entrance against the straight line. Supported if a promising site
+    (top 50 of either brand at alpha 0.5) walks at least twice the straight line and 400 m more."""
+    ent = con.execute("""SELECT point_id, x, y FROM net_point WHERE kind = 'station_entrance'
+                         AND point_id IN (SELECT entrance_id FROM cand_entrance)""").df()
+    c = con.execute("SELECT candidate_id, fx, fy, street, corridor_id FROM cand_point").df()
+    d, i = cKDTree(ent[["x", "y"]].to_numpy()).query(c[["fx", "fy"]].to_numpy())
+    c["entrance_id"], c["straight_m"] = ent["point_id"].to_numpy()[i], d
+    ce = con.execute("SELECT candidate_id, entrance_id, total_s FROM cand_entrance").df()
+    c = c.merge(ce, on=["candidate_id", "entrance_id"], how="left")
+    c["walk_m"] = c["total_s"] * 80.0 / 60.0  # modeled walk time back to metres at 80 m/min
+    near = c[c["straight_m"] <= H3_NEAR_M].copy()
+    near["ratio"] = near["walk_m"] / near["straight_m"].clip(lower=25.0)
+    near["extra_m"] = near["walk_m"] - near["straight_m"]
+    rk = con.execute("""SELECT candidate_id FROM cand_rank
+                        QUALIFY row_number() OVER (PARTITION BY brand ORDER BY score_a50 DESC) <= 50""").df()
+    near["promising"] = near["candidate_id"].isin(set(rk["candidate_id"]))
+    near["fails_detour"] = (near["ratio"] >= 2) & (near["extra_m"] >= H3_EXTRA_M)
+    gaps = near.sort_values("extra_m", ascending=False).head(8)
+    return {"near_station": int(len(near)), "no_route": int(near["walk_m"].isna().sum()),
+            "fail_detour": int(near["fails_detour"].sum()),
+            "promising_fail": near.loc[near["promising"] & near["fails_detour"], "candidate_id"].tolist(),
+            "supported": bool((near["promising"] & near["fails_detour"]).any()),
+            "largest_gaps": gaps[["candidate_id", "street", "entrance_id", "straight_m", "walk_m", "extra_m",
+                                  "promising"]].to_dict("records")}  # fmt: skip
+
+
 def leaders_by_weight(con, brand: str) -> list[dict]:
     """Top site under each residents/jobs weighting at 10 minutes, 80 m/min, primary set, 2020."""
     df = con.execute(f"""SELECT alpha, top_site, top_score, top3_corridors FROM opt_runs
@@ -199,7 +230,7 @@ def run(con, run_id: str) -> dict:
     ).fetchall()[0][0] else pd.DataFrame(columns=["brand", "corridor_id", "housing_change_confirmed"]))  # fmt: skip
     sv = straight_vs_walk(con, cp)
     jc = jobs_concentration(con, sales)
-    out, cards, added = {"population_model_kept": pop_kept}, [], []
+    out, cards, added = {"population_model_kept": pop_kept, "h3": h3(con)}, [], []
     for b in ("Dunkin", "Starbucks"):
         r = (
             rk[rk["brand"] == b]

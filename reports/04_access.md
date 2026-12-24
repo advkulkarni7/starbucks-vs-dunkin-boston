@@ -1,6 +1,6 @@
 # Phase 4A: access baseline
 
-Run `r20261224T100330Z`. Walk times are **modeled** (80 m/min on the D55 OSM graph, connectors at both ends); residents and jobs are **observed**; current residents, where shown, are **modeled** (4B). Every call is decided by the automated process, not human-reviewed (D51). Unknown weight (failed or excluded snaps) stays in every denominator: the lower bound counts it as not reached, the upper bound as reached.
+Run `r20261224T111533Z`. Walk times are **modeled** (80 m/min on the D55 OSM graph, connectors at both ends); residents and jobs are **observed**; current residents, where shown, are **modeled** (4B). Every call is decided by the automated process, not human-reviewed (D51). Unknown weight (failed or excluded snaps) stays in every denominator: the lower bound counts it as not reached, the upper bound as reached.
 
 ## Gate checks
 
@@ -115,17 +115,17 @@ Eligible origins: within 15 minutes of a rapid-transit entrance (GTFS route type
 
 | Set | Weight | Brand | 1 min | 2 min | 3 min | 5 min |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| primary | 2020 residents (observed) | Dunkin | 19.7% | 28.0% | 37.6% | 49.1% |
-| primary | 2020 residents (observed) | Starbucks | 2.2% | 4.4% | 7.4% | 12.7% |
-| primary | jobs (observed, LODES 2024) | Dunkin | 20.8% | 29.6% | 44.1% | 57.2% |
-| primary | jobs (observed, LODES 2024) | Starbucks | 5.2% | 16.6% | 26.2% | 36.8% |
-| primary + secondary | 2020 residents (observed) | Dunkin | 21.8% | 30.7% | 41.1% | 54.8% |
-| primary + secondary | 2020 residents (observed) | Starbucks | 2.3% | 6.4% | 9.7% | 16.5% |
-| primary + secondary | jobs (observed, LODES 2024) | Dunkin | 26.6% | 39.0% | 54.2% | 71.0% |
-| primary + secondary | jobs (observed, LODES 2024) | Starbucks | 5.4% | 19.6% | 29.7% | 44.5% |
+| primary | 2020 residents (observed) | Dunkin | 20.6% | 29.2% | 38.5% | 50.3% |
+| primary | 2020 residents (observed) | Starbucks | 2.2% | 4.4% | 7.4% | 13.8% |
+| primary | jobs (observed, LODES 2024) | Dunkin | 21.1% | 31.3% | 44.3% | 57.9% |
+| primary | jobs (observed, LODES 2024) | Starbucks | 5.2% | 16.8% | 26.7% | 37.8% |
+| primary + secondary | 2020 residents (observed) | Dunkin | 23.9% | 33.1% | 43.2% | 56.4% |
+| primary + secondary | 2020 residents (observed) | Starbucks | 2.3% | 6.6% | 9.8% | 18.0% |
+| primary + secondary | jobs (observed, LODES 2024) | Dunkin | 27.8% | 41.6% | 55.3% | 70.2% |
+| primary + secondary | jobs (observed, LODES 2024) | Starbucks | 5.4% | 20.2% | 30.3% | 45.8% |
 
-Origins where the nearest door is not the smallest detour (primary set): Dunkin 645, Starbucks 210.
-Alternate scenarios (2-minute budget, residents, primary set): alternate entrance: Dunkin' 34.5%, Starbucks 5.5% of 2,542 origins; alternate station: Dunkin' 30.2%, Starbucks 10.8% of 2,324 origins.
+Origins where the nearest door is not the smallest detour (primary set): Dunkin 653, Starbucks 213.
+Alternate scenarios (2-minute budget, residents, primary set): alternate entrance: Dunkin' 34.9%, Starbucks 2.5% of 2,459 origins; alternate station: Dunkin' 31.3%, Starbucks 10.9% of 2,307 origins.
 
 ## Diagnostics
 

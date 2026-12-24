@@ -1,6 +1,6 @@
 # Phase 5H: opening hours and earlier opening (desk check)
 
-Run `r20261224T110823Z`. **Desk check (OSM tags), decided by the automated process, not human-reviewed (D51).** Hours come from OpenStreetMap opening_hours tags on records linked to each outlet; no posted hours were collected in person and no locator was checked (D52). A missing or unreadable tag is unknown, never closed.
+Run `r20261224T111623Z`. **Desk check (OSM tags), decided by the automated process, not human-reviewed (D51).** Hours come from OpenStreetMap opening_hours tags on records linked to each outlet; no posted hours were collected in person and no locator was checked (D52). A missing or unreadable tag is unknown, never closed.
 
 Outlets in scope (primary, secondary, controlled campus): 130; with an OSM hours tag: 75; parsed: 68.
 

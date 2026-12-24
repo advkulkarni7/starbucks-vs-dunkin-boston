@@ -1,0 +1,9 @@
+{
+  "run_id": "r20261224T111623Z",
+  "finalists": 11,
+  "foot_traffic_frozen_sha256": "aa2041c430e61cdcdc228a929913d2d21907c1d4c5a54184951b06e3820c5b50",
+  "dropped": {
+    "pedestrian_counts": "needs a person in Boston (stop rule, D63)",
+    "price_checks": "needs in-store or menu-page checks; brand sites bar automated access or terms unread (D52, D63)"
+  }
+}
