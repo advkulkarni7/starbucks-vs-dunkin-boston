@@ -23,5 +23,8 @@ dependencies:
   - matplotlib
   - lightgbm
   - shap
+  # Phase 5: survival models
+  - lifelines
+  - scikit-survival
   # BLAS backend: OpenBLAS (MKL 2026.3 crashed SciPy's L-BFGS-B on this machine, 24 Dec 2026)
   - libblas=*=*openblas

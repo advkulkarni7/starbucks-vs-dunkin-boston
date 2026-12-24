@@ -1,5 +1,12 @@
-"""Phase 5 steps beyond 5A; each module adds its function to FNS as it is built."""
+"""Phase 5 steps beyond 5A."""
 
 from __future__ import annotations
 
-FNS: dict = {}
+
+def survival(con, run_id: str) -> dict:
+    from coffee.scenarios.survival import run
+
+    return run(con, run_id)
+
+
+FNS: dict = {"survival": survival}

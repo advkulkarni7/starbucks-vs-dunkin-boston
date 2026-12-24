@@ -209,6 +209,7 @@ def classify(
             "entry_date": opened if observed else HISTORY_START,
             "last_evidence": last, "closed_after": None, "closed_by": None,
             "event": None, "evidence": "",
+            "lat": (life.point or (None, None))[0], "lon": (life.point or (None, None))[1],
         }  # fmt: skip
         if life.active:
             row.update(event="censored", evidence="an active license")

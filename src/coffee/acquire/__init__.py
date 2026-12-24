@@ -71,10 +71,13 @@ def _files_intact(rows: list[dict]) -> bool:
 
 def _missing_configured(src, rows: list[dict]) -> bool:
     """A configured file with no accepted row (the file list grew) forces a download."""
-    if src.access.method != "http":
-        return False
     have = {Path(r["path"]).name for r in rows}
-    return any(f["name"] not in have for f in src.access.model_extra["files"])
+    extra = src.access.model_extra
+    if src.access.method == "http":
+        return any(f["name"] not in have for f in extra["files"])
+    if src.access.method == "lodes":
+        return any(extra["file_pattern"].format(year=y) not in have for y in extra["years"])
+    return False
 
 
 def _reusable(session, src, rows: list[dict], today: str, offline: bool) -> bool:

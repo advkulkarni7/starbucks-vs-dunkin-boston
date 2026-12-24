@@ -1,6 +1,6 @@
 # Phase 2 task 10: store history and the survival go or no-go
 
-Run `r20261224T084501Z`. Source: N01 inspection history (`stg_inspection`), snapshot 2026-12-22. 563 coffee-first licenses by name: Dunkin 205, Starbucks 98, other_coffee_first 260. Counts are **observed** license records joined into lives by the D34 and D39 rules; closure dates are bounds, never a guessed day.
+Run `r20261224T102038Z`. Source: N01 inspection history (`stg_inspection`), snapshot 2026-12-22. 563 coffee-first licenses by name: Dunkin 205, Starbucks 98, other_coffee_first 260. Counts are **observed** license records joined into lives by the D34 and D39 rules; closure dates are bounds, never a guessed day.
 
 ## Go or no-go
 

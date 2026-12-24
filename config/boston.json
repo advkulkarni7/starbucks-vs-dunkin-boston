@@ -211,7 +211,7 @@
       "vintage": "2024, version 8.5; earlier LODES8 years as published [D20]", "used_for": "Jobs weight, ML features; opening-year jobs for survival [D20]",
       "phase1": "download",
       "access": {"method": "lodes", "base": "https://lehd.ces.census.gov/data/lodes/LODES8/ma/wac/",
-                 "file_pattern": "ma_wac_S000_JT01_{year}.csv.gz", "years": [2024], "available_years_from": 2002},
+                 "file_pattern": "ma_wac_S000_JT01_{year}.csv.gz", "years": [2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024], "available_years_from": 2002},
       "license_note": "U.S. Census Bureau LEHD: public domain", "confirmed": "2026-12-23", "decisions": ["D20"]
     },
     {

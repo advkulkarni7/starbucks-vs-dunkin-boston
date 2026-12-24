@@ -1,0 +1,59 @@
+{
+  "run_id": "r20261224T102216Z",
+  "lives": 422,
+  "observed_openings": 310,
+  "events": 74,
+  "scores": {
+    "km": {
+      "c_index": 0.618412297045515,
+      "ibs": 0.0945888493987968,
+      "mean_s5_predicted": 0.8102090856763575,
+      "km_s5_observed": 0.8157336434862156
+    },
+    "cox": {
+      "c_index": 0.6451290923609263,
+      "ibs": 0.09597745000325773,
+      "mean_s5_predicted": 0.8274457536474056,
+      "km_s5_observed": 0.8157336434862156
+    },
+    "rsf": {
+      "c_index": 0.6040058557359596,
+      "ibs": 0.09842527211074954,
+      "mean_s5_predicted": 0.782803118731273,
+      "km_s5_observed": 0.8157336434862156
+    }
+  },
+  "keep_cox": true,
+  "keep_rsf": false,
+  "ph_test_min_p": 0.2367722547312161,
+  "cox_hazard_ratios": {
+    "is_dunkin": 0.6826204859650302,
+    "is_starbucks": 0.8081666890029259,
+    "jobs_10min": 1.0540901625905068,
+    "competitors_400m": 1.068413583294471,
+    "same_category_400m": 0.9128681299301915,
+    "betweenness_static": 1.0215176269361599,
+    "intersections_static": 0.8771734878459634,
+    "rapid_m_static": 0.904641717122602,
+    "downtown_m_static": 0.9674115699015418
+  },
+  "keep": true,
+  "km_by_category": {
+    "Dunkin": {
+      "s1": 0.9871794871794874,
+      "s3": 0.9871794871794874,
+      "s5": 0.9434041072050119
+    },
+    "Starbucks": {
+      "s1": 1.0,
+      "s3": 0.9736842105263158,
+      "s5": 0.8909528723770208
+    },
+    "other_coffee_first": {
+      "s1": 0.9381148290926178,
+      "s3": 0.810639607244672,
+      "s5": 0.734528183410542
+    }
+  },
+  "candidates_scored": 3474
+}
