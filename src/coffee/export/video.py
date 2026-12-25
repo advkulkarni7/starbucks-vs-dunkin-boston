@@ -123,8 +123,9 @@ def end_card(out: Path) -> Path:
     d.text((750, 290), "Dunkin' vs Starbucks", font=_font(48), fill=(107, 107, 107), anchor="ma")
     d.text((750, 400), f"By {AUTHOR}", font=_font(60, True), fill=(43, 43, 43), anchor="ma")
     for i, line in enumerate(["Walk times and gains modeled · sales projected · counts observed",
-                              "Reviews and labels from D51 on: automated, AI-assisted, not human-reviewed"]):  # fmt: skip
-        d.text((750, 520 + i * 48), line, font=_font(32), fill=(107, 107, 107), anchor="ma")
+                              "Early store-matching labels: AI-drafted, confirmed by the author",
+                              "Every later review, label and call: automated, AI-assisted, not human-reviewed"]):  # fmt: skip
+        d.text((750, 500 + i * 46), line, font=_font(30), fill=(107, 107, 107), anchor="ma")
     img.save(out)
     return out
 

@@ -12,18 +12,18 @@ Every result number above, with the metric it comes from (`report_metric`; check
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 153 | `out_licensed_total` | int | observed | `r20261225T011957Z` |
-| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261225T011957Z` |
-| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261225T011957Z` |
-| 74 | `ft_locations` | int | observed | `r20261225T011957Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T011957Z` |
-| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T011957Z` |
-| 1,502,511 | `pairs_enumerated` | int | modeled | `r20261225T011957Z` |
-| 1,737 | `cand_total` | int | modeled | `r20261225T011957Z` |
-| 1,164 | `cand_corridors` | int | modeled | `r20261225T011957Z` |
-| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261225T011957Z` |
-| 0 | `pair_gain_residents_dunkin` | int | modeled | `r20261225T011957Z` |
-| $4.3M | `sales_top_p10_starbucks` | usd_m | projected | `r20261225T011957Z` |
-| $7.3M | `sales_top_p90_starbucks` | usd_m | projected | `r20261225T011957Z` |
-| 1 | `d73_top_sales_rank_starbucks` | int | projected | `r20261225T011957Z` |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261225T011957Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261225T014118Z` |
+| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261225T014118Z` |
+| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261225T014118Z` |
+| 74 | `ft_locations` | int | observed | `r20261225T014118Z` |
+| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T014118Z` |
+| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T014118Z` |
+| 1,502,511 | `pairs_enumerated` | int | modeled | `r20261225T014118Z` |
+| 1,737 | `cand_total` | int | modeled | `r20261225T014118Z` |
+| 1,164 | `cand_corridors` | int | modeled | `r20261225T014118Z` |
+| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261225T014118Z` |
+| 0 | `pair_gain_residents_dunkin` | int | modeled | `r20261225T014118Z` |
+| $4.3M | `sales_top_p10_starbucks` | usd_m | projected | `r20261225T014118Z` |
+| $7.3M | `sales_top_p90_starbucks` | usd_m | projected | `r20261225T014118Z` |
+| 1 | `d73_top_sales_rank_starbucks` | int | projected | `r20261225T014118Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261225T014118Z` |

@@ -101,7 +101,8 @@ def sales_card(res: dict, out, run_id: str) -> None:
         "# Sales projection (a scenario, not a prediction), Phase 5D",
         "",
         f"Run `{run_id}`. Decided by the automated process, not human-reviewed (D51). **Every number is projected** "
-        "from the assumption ranges below; none is predicted from sales data. Starbucks values are "
+        "from the assumption ranges below; none is predicted from sales data. These figures compare sites with one "
+        "another; they are not revenue forecasts (D78). Starbucks values are "
         "dollars calibrated so the brand's average modeled existing street store matches the derived $2.41M "
         "a year (N06, D38; street stores only, D76); Dunkin' values are an index (its average existing street "
         "store = 100), with no dollars until its franchise disclosure document is obtained (D38).",
@@ -387,8 +388,8 @@ def decision_report(out: dict, mart, run_id: str) -> None:
                if ps else "- Best pair, projected-net-sales objective: not available."),
               "- Plausibility: the sales projection gives every resident and worker the same chance of choosing "
               "either brand and sets no store capacity limit (D76), and LODES places some employers' jobs in one block "
-              "(diagnostic above). The top projected sites therefore run above the average existing store; read them "
-              "as a ranking under stated assumptions, not as revenue.", ""]  # fmt: skip
+              "(diagnostic above). The top projected sites therefore run above the average existing store. These figures "
+              "compare sites with one another; they are not revenue forecasts.", ""]  # fmt: skip
         e = o["earlier_opening"]
         L += ["### Earlier opening against a new store (D28; desk-check hours)", ""]
         if e["earlier_outlet"]:

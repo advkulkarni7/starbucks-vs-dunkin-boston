@@ -17,6 +17,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from coffee.export.wording import DISCLOSURE
+
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "public_data"
 OUT = ROOT / "tableau"
@@ -32,11 +34,9 @@ DUNKIN, STARBUCKS, BOTH, NEITHER, UNKNOWN = "#d9731f", "#0b6236", "#7048c8", "#9
 INK, MUTED, FAINT, DARK = "#191919", "#666666", "#c8c8c8", "#3a3a3a"
 STATUS = {"kept": DARK, "tied": "#b8860b", "dropped": FAINT}
 
-FOOTER = (f"By {AUTHOR}. Independent case study; neither chain commissioned it. Counts are observed, walk "
-          "times and gains are modeled, sales are projected as P10 to P90 ranges under stated assumptions. "
-          "From 24 December 2026 on, every review, label and call was made by an automated, AI-assisted process and was not "
-          "human-reviewed, so accuracy figures are agreement with automated labels. Data: public_data/ "
-          "(sources in ATTRIBUTION.md; OpenStreetMap data under the ODbL).")
+FOOTER = (f"By {AUTHOR}. Independent case study; neither chain commissioned it. Counts observed; walk times and gains "
+          f"modeled; sales projected as P10 to P90 ranges. {DISCLOSURE} Data: public_data/ (credits in ATTRIBUTION.md; "
+          "OpenStreetMap data under the ODbL).")
 
 
 # ---------------------------------------------------------------- XML
@@ -539,7 +539,7 @@ def headline(title: str, sub: str) -> list[Z]:
 
 
 def footer() -> Z:
-    return text((FOOTER, {"fontsize": "8", "fontcolor": MUTED}), size=44, margin=6)
+    return text((FOOTER, {"fontsize": "8", "fontcolor": MUTED}), size=50, margin=6)
 
 
 @dataclass
@@ -614,8 +614,9 @@ def money(v: float) -> str:
 def pick_vs_sales() -> str:
     """[D77] Why a pick is not the best-selling site, in numbers read from the cards."""
     d = pd.read_csv(DATA / "decision_corridors.csv")
-    out = ["Picks rank people who would newly have the brand within a 10-minute walk; projected sales count every "
-           "purchase a site could win within 15 minutes, from rivals too, with workers buying more often than residents."]
+    out = ["Picks rank people who would newly have the brand within a 10-minute walk. Projected sales count every "
+           "purchase a new site could win, from rivals too, among people within a 15-minute walk of it (rivals compete "
+           "for people up to 20 minutes away), with workers buying more often than residents."]
     for brand, shown in (("Dunkin", "Dunkin'"), ("Starbucks", "Starbucks")):
         b = d[d["brand"] == brand]
         main = b[b["main_reading"].astype(str) == "True"]
@@ -635,9 +636,9 @@ def pick_vs_sales() -> str:
 
 
 def sales_caveat() -> str:
-    return ("Read sales above the average-store line as a ranking, not a forecast: the model gives every resident and "
-            "worker the same chance of choosing either brand and sets no limit on what one store can sell, so it credits "
-            "sites where the brand has no store and coffee shops are few with a large share of local purchases.")
+    return ("These sales figures compare sites with one another; they are not revenue forecasts. The model gives every "
+            "resident and worker the same chance of choosing either brand and sets no limit on what one store can sell, so "
+            "it credits sites where the brand has no store and coffee shops are few with a large share of local purchases.")
 
 
 # ---------------------------------------------------------------- the workbook

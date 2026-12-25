@@ -1009,7 +1009,7 @@
     g.append(fig);
     const ft = document.getElementById("footer");
     ft.append(el("p", {}, el("strong", { text: "Boston's Morning Coffee Run, by Advait Kulkarni." }),
-      " From D51 on, reviews, labels and calls were made by an automated, AI-assisted process and were not human-reviewed."));
+      " The early store-matching labels were AI-drafted and confirmed by the author; every later review, label and call was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels."));
     ft.append(el("p", { text: `Built ${D.meta.built} from public_data/ (${Object.keys(T).length} extracts). Decisions D01–${D.meta.last_decision} in docs/plan.md. Credits and licenses: public_data/ATTRIBUTION.md; OpenStreetMap data © OpenStreetMap contributors (ODbL).` }));
     ft.append(el("p", { text: "Prohibited uses: no claims of actual sales, customer counts, market share or a chain's intent." }));
   }

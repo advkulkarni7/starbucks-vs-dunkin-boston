@@ -11,6 +11,7 @@ The automated process, not human-reviewed (D51).
 from __future__ import annotations
 
 from coffee import ROOT
+from coffee.export.wording import DISCLOSURE
 
 FMT = {
     "pct1": lambda v: f"{v:.1%}",
@@ -52,7 +53,7 @@ def _status(vals: dict, mid: str) -> str:
 def memo(vals: dict) -> str:
     r = Render(vals)
     L = ["# Memo: where should each brand scout its next Boston store?", "",
-         "*By Advait Kulkarni. Independent case study; neither chain commissioned it. From D51 on, every review, label and call was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels. Walk times and gains are modeled, sales are projected, counts are observed.*", "",
+         f"*By Advait Kulkarni. Independent case study; neither chain commissioned it. {DISCLOSURE} Walk times and gains are modeled, sales are projected, counts are observed.*", "",
          "## The decision", "",
          f"**Neither brand has a corridor that holds up across the tested settings, under any reading of the job data.** "
          f"Robust corridors under the main reading (D73): Dunkin' {r('d73_d27_robust_dunkin', 'int')}, Starbucks "
@@ -115,7 +116,12 @@ def memo(vals: dict) -> str:
          "limit (D76). The site that led before the sales correction, Harry Agganis Way at BU West, rests on one block of "
          f"{r('jobs_top_block_allston', 'int')} jobs that its floor area cannot hold and ranks "
          f"{r('bu_west_sales_rank_d73_starbucks', 'int')} of the 200 sites projected for Starbucks under the main reading. "
-         "The projection is a ranking under stated assumptions, not revenue.", "",
+         "These sales figures compare sites with one another; they are not revenue forecasts.", "",
+         "**Why the sales correction raised Dunkin' and lowered Starbucks (D76):** a new Dunkin' now draws part of its "
+         "customers from coffee bought outside the modeled shops instead of from existing Dunkin' stores (the median share "
+         "taken from its own stores fell from about a fifth to about a tenth), and the average Dunkin' street store it is "
+         "measured against lost more visits to that outside option than the new sites did; Starbucks has few stores of its "
+         "own to take customers from, so its stricter street-store average lowered its figures.", "",
          "## What the models can carry", "",
          f"Each model must beat its baseline in at least 80% of 4,000 paired bootstrap resamples (D70). Kept: population "
          f"({r('margin_pop', 'pct1')}), foot traffic ({r('margin_ft', 'pct1')}), Dunkin' suitability "
@@ -226,7 +232,7 @@ def appendix(vals: dict) -> str:
 
     r = Render(vals)
     L = ["# Technical appendix", "",
-         "By Advait Kulkarni. From D51 on, every review, label and call was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels. Labels: observed, modeled, projected (honesty rules).", "",
+         f"By Advait Kulkarni. {DISCLOSURE} Labels: observed, modeled, projected (honesty rules).", "",
          "## Data model", "",
          "DuckDB warehouse, EPSG:26986 for analysis and EPSG:4326 for exchange; one stated grain per table "
          "(docs/plan.md, Data model). Tables built in this project, with exact row counts at the Phase 6 export:", "",
@@ -293,9 +299,7 @@ def appendix(vals: dict) -> str:
          "\"missed store\" stop check |", "",
          "## Limitations", "",
          "- No site visit, pedestrian count or price check (D63); hours are OSM tags (desk check).",
-         "- From D51 on, every label and call was made by an automated, AI-assisted process and was not human-reviewed; "
-         "agreement figures are agreement with automated labels. Labels before D51 were drafted by that process and "
-         "confirmed by the author.",
+         f"- {DISCLOSURE}",
          "- LODES job placement, the sales model's equal brand appeal everywhere and its lack of a store capacity limit "
          "(D76), and the derived Starbucks benchmark (D38) shape the sales scenario; Dunkin' sales are an index.", "",
          "## Runtime", "",

@@ -28,6 +28,11 @@ RULES: list[tuple[re.Pattern, str]] = [
 _CAP = [re.compile(r"(?m)^the automated"), re.compile(r"(?<=[.!?] )the automated"),
         re.compile(r"(?<=\| )the automated"), re.compile(r"(?<=\*\*)the automated"),
         re.compile(r"(?m)(?<=^- )the automated"), re.compile(r"(?<=\]: )the automated")]  # fmt: skip
+# [D78] The methodology disclosure, one sentence everywhere it appears (no date: the early matching
+# labels the author confirmed and the later automated calls fall on the same day)
+DISCLOSURE = ("The early store-matching labels were AI-drafted and confirmed by the author; every later review, label and call"
+              " was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels.")
+
 TRAILER = re.compile(r"(?im)^[ \t]*co-authored-by:.*(?:\r?\n|$)")
 GENERATOR = re.compile(r"(?im)^.*generated with.*(?:\r?\n|$)")
 

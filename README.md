@@ -46,22 +46,22 @@ Numbers in this section and their metrics:
 | 22.4% | `q1_reach_starbucks_primary_set_pop_600` | pct1 | modeled | `r20261224T115837Z` |
 | 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
 | 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
-| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261225T011957Z` |
-| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261225T011957Z` |
-| 1 | `strategy_robust_pairs_dunkin` | int | modeled | `r20261225T011957Z` |
-| 0 | `strategy_robust_pairs_starbucks` | int | modeled | `r20261225T011957Z` |
-| 7 | `d73_blocks_admin` | int | observed | `r20261225T011957Z` |
-| 23 | `job_blocks_flagged` | int | observed | `r20261225T011957Z` |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261225T011957Z` |
-| 153 | `out_licensed_total` | int | observed | `r20261225T011957Z` |
-| 106 | `out_evidence_only_total` | int | observed | `r20261225T011957Z` |
-| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261225T011957Z` |
-| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261225T011957Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T011957Z` |
-| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T011957Z` |
-| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T011957Z` |
-| 53.3% | `margin_match` | pct1 | modeled | `r20261225T011957Z` |
-| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T011957Z` |
+| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261225T014118Z` |
+| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261225T014118Z` |
+| 1 | `strategy_robust_pairs_dunkin` | int | modeled | `r20261225T014118Z` |
+| 0 | `strategy_robust_pairs_starbucks` | int | modeled | `r20261225T014118Z` |
+| 7 | `d73_blocks_admin` | int | observed | `r20261225T014118Z` |
+| 23 | `job_blocks_flagged` | int | observed | `r20261225T014118Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261225T014118Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261225T014118Z` |
+| 106 | `out_evidence_only_total` | int | observed | `r20261225T014118Z` |
+| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261225T014118Z` |
+| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261225T014118Z` |
+| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T014118Z` |
+| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T014118Z` |
+| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T014118Z` |
+| 53.3% | `margin_match` | pct1 | modeled | `r20261225T014118Z` |
+| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T014118Z` |
 
 <!-- case-study:end -->
 
@@ -98,14 +98,13 @@ walkthrough (`site/media/walkthrough.mp4`). The public repository is a scrubbed 
 ## How the calls were made (methodology disclosure)
 
 - **Author:** Advait Kulkarni is the sole author of this project.
-- **Until 24 Dec 2026 (decision D18)** the author made every adjudication. The review labels of that
-  period (Phase 2 reviews 4 to 6, including the frozen matching test set) were drafted by an
-  automated, AI-assisted process and confirmed by the author.
-- **From 24 Dec 2026 (decision D51)** every review, label and adjudication was made by an automated,
-  AI-assisted process and was **not human-reviewed**. Each one is marked **"decided by the automated
-  process, not human-reviewed"** in the files and reports that record it. Accuracy figures based on
-  these labels are **agreement with automated labels**, not accuracy against human ground truth. Where
-  the labeler and the rule's author are the same automated process, the reports say so.
+- **Early store-matching labels (decision D18):** the labels of Phase 2 reviews 4 to 6, including the
+  frozen matching test set, were AI-drafted and confirmed by the author.
+- **Every later review, label and call (decision D51)** was made by an automated, AI-assisted process
+  and was **not human-reviewed**. Each one is marked **"decided by the automated process, not
+  human-reviewed"** in the files and reports that record it. Accuracy figures based on these labels are
+  **agreement with automated labels**, not accuracy against human ground truth. Where the labeler and
+  the rule's author are the same automated process, the reports say so.
 - Work that needs a person in Boston (field counts, in-store price checks, site visits) is replaced
   by desk evidence where that is honest, labeled **"desk check"**, or dropped under its stop rule
   and reported. Nothing is invented.

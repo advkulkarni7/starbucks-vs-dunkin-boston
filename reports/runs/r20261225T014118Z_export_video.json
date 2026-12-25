@@ -1,0 +1,13 @@
+{
+  "run_id": "r20261225T014118Z",
+  "duration_s": 150.0,
+  "cues": 14,
+  "segments": 8,
+  "bytes": 2440594,
+  "site": {
+    "tables": 18,
+    "headline_metrics": 19,
+    "data_js_bytes": 2589506,
+    "video": true
+  }
+}

@@ -1,6 +1,6 @@
 # Memo: where should each brand scout its next Boston store?
 
-*By Advait Kulkarni. Independent case study; neither chain commissioned it. From D51 on, every review, label and call was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels. Walk times and gains are modeled, sales are projected, counts are observed.*
+*By Advait Kulkarni. Independent case study; neither chain commissioned it. The early store-matching labels were AI-drafted and confirmed by the author; every later review, label and call was made by an automated, AI-assisted process and was not human-reviewed, so accuracy figures are agreement with automated labels. Walk times and gains are modeled, sales are projected, counts are observed.*
 
 ## The decision
 
@@ -23,7 +23,9 @@
 
 ## Rejected alternative
 
-The site that looks best on projected sales, Massachusetts Avenue #2 ($4.3M to $7.3M a year for Starbucks with every job block counted), is not a pick: picks are ranked by people newly within a 10-minute walk, and 50% of its 16,415 jobs within 10 minutes sit on one census block whose floor area cannot be checked (D73). Its projection also sits well above the $2.41M average store, where the model is least reliable: it gives every resident and worker the same chance of choosing either brand and sets no store capacity limit (D76). The site that led before the sales correction, Harry Agganis Way at BU West, rests on one block of 17,908 jobs that its floor area cannot hold and ranks 196 of the 200 sites projected for Starbucks under the main reading. The projection is a ranking under stated assumptions, not revenue.
+The site that looks best on projected sales, Massachusetts Avenue #2 ($4.3M to $7.3M a year for Starbucks with every job block counted), is not a pick: picks are ranked by people newly within a 10-minute walk, and 50% of its 16,415 jobs within 10 minutes sit on one census block whose floor area cannot be checked (D73). Its projection also sits well above the $2.41M average store, where the model is least reliable: it gives every resident and worker the same chance of choosing either brand and sets no store capacity limit (D76). The site that led before the sales correction, Harry Agganis Way at BU West, rests on one block of 17,908 jobs that its floor area cannot hold and ranks 196 of the 200 sites projected for Starbucks under the main reading. These sales figures compare sites with one another; they are not revenue forecasts.
+
+**Why the sales correction raised Dunkin' and lowered Starbucks (D76):** a new Dunkin' now draws part of its customers from coffee bought outside the modeled shops instead of from existing Dunkin' stores (the median share taken from its own stores fell from about a fifth to about a tenth), and the average Dunkin' street store it is measured against lost more visits to that outside option than the new sites did; Starbucks has few stores of its own to take customers from, so its stricter street-store average lowered its figures.
 
 ## What the models can carry
 
@@ -40,59 +42,59 @@ Every result number above, with the metric it comes from (`report_metric`; check
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 0 | `d73_d27_robust_dunkin` | int | modeled | `r20261225T011957Z` |
-| 0 | `d73_d27_robust_starbucks` | int | modeled | `r20261225T011957Z` |
-| 15 | `d73_d27_best_2020_dunkin` | int | modeled | `r20261225T011957Z` |
-| 24 | `d73_d27_best_2020_starbucks` | int | modeled | `r20261225T011957Z` |
-| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261225T011957Z` |
-| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261225T011957Z` |
-| 13 | `strat_best_2020_dunkin_025_all` | int | modeled | `r20261225T011957Z` |
-| 13 | `strat_best_modeled_dunkin_025_all` | int | modeled | `r20261225T011957Z` |
-| 17,908 | `strategy_one_block_jobs` | int | observed | `r20261225T011957Z` |
-| 0 | `strategy_one_block_runs_2020` | int | modeled | `r20261225T011957Z` |
-| 0 | `strategy_robust_pairs_d73_total` | int | modeled | `r20261225T011957Z` |
-| 23 | `job_blocks_flagged` | int | observed | `r20261225T011957Z` |
-| 7 | `d73_blocks_admin` | int | observed | `r20261225T011957Z` |
-| 30.0 | `d73_density_allston` | f1 | observed | `r20261225T011957Z` |
-| 70.3 | `d73_density_roxbury` | f1 | observed | `r20261225T011957Z` |
-| 14 | `d73_blocks_plausible` | int | observed | `r20261225T011957Z` |
-| 26,982 | `d73_jobs_west_end` | int | observed | `r20261225T011957Z` |
-| 7.7 | `d73_density_west_end` | f1 | observed | `r20261225T011957Z` |
-| 2 | `d73_blocks_unknown` | int | observed | `r20261225T011957Z` |
-| 10,385 | `main_new_residents_dunkin` | int | modeled | `r20261225T011957Z` |
-| 12,209 | `main_new_jobs_dunkin` | int | modeled | `r20261225T011957Z` |
-| 6,108 | `main_neither_residents_dunkin` | int | modeled | `r20261225T011957Z` |
-| 6 | `main_top_runs_dunkin` | int | modeled | `r20261225T011957Z` |
-| 12,944 | `d73_jobs_roxbury` | int | observed | `r20261225T011957Z` |
-| 17,832 | `pick_new_jobs_starbucks` | int | modeled | `r20261225T011957Z` |
-| 184,032 | `d73_sqft_roxbury` | int | observed | `r20261225T011957Z` |
-| 14 | `d73_sqft_per_job_roxbury` | int | observed | `r20261225T011957Z` |
-| 69 | `pick_rank_d73_starbucks` | int | modeled | `r20261225T011957Z` |
-| 12 | `main_pick_rank_all_starbucks` | int | modeled | `r20261225T011957Z` |
-| 23,700 | `main_new_residents_starbucks` | int | modeled | `r20261225T011957Z` |
-| 2,959 | `main_new_jobs_starbucks` | int | modeled | `r20261225T011957Z` |
-| $1.3M | `main_sales_p10_starbucks` | usd_m | projected | `r20261225T011957Z` |
-| $2.3M | `main_sales_p90_starbucks` | usd_m | projected | `r20261225T011957Z` |
-| 22 | `main_top_runs_starbucks` | int | modeled | `r20261225T011957Z` |
+| 0 | `d73_d27_robust_dunkin` | int | modeled | `r20261225T014118Z` |
+| 0 | `d73_d27_robust_starbucks` | int | modeled | `r20261225T014118Z` |
+| 15 | `d73_d27_best_2020_dunkin` | int | modeled | `r20261225T014118Z` |
+| 24 | `d73_d27_best_2020_starbucks` | int | modeled | `r20261225T014118Z` |
+| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261225T014118Z` |
+| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261225T014118Z` |
+| 13 | `strat_best_2020_dunkin_025_all` | int | modeled | `r20261225T014118Z` |
+| 13 | `strat_best_modeled_dunkin_025_all` | int | modeled | `r20261225T014118Z` |
+| 17,908 | `strategy_one_block_jobs` | int | observed | `r20261225T014118Z` |
+| 0 | `strategy_one_block_runs_2020` | int | modeled | `r20261225T014118Z` |
+| 0 | `strategy_robust_pairs_d73_total` | int | modeled | `r20261225T014118Z` |
+| 23 | `job_blocks_flagged` | int | observed | `r20261225T014118Z` |
+| 7 | `d73_blocks_admin` | int | observed | `r20261225T014118Z` |
+| 30.0 | `d73_density_allston` | f1 | observed | `r20261225T014118Z` |
+| 70.3 | `d73_density_roxbury` | f1 | observed | `r20261225T014118Z` |
+| 14 | `d73_blocks_plausible` | int | observed | `r20261225T014118Z` |
+| 26,982 | `d73_jobs_west_end` | int | observed | `r20261225T014118Z` |
+| 7.7 | `d73_density_west_end` | f1 | observed | `r20261225T014118Z` |
+| 2 | `d73_blocks_unknown` | int | observed | `r20261225T014118Z` |
+| 10,385 | `main_new_residents_dunkin` | int | modeled | `r20261225T014118Z` |
+| 12,209 | `main_new_jobs_dunkin` | int | modeled | `r20261225T014118Z` |
+| 6,108 | `main_neither_residents_dunkin` | int | modeled | `r20261225T014118Z` |
+| 6 | `main_top_runs_dunkin` | int | modeled | `r20261225T014118Z` |
+| 12,944 | `d73_jobs_roxbury` | int | observed | `r20261225T014118Z` |
+| 17,832 | `pick_new_jobs_starbucks` | int | modeled | `r20261225T014118Z` |
+| 184,032 | `d73_sqft_roxbury` | int | observed | `r20261225T014118Z` |
+| 14 | `d73_sqft_per_job_roxbury` | int | observed | `r20261225T014118Z` |
+| 69 | `pick_rank_d73_starbucks` | int | modeled | `r20261225T014118Z` |
+| 12 | `main_pick_rank_all_starbucks` | int | modeled | `r20261225T014118Z` |
+| 23,700 | `main_new_residents_starbucks` | int | modeled | `r20261225T014118Z` |
+| 2,959 | `main_new_jobs_starbucks` | int | modeled | `r20261225T014118Z` |
+| $1.3M | `main_sales_p10_starbucks` | usd_m | projected | `r20261225T014118Z` |
+| $2.3M | `main_sales_p90_starbucks` | usd_m | projected | `r20261225T014118Z` |
+| 22 | `main_top_runs_starbucks` | int | modeled | `r20261225T014118Z` |
 | 52.3% | `q1_reach_dunkin_primary_set_pop_600` | pct1 | modeled | `r20261224T115837Z` |
 | 22.4% | `q1_reach_starbucks_primary_set_pop_600` | pct1 | modeled | `r20261224T115837Z` |
 | 181,946 | `q2_extra_stores_primary_set_pop_none` | int | modeled | `r20261224T115837Z` |
 | 202,106 | `q2_lead_primary_set_pop_none` | int | modeled | `r20261224T115837Z` |
-| 20,062 | `early_people_dunkin` | int | modeled | `r20261225T011957Z` |
-| 10,385 | `early_new_store_people_dunkin` | int | modeled | `r20261225T011957Z` |
-| 14,773 | `early_people_starbucks` | int | modeled | `r20261225T011957Z` |
-| 13,297 | `early_new_store_people_starbucks` | int | modeled | `r20261225T011957Z` |
-| $4.3M | `sales_top_p10_starbucks` | usd_m | projected | `r20261225T011957Z` |
-| $7.3M | `sales_top_p90_starbucks` | usd_m | projected | `r20261225T011957Z` |
-| 50% | `sales_top_site_one_block_share` | pct0 | observed | `r20261225T011957Z` |
-| 16,415 | `sales_top_jobs_10min_starbucks` | int | observed | `r20261225T011957Z` |
-| 17,908 | `jobs_top_block_allston` | int | observed | `r20261225T011957Z` |
-| 196 | `bu_west_sales_rank_d73_starbucks` | int | projected | `r20261225T011957Z` |
-| 100.0% | `margin_pop` | pct1 | modeled | `r20261225T011957Z` |
-| 99.6% | `margin_ft` | pct1 | modeled | `r20261225T011957Z` |
-| 98.7% | `margin_suit_dunkin` | pct1 | modeled | `r20261225T011957Z` |
-| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T011957Z` |
-| 53.3% | `margin_match` | pct1 | modeled | `r20261225T011957Z` |
-| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T011957Z` |
-| 7 | `main_reversal_changes_dunkin` | int | modeled | `r20261225T011957Z` |
-| 6 | `main_reversal_changes_starbucks` | int | modeled | `r20261225T011957Z` |
+| 20,062 | `early_people_dunkin` | int | modeled | `r20261225T014118Z` |
+| 10,385 | `early_new_store_people_dunkin` | int | modeled | `r20261225T014118Z` |
+| 14,773 | `early_people_starbucks` | int | modeled | `r20261225T014118Z` |
+| 13,297 | `early_new_store_people_starbucks` | int | modeled | `r20261225T014118Z` |
+| $4.3M | `sales_top_p10_starbucks` | usd_m | projected | `r20261225T014118Z` |
+| $7.3M | `sales_top_p90_starbucks` | usd_m | projected | `r20261225T014118Z` |
+| 50% | `sales_top_site_one_block_share` | pct0 | observed | `r20261225T014118Z` |
+| 16,415 | `sales_top_jobs_10min_starbucks` | int | observed | `r20261225T014118Z` |
+| 17,908 | `jobs_top_block_allston` | int | observed | `r20261225T014118Z` |
+| 196 | `bu_west_sales_rank_d73_starbucks` | int | projected | `r20261225T014118Z` |
+| 100.0% | `margin_pop` | pct1 | modeled | `r20261225T014118Z` |
+| 99.6% | `margin_ft` | pct1 | modeled | `r20261225T014118Z` |
+| 98.7% | `margin_suit_dunkin` | pct1 | modeled | `r20261225T014118Z` |
+| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T014118Z` |
+| 53.3% | `margin_match` | pct1 | modeled | `r20261225T014118Z` |
+| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T014118Z` |
+| 7 | `main_reversal_changes_dunkin` | int | modeled | `r20261225T014118Z` |
+| 6 | `main_reversal_changes_starbucks` | int | modeled | `r20261225T014118Z` |
