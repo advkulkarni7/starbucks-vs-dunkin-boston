@@ -102,14 +102,16 @@ def sales_card(res: dict, out, run_id: str) -> None:
         "",
         f"Run `{run_id}`. Decided by the automated process, not human-reviewed (D51). **Every number is projected** "
         "from the assumption ranges below; none is predicted from sales data. Starbucks values are "
-        "dollars calibrated so the brand's average modeled existing store matches the derived $2.41M "
-        "a year (N06, D38); Dunkin' values are an index (its average existing store = 100), with no "
-        "dollars until its franchise disclosure document is obtained (D38).",
+        "dollars calibrated so the brand's average modeled existing street store matches the derived $2.41M "
+        "a year (N06, D38; street stores only, D76); Dunkin' values are an index (its average existing street "
+        "store = 100), with no dollars until its franchise disclosure document is obtained (D38).",
         "",
         "Demand occasions (non-overlapping, D22): pass-by (residents within 15 minutes of a rapid-transit "
         "entrance times their block group's transit-commuting share, ACS B08301; cost = the extra "
         "detour), home-based (other 2020 residents; cost = walk), work-based (LODES 2024 jobs; cost = "
-        "walk). Huff choice across every coffee option within 20 minutes (candidates: 15 minutes).",
+        "walk). Huff choice across every coffee option within 20 minutes (candidates: 15 minutes): both "
+        "brands' Boston and cross-border stores, coffee-first competitors, the comparison set of bakeries, "
+        "donut, bagel and tea shops (weaker), and an outside option for coffee bought anywhere not modeled (D76).",
         "",
         f"Monte Carlo: {res['draws']:,} draws, seed 20261223. Assumption ranges (uniform):",
         "",
@@ -383,10 +385,10 @@ def decision_report(out: dict, mart, run_id: str) -> None:
                f"projected; {ps['note']}). The objectives "
                f"{'agree' if set(ps['pair']) == set(u.get('pair', [])) else 'disagree'} on the pair."
                if ps else "- Best pair, projected-net-sales objective: not available."),
-              "- Plausibility: the sales projection is a Huff scenario with no outside option, so a site that becomes "
-              "an origin's only coffee option within 20 minutes takes all of its occasions, and LODES places some "
-              "employers' jobs in one block (diagnostic above). The top projected sites therefore run far above the "
-              "average existing store; read them as a ranking under stated assumptions, not as revenue.", ""]  # fmt: skip
+              "- Plausibility: the sales projection gives every resident and worker the same chance of choosing "
+              "either brand and sets no store capacity limit (D76), and LODES places some employers' jobs in one block "
+              "(diagnostic above). The top projected sites therefore run above the average existing store; read them "
+              "as a ranking under stated assumptions, not as revenue.", ""]  # fmt: skip
         e = o["earlier_opening"]
         L += ["### Earlier opening against a new store (D28; desk-check hours)", ""]
         if e["earlier_outlet"]:

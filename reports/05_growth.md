@@ -1,6 +1,6 @@
 # Phase 5E: growth projection (Article 80 pipeline)
 
-Run `r20261224T111623Z`. Decided by the automated process, not human-reviewed (D51). Every number is **projected** from the scenario inputs below, at the 2030 horizon; none is an estimate of what will be built.
+Run `r20261225T000937Z`. Decided by the automated process, not human-reviewed (D51). Every number is **projected** from the scenario inputs below, at the 2030 horizon; none is an estimate of what will be built.
 
 | Article 80 status | Pipeline group | Delivery share by the horizon (scenario input) |
 | --- | --- | --- |
@@ -27,22 +27,22 @@ New reach = modeled current residents newly within 10 minutes of the corridor's 
 | Dunkin | Washington Street #5 | K-1400778000 | 10,620 | 411 | 533 | 657 | 1 | 1 | holds | 0 |
 | Dunkin | Geneva Avenue #1 | K-1400663000 | 9,908 | 411 | 533 | 657 | 2 | 3 | weakens | 0 |
 | Dunkin | Clarendon Street #1 | K-0500977000 | 9,823 | 614 | 834 | 1,057 | 3 | 2 | strengthens | 33 |
-| Dunkin | Columbus Avenue #1 | K-0400548000 | 8,444 | 614 | 834 | 1,057 | 4 | 4 | holds | 0 |
-| Dunkin | Stuart Street #1 | K-0401115000 | 7,194 | 614 | 834 | 1,057 | 5 | 5 | holds | 0 |
-| Dunkin | Saint James Avenue #1 | K-0501153000 | 4,985 | 614 | 834 | 1,057 | 6 | 6 | holds | 0 |
-| Dunkin | Braves Field Way #1 | K-2100470000 | 3,536 | 95 | 140 | 185 | 7 | 7 | holds | 55 |
-| Dunkin | Commonwealth Avenue Frontage Road Eastbound #4 | K-2101595000 | 3,536 | 95 | 140 | 185 | 7 | 7 | holds | 55 |
-| Dunkin | Alcorn Street #1 | K-2100480000 | 3,536 | 95 | 140 | 185 | 7 | 7 | holds | 55 |
-| Dunkin | Harry Agganis Way #1 | K-2100404000 | 3,452 | 0 | 0 | 0 | 10 | 10 | holds | 55 |
+| Dunkin | Warner Street #1 | K-1402286000 | 8,779 | 186 | 215 | 244 | 4 | 5 | weakens | 20 |
+| Dunkin | Columbus Avenue #1 | K-0400548000 | 8,444 | 614 | 834 | 1,057 | 5 | 4 | strengthens | 0 |
+| Dunkin | Stuart Street #1 | K-0401115000 | 7,194 | 614 | 834 | 1,057 | 6 | 6 | holds | 0 |
+| Dunkin | Helen Street #1 | K-1402225000 | 5,731 | 239 | 270 | 301 | 7 | 7 | holds | 38 |
+| Dunkin | Saint James Avenue #1 | K-0501153000 | 4,985 | 614 | 834 | 1,057 | 8 | 8 | holds | 0 |
+| Dunkin | Trinity Place #1 | K-0401082000 | 4,195 | 614 | 834 | 1,057 | 9 | 9 | holds | 0 |
+| Dunkin | Mount Vernon Street #2 | K-1303411010 | 3,172 | 0 | 0 | 0 | 10 | 10 | holds | 0 |
 | Starbucks | Camden Street #1 | K-0901063000 | 23,676 | 190 | 273 | 356 | 1 | 1 | holds | 844 |
-| Starbucks | Gainsborough Street #1 | K-0402246000 | 20,373 | 63 | 96 | 129 | 2 | 2 | holds | 559 |
-| Starbucks | Tremont Street #5 | K-0901426000 | 18,020 | 439 | 537 | 635 | 3 | 3 | holds | 1,083 |
-| Starbucks | Ball Street #1 | K-0901710000 | 14,620 | 545 | 660 | 775 | 4 | 4 | holds | 630 |
-| Starbucks | Washington Street #2 | K-0801948000 | 13,257 | 391 | 443 | 495 | 5 | 5 | holds | 630 |
-| Starbucks | Northampton Street #2 | K-0800900020 | 5,923 | 199 | 218 | 237 | 6 | 6 | holds | 128 |
-| Starbucks | Braves Field Way #1 | K-2100470000 | 5,411 | 115 | 169 | 223 | 7 | 7 | holds | 55 |
-| Starbucks | Arch Street #1 | K-0304599000 | 61 | 114 | 125 | 137 | 8 | 8 | holds | 0 |
+| Starbucks | Tremont Street #5 | K-0900904000 | 21,848 | 40 | 56 | 71 | 2 | 2 | holds | 878 |
+| Starbucks | Northampton Street #1 | K-0900958000 | 21,252 | 40 | 56 | 71 | 3 | 3 | holds | 844 |
+| Starbucks | Gainsborough Street #1 | K-0402246000 | 20,373 | 63 | 96 | 129 | 4 | 4 | holds | 559 |
+| Starbucks | Marion Street #1 | K-0106261000 | 14,589 | 404 | 465 | 527 | 5 | 5 | holds | 218 |
+| Starbucks | George R. Visconti Road #1 | K-0106216000 | 13,592 | 535 | 626 | 719 | 6 | 6 | holds | 180 |
+| Starbucks | Northampton Street #2 | K-0800900020 | 5,923 | 199 | 218 | 237 | 7 | 7 | holds | 128 |
+| Starbucks | Island Street #1 | K-0801016000 | 3,900 | 0 | 0 | 0 | 8 | 8 | holds | 0 |
 | Starbucks | Cambridge Street #2 | K-0300441000 | 0 | 0 | 0 | 0 | 9 | 9 | holds | 0 |
-| Starbucks | Franklin Street #1 | K-0304157000 | 0 | 0 | 0 | 0 | 10 | 10 | holds | 0 |
+| Starbucks | Franklin Street #1 | K-0303985020 | 0 | 0 | 0 | 0 | 10 | 10 | holds | 0 |
 
 Completed Article 80 housing approved since 2018 inside a corridor's new reach is the desk check of the housing change for corridors robust only under modeled current residents (D31, D65): public BPDA records, independent of the assessor data the population model uses.

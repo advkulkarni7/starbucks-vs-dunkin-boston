@@ -100,7 +100,8 @@ def build(con) -> dict:
                                  rival_only_residents_modeled, survival_5y_modeled, suitability_pct_modeled,
                                  net_sales_p10_projected, net_sales_p50_projected, net_sales_p90_projected, sales_unit,
                                  field_zoning, field_barriers, field_nearby_cafes, field_availability,
-                                 main_reading, net_sales_p10_d73, net_sales_p50_d73, net_sales_p90_d73
+                                 main_reading, net_sales_p10_d73, net_sales_p50_d73, net_sales_p90_d73,
+                                 new_jobs_10min_d73, best_sales_main, cannibalized_share_d73
                           FROM mart_candidate_card""").df()  # fmt: skip
     rob = con.execute(
         "SELECT brand, corridor_id, runs_2020, runs_modeled, label AS robust_label FROM opt_robust"
@@ -112,6 +113,14 @@ def build(con) -> dict:
                round(ST_Y(ST_Transform(ST_Point(fx, fy), 'EPSG:26986', 'EPSG:4326')), 6) AS lat
         FROM cand_point""").df()  # fmt: skip
     card = card.merge(xy, on="candidate_id", how="left")
+    labels = site_labels(con)
+    card["site_label"] = card["candidate_id"].map(labels)
+    # [D77] one map number per site, in card order (main pick, every-block pick, near misses, best sales, rejection)
+    pri = card["role"].map(lambda r: 1 if r == "base-setting pick" else 2 if r.startswith("closest")
+                           else 3 if r.startswith("best projected") else 4 if r.startswith("rejection") else 5)  # fmt: skip
+    pri = pri.where(~card["main_reading"].astype(bool), 0)
+    order = card.assign(_p=pri).sort_values(["brand", "_p", "candidate_id"])["candidate_id"]
+    card["map_no"] = card["candidate_id"].map({c: k for k, c in enumerate(dict.fromkeys(order), 1)})
     # [D70] each model's status travels with its output on the cards
     from coffee.export.metrics import latest_log
 
@@ -125,6 +134,10 @@ def build(con) -> dict:
                                        "phase5_base", d, {"role": "card role (pick, near miss, rejection)",
                                                           "runs_2020": "top-three runs of 90, 2020 residents",
                                                           "runs_modeled": "top-three runs of 90, modeled residents",
+                                                          "new_jobs_10min_d73": "new jobs within 10 minutes, likely payroll-address blocks set aside (D73)",
+                                                          "best_sales_main": "the brand's best projected-sales site under the main reading (D77)",
+                                                          "site_label": "plain site name; sites on one corridor numbered west to east (D77)",
+                                                          "map_no": "the site's number on the decision map (D77)",
                                                           "lon": "frontage point longitude (EPSG:4326)",
                                                           "lat": "frontage point latitude (EPSG:4326)"})  # fmt: skip
     # Candidates with gains, Pareto flag and corridor type
@@ -136,9 +149,15 @@ def build(con) -> dict:
         FROM cand_rank r JOIN cand_point p USING (candidate_id)
         LEFT JOIN corridor_type t ON t.corridor_id = r.corridor_id
         LEFT JOIN opt_pareto op ON op.candidate_id = r.candidate_id AND op.brand = r.brand""").df()
+    reach = con.execute("""SELECT brand, candidate_id, new_jobs_d73, new_jobs_d73_6, new_jobs_set_aside, pareto_all,
+                                  pareto_d73, pareto_d73_6, pareto_set_aside FROM cand_new_reach_readings""").df()  # fmt: skip
+    cand = cand.merge(reach, on=["brand", "candidate_id"], how="left")
+    cand["site_label"] = cand["candidate_id"].map(labels)
     out["candidates"] = _write("candidates", cand, "modeled", "cand_rank", "phase5_base", d,
                                {"score_a50": "new-reach score at alpha 0.5 (10 min, primary set, 2020)",
-                                "pareto": "on the residents-jobs Pareto frontier"})  # fmt: skip
+                                "pareto": "on the residents-jobs Pareto frontier",
+                                "new_jobs_d73": "new jobs, likely payroll-address blocks set aside (D73, D77)",
+                                "pareto_d73": "on the frontier under that reading (D77)"})  # fmt: skip
     # From license to door
     from coffee.qa import waterfall
 
@@ -242,15 +261,18 @@ def build(con) -> dict:
                                      {"growth_p50": "projected residents added in the new reach by 2030"})  # fmt: skip
     # Pick two sites: each top-50 site's best partner (union first)
     # [D75] corridor names beside the site IDs, so a chart can label each site
-    pp = partners(con)
+    # [D77] under every job reading
+    pp = pd.concat([partners(con, jobs).assign(jobs=n) for n, jobs in reading_jobs(con).items()], ignore_index=True)
     names = con.execute("SELECT DISTINCT candidate_id, corridor_id FROM cand_rank").df().set_index("candidate_id")["corridor_id"]
     for c in ("first_site", "best_partner", "naive_partner"):
         pp[f"{c}_corridor"] = pp[c].map(names)
+        pp[f"{c}_label"] = pp[c].map(labels)
     out["pair_partners"] = _write("pair_partners", pp, "modeled", "pair_best", "phase5_base", d,
                                   {"union_score": "pair score, union of new origins first",
                                    "first_site_corridor": "corridor of the first site",
                                    "best_partner_corridor": "corridor of the best partner",
-                                   "naive_partner_corridor": "corridor of the naive partner"})  # fmt: skip
+                                   "naive_partner_corridor": "corridor of the naive partner",
+                                   "jobs": "job reading (D73 main)"})  # fmt: skip
     # Verify: rank heatmap over the 180 runs
     runs = con.execute("SELECT * FROM opt_runs").df()
     runs = runs.assign(corridor=runs["top3_corridors"].str.split("; ")).explode("corridor")
@@ -328,13 +350,14 @@ def review_extracts(con, d: dict) -> dict:
                rank() OVER (PARTITION BY a.brand ORDER BY u.net_p50 DESC) AS rank_set_aside,
                m.net_p10 AS p10_d73, m.net_p50 AS p50_d73, m.net_p90 AS p90_d73,
                rank() OVER (PARTITION BY a.brand ORDER BY m.net_p50 DESC) AS rank_d73,
-               s6.net_p50 AS p50_d73_6,
+               s6.net_p50 AS p50_d73_6, m.cannibalized_share_p50 AS cannibalized_share_d73,
                c.top_share AS top_block_share, a.unit
         FROM proj_sales a JOIN proj_sales_set_aside u USING (candidate_id, brand)
         JOIN proj_sales_d73 m USING (candidate_id, brand) JOIN proj_sales_d73_6 s6 USING (candidate_id, brand)
         LEFT JOIN cand_rank r ON r.candidate_id = a.candidate_id AND r.brand = a.brand
         LEFT JOIN diag_candidate_jobs c ON c.candidate_id = a.candidate_id
         ORDER BY a.brand, rank_all""").df()
+    ss["site_label"] = ss["candidate_id"].map(site_labels(con))
     out["sales_set_aside"] = _write("sales_set_aside", ss, "projected", "sales_set_aside", "phase5_sales", d,
                                     {"p50_set_aside": "P50 with the flagged job blocks set aside (D69)",
                                      "top_block_share": "largest block's share of the candidate's 10-minute jobs"})  # fmt: skip
@@ -395,7 +418,7 @@ def model_status() -> pd.DataFrame:
         ("Suitability, Starbucks vs jobs + residents", "temporal AUC", su["Starbucks"]["auc_model"], su["Starbucks"]["auc_baseline"],
          su["Starbucks"]["margin"]["higher"], f"{su['Starbucks']['test_openings']} openings, {su['Starbucks']['unlabeled']:,} unlabeled",
          su["Starbucks"]["status"], "margin_suit_starbucks"),
-        ("Corridor types (no baseline)", "refits with ARI at least 0.6", co["stability_ari_median"], None,
+        ("Corridor types: refit stability (no baseline)", "refits with ARI at least 0.6", co["stability_ari_median"], None,
          co["stable_share"], f"{co['refits']} bootstrap refits", co["status"], "corr_stable_share"),
     ]  # fmt: skip
     df = pd.DataFrame(rows, columns=["model", "measure", "model_value", "baseline_value", "beats_share", "resampled",
@@ -431,7 +454,39 @@ No store locator, menu, rating or personal data is included (D42, D52).
     )
 
 
-def partners(con) -> pd.DataFrame:
+def site_labels(con) -> pd.Series:
+    """[D77] A plain name for every candidate site: its corridor and, where a corridor has more
+    than one site, its number counted west to east ("Brooks Street #1, site 2 of 3")."""
+    s = con.execute("""SELECT DISTINCT r.candidate_id, r.corridor_id, p.fx FROM cand_rank r
+                       JOIN cand_point p USING (candidate_id)""").df().drop_duplicates("candidate_id")  # fmt: skip
+    s = s.sort_values(["corridor_id", "fx", "candidate_id"])
+    k = s.groupby("corridor_id").cumcount() + 1
+    n = s.groupby("corridor_id")["candidate_id"].transform("size")
+    lab = s["corridor_id"].where(n == 1, s["corridor_id"] + ", site " + k.astype(str) + " of " + n.astype(str))
+    return pd.Series(lab.to_numpy(), index=s["candidate_id"].to_numpy())
+
+
+def reading_jobs(con) -> dict:
+    """[D77] Jobs per origin under each job reading (None = every block counted), as the strategy
+    step sets them aside."""
+    from coffee.scenarios import jobplace as J
+    from coffee.scenarios.strategy import (
+        LABEL_ALL,
+        LABEL_D73,
+        LABEL_D73_6,
+        LABEL_SET_ASIDE,
+        set_aside_jobs,
+    )
+
+    mart = con.execute("SELECT * FROM mart_origin_access").df().set_index("point_id")
+    place = con.execute("SELECT * FROM diag_job_place").df()
+    flagged = set(con.execute("SELECT geoid20 FROM diag_job_block").df()["geoid20"])
+    sets = {LABEL_D73: set(place.loc[place["label"] == J.ADMIN, "geoid20"]),
+            LABEL_D73_6: set(place.loc[place["label_at_6"] == J.ADMIN, "geoid20"]), LABEL_SET_ASIDE: flagged}  # fmt: skip
+    return {LABEL_ALL: None, **{n: set_aside_jobs(mart, b) for n, b in sets.items()}}
+
+
+def partners(con, jobs=None) -> pd.DataFrame:
     from scipy.sparse import csr_matrix
 
     from coffee.scenarios.optimize import _new_reach, pair_union
@@ -440,9 +495,8 @@ def partners(con) -> pd.DataFrame:
     catch = con.execute("SELECT candidate_id, origin_id, total_s FROM cand_catchment").df()
     rk = con.execute("SELECT candidate_id, brand, score_a50 FROM cand_rank").df()
     oi = {o: i for i, o in enumerate(mart.index)}
-    w = (
-        0.5 * mart["pop"] / mart["pop"].sum() + 0.5 * mart["jobs"] / mart["jobs"].sum()
-    ).to_numpy() * 100
+    jv = mart["jobs"].to_numpy(dtype=float) if jobs is None else np.asarray(jobs, dtype=float)
+    w = (0.5 * mart["pop"].to_numpy() / mart["pop"].sum() + 0.5 * jv / jv.sum()) * 100
     rows = []
     for b in ("Dunkin", "Starbucks"):
         cid = (

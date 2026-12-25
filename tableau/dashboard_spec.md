@@ -112,6 +112,13 @@ Written by the automated process, not human-reviewed (D51). **Built (D75):** [`b
 - View 9 lists each top site's best partner and the next-best single site (corridor names added to `pair_partners.csv`).
 - View 10 shows top-three runs per weighting under the chosen job reading (D69, `strategy_robust.csv`) and the flagged job blocks by floor-area density (D73); source dates and desk notes stay in their CSVs.
 
+## Changes after the author's Tableau review (D76, D77)
+
+- Every view follows one job reading, the main reading by default: the decision cards (near misses, new jobs, sales), the Expand view (frontier, pairs, growth corridors) and the Verify view.
+- Each brand's best projected-sales site sits beside its pick on the cards, with a sentence on why picks are chosen by new reach, not sales.
+- The sales panels draw the average-store line ($2.41M for Starbucks, 100 for the Dunkin' index) and a plain caveat; the sales model itself was corrected (D76).
+- Plain words: no decision or source codes and no site IDs in titles, text, controls or tooltips; sites on one corridor are numbered west to east; the map shows numbers that match the cards.
+
 ## Differences in the web build (D71)
 
 - View 1 adds the post hoc per-strategy panel (D69, `strategy_robust.csv`) and a job-block toggle; the

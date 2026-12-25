@@ -283,3 +283,41 @@ def competitor_matrix(con, speed: float = 80.0) -> dict:
         con.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM _t")
         con.unregister("_t")
     return {"od_competitor": len(od), "competitor_transit": len(ct)}
+
+
+def comparison_matrix(con, speed: float = 80.0) -> dict:
+    """[D76] od_comparison (origin -> comparison-set place within 1200 s) and comparison_transit
+    (place -> rapid-transit entrance within 1500 s). The comparison set (D53: bakeries, donut, bagel
+    and tea shops that also sell coffee) joins the sales choice set as weaker competitors. Points are
+    snapped here, as net_point does for every other kind; quarantined snaps are left out and counted."""
+    nw = r.load(con)
+    sp = speed / 60.0
+    pts = con.execute("SELECT * EXCLUDE (geom) FROM net_point").df()
+    ok = pts["snap_status"] != "quarantined"
+    origins = pts[pts["kind"].isin(["origin", "origin_extra"]) & ok].reset_index(drop=True)
+    place = con.execute("""SELECT place_id, ST_X(geom) AS x, ST_Y(geom) AS y FROM comp_place
+                           WHERE active AND class = 'comparison' ORDER BY place_id""").df()
+    s = nw.snap(place[["x", "y"]].to_numpy())
+    place = place.assign(point_id="P-" + place["place_id"], segment=s["segment"], t=s["t"],
+                         connector_m=s["connector_m"], component=s["component"], snap_status=s["status"])  # fmt: skip
+    quarantined = int((place["snap_status"] == "quarantined").sum())
+    place = place[place["snap_status"] != "quarantined"].reset_index(drop=True)
+    ent = con.execute("SELECT * FROM transit_entrance").df()
+    m = nw.matrix([_snaps(origins), _snaps(place), _snaps(ent)], speed)
+    on = np.arange(nw.n, nw.n + len(origins))
+    cn = np.arange(on[-1] + 1, on[-1] + 1 + len(place))
+    en = np.arange(cn[-1] + 1, cn[-1] + 1 + len(ent))
+    rt = m.T.tocsr()
+    net = np.vstack([np.atleast_2d(dijkstra(rt, directed=True, indices=cn[i:i + 25],
+                                            limit=CUTOFF))[:, on] for i in range(0, len(cn), 25)])  # fmt: skip
+    od = _long(net, origins, place, sp, "origin_id", "place_id")
+    dist = np.atleast_2d(dijkstra(rt, directed=True, indices=en, limit=DOOR_TRANSIT))[:, cn]
+    ct = _long(dist, place, ent, sp, "place_id", "entrance_id")
+    for name, df in (("od_comparison", od), ("comparison_transit", ct),
+                     ("comparison_point", place[["point_id", "place_id", "x", "y", "segment", "t", "connector_m",
+                                                 "component", "snap_status"]])):  # fmt: skip
+        con.register("_t", df)
+        con.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM _t")
+        con.unregister("_t")
+    return {"comparison_places": int(len(place)), "quarantined": quarantined,
+            "od_comparison": int(len(od)), "comparison_transit": int(len(ct))}  # fmt: skip

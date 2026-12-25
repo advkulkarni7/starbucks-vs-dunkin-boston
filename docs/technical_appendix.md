@@ -23,7 +23,7 @@ DuckDB warehouse, EPSG:26986 for analysis and EPSG:4326 for exchange; one stated
 | `proj_sales` | 400 |
 | `proj_growth` | 319 |
 | `opt_runs` | 360 |
-| `mart_candidate_card` | 10 |
+| `mart_candidate_card` | 12 |
 | `opt_strategy_robust` | 1,104 |
 | `diag_job_block` | 23 |
 | `proj_sales_set_aside` | 400 |
@@ -79,12 +79,12 @@ Current value: 29.2% (Dunkin', 2 minutes).
 
 - No site visit, pedestrian count or price check (D63); hours are OSM tags (desk check).
 - From D51 on, every label and call was made by an automated, AI-assisted process and was not human-reviewed; agreement figures are agreement with automated labels. Labels before D51 were drafted by that process and confirmed by the author.
-- LODES job placement, the Huff model's lack of an outside option and the derived Starbucks benchmark (D38) shape the sales scenario; Dunkin' sales are an index.
+- LODES job placement, the sales model's equal brand appeal everywhere and its lack of a store capacity limit (D76), and the derived Starbucks benchmark (D38) shape the sales scenario; Dunkin' sales are an index.
 
 ## Runtime
 
 <!-- settings -->
-On the build machine: the Phase 4 matrices about 1 minute; the full Phase 5 chain about 9 minutes (the sales Monte Carlo about 6 minutes per brand at 10,000 draws; the D69 set-aside rerun the same again); the Phase 6 export under 2 minutes, plus about 2 minutes for the video.
+On the build machine: the Phase 4 matrices about 1 minute; the full Phase 5 chain about 70 minutes (the sales Monte Carlo about 8 minutes per brand at 10,000 draws with the D76 choice set; its three job-reading reruns about 50 minutes); the Phase 6 export under 2 minutes, plus about 2 minutes for the video.
 <!-- /settings -->
 
 ## Number sources
@@ -93,61 +93,61 @@ Every result number above, with the metric it comes from (`report_metric`; check
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 259 | `rows_dim_outlet` | int | observed | `r20261224T220259Z` |
-| 884 | `rows_idn_disposition` | int | observed | `r20261224T220259Z` |
-| 7,348 | `rows_net_point` | int | observed | `r20261224T220259Z` |
-| 49,009 | `rows_od_access` | int | observed | `r20261224T220259Z` |
-| 34,878 | `rows_od_transit` | int | observed | `r20261224T220259Z` |
-| 6,156 | `rows_mart_origin_access` | int | observed | `r20261224T220259Z` |
-| 6,077 | `rows_pred_population` | int | observed | `r20261224T220259Z` |
-| 268,394 | `rows_pred_foot_traffic` | int | observed | `r20261224T220259Z` |
-| 1,737 | `rows_cand_point` | int | observed | `r20261224T220259Z` |
-| 10,404 | `rows_cand_gain` | int | observed | `r20261224T220259Z` |
-| 3,474 | `rows_pred_survival` | int | observed | `r20261224T220259Z` |
-| 3,474 | `rows_pred_suitability` | int | observed | `r20261224T220259Z` |
-| 400 | `rows_proj_sales` | int | observed | `r20261224T220259Z` |
-| 319 | `rows_proj_growth` | int | observed | `r20261224T220259Z` |
-| 360 | `rows_opt_runs` | int | observed | `r20261224T220259Z` |
-| 10 | `rows_mart_candidate_card` | int | observed | `r20261224T220259Z` |
-| 1,104 | `rows_opt_strategy_robust` | int | observed | `r20261224T220259Z` |
-| 23 | `rows_diag_job_block` | int | observed | `r20261224T220259Z` |
-| 400 | `rows_proj_sales_set_aside` | int | observed | `r20261224T220259Z` |
-| 23 | `rows_diag_job_place` | int | observed | `r20261224T220259Z` |
-| 400 | `rows_proj_sales_d73` | int | observed | `r20261224T220259Z` |
-| 0.955 | `match_test_f1_logistic_d70` | f3 | observed | `r20261224T220259Z` |
-| 0.952 | `match_test_f1_rule_d70` | f3 | observed | `r20261224T220259Z` |
-| 53.3% | `margin_match` | pct1 | modeled | `r20261224T220259Z` |
-| 16.84 | `pop_mae_model` | f2 | modeled | `r20261224T220259Z` |
-| 20.55 | `pop_mae_baseline_a` | f2 | modeled | `r20261224T220259Z` |
-| 100.0% | `margin_pop` | pct1 | modeled | `r20261224T220259Z` |
-| 0.790 | `ft_spearman_ltwo` | f3 | modeled | `r20261224T220259Z` |
-| 0.637 | `ft_spearman_ltwo_baseline` | f3 | modeled | `r20261224T220259Z` |
-| 99.6% | `margin_ft` | pct1 | modeled | `r20261224T220259Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261224T220259Z` |
-| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261224T220259Z` |
-| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261224T220259Z` |
-| 0.609 | `surv_cindex_rsf` | f3 | modeled | `r20261224T220259Z` |
-| 16.8% | `margin_rsf_cox` | pct1 | modeled | `r20261224T220259Z` |
-| 0.670 | `suit_auc_dunkin` | f3 | modeled | `r20261224T220259Z` |
-| 0.498 | `suit_auc_base_dunkin` | f3 | modeled | `r20261224T220259Z` |
-| 98.7% | `margin_suit_dunkin` | pct1 | modeled | `r20261224T220259Z` |
-| 0.731 | `suit_auc_starbucks` | f3 | modeled | `r20261224T220259Z` |
-| 0.730 | `suit_auc_base_starbucks` | f3 | modeled | `r20261224T220259Z` |
-| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261224T220259Z` |
-| 0.94 | `corr_ari` | f2 | modeled | `r20261224T220259Z` |
-| 90.0% | `corr_stable_share` | pct1 | modeled | `r20261224T220259Z` |
+| 259 | `rows_dim_outlet` | int | observed | `r20261225T011957Z` |
+| 884 | `rows_idn_disposition` | int | observed | `r20261225T011957Z` |
+| 7,348 | `rows_net_point` | int | observed | `r20261225T011957Z` |
+| 49,009 | `rows_od_access` | int | observed | `r20261225T011957Z` |
+| 34,878 | `rows_od_transit` | int | observed | `r20261225T011957Z` |
+| 6,156 | `rows_mart_origin_access` | int | observed | `r20261225T011957Z` |
+| 6,077 | `rows_pred_population` | int | observed | `r20261225T011957Z` |
+| 268,394 | `rows_pred_foot_traffic` | int | observed | `r20261225T011957Z` |
+| 1,737 | `rows_cand_point` | int | observed | `r20261225T011957Z` |
+| 10,404 | `rows_cand_gain` | int | observed | `r20261225T011957Z` |
+| 3,474 | `rows_pred_survival` | int | observed | `r20261225T011957Z` |
+| 3,474 | `rows_pred_suitability` | int | observed | `r20261225T011957Z` |
+| 400 | `rows_proj_sales` | int | observed | `r20261225T011957Z` |
+| 319 | `rows_proj_growth` | int | observed | `r20261225T011957Z` |
+| 360 | `rows_opt_runs` | int | observed | `r20261225T011957Z` |
+| 12 | `rows_mart_candidate_card` | int | observed | `r20261225T011957Z` |
+| 1,104 | `rows_opt_strategy_robust` | int | observed | `r20261225T011957Z` |
+| 23 | `rows_diag_job_block` | int | observed | `r20261225T011957Z` |
+| 400 | `rows_proj_sales_set_aside` | int | observed | `r20261225T011957Z` |
+| 23 | `rows_diag_job_place` | int | observed | `r20261225T011957Z` |
+| 400 | `rows_proj_sales_d73` | int | observed | `r20261225T011957Z` |
+| 0.955 | `match_test_f1_logistic_d70` | f3 | observed | `r20261225T011957Z` |
+| 0.952 | `match_test_f1_rule_d70` | f3 | observed | `r20261225T011957Z` |
+| 53.3% | `margin_match` | pct1 | modeled | `r20261225T011957Z` |
+| 16.84 | `pop_mae_model` | f2 | modeled | `r20261225T011957Z` |
+| 20.55 | `pop_mae_baseline_a` | f2 | modeled | `r20261225T011957Z` |
+| 100.0% | `margin_pop` | pct1 | modeled | `r20261225T011957Z` |
+| 0.790 | `ft_spearman_ltwo` | f3 | modeled | `r20261225T011957Z` |
+| 0.637 | `ft_spearman_ltwo_baseline` | f3 | modeled | `r20261225T011957Z` |
+| 99.6% | `margin_ft` | pct1 | modeled | `r20261225T011957Z` |
+| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T011957Z` |
+| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T011957Z` |
+| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T011957Z` |
+| 0.609 | `surv_cindex_rsf` | f3 | modeled | `r20261225T011957Z` |
+| 16.8% | `margin_rsf_cox` | pct1 | modeled | `r20261225T011957Z` |
+| 0.670 | `suit_auc_dunkin` | f3 | modeled | `r20261225T011957Z` |
+| 0.498 | `suit_auc_base_dunkin` | f3 | modeled | `r20261225T011957Z` |
+| 98.7% | `margin_suit_dunkin` | pct1 | modeled | `r20261225T011957Z` |
+| 0.731 | `suit_auc_starbucks` | f3 | modeled | `r20261225T011957Z` |
+| 0.730 | `suit_auc_base_starbucks` | f3 | modeled | `r20261225T011957Z` |
+| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T011957Z` |
+| 0.94 | `corr_ari` | f2 | modeled | `r20261225T011957Z` |
+| 90.0% | `corr_stable_share` | pct1 | modeled | `r20261225T011957Z` |
 | 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
-| 2 | `jobs_set_aside_pick_changes_dunkin` | int | modeled | `r20261224T220259Z` |
-| 0 | `jobs_set_aside_pick_changes_starbucks` | int | modeled | `r20261224T220259Z` |
-| 7 | `d73_blocks_admin` | int | observed | `r20261224T220259Z` |
-| 69 | `pick_rank_d73_starbucks` | int | modeled | `r20261224T220259Z` |
-| 15 | `d73_d27_best_2020_dunkin` | int | modeled | `r20261224T220259Z` |
-| 24 | `d73_d27_best_2020_starbucks` | int | modeled | `r20261224T220259Z` |
-| 23 | `job_blocks_flagged` | int | observed | `r20261224T220259Z` |
-| 1 | `pick_rank_set_aside_dunkin` | int | modeled | `r20261224T220259Z` |
-| 64 | `pick_rank_set_aside_starbucks` | int | modeled | `r20261224T220259Z` |
-| 21 | `d27_set_aside_best_2020_dunkin` | int | modeled | `r20261224T220259Z` |
-| 14 | `d27_set_aside_best_2020_starbucks` | int | modeled | `r20261224T220259Z` |
-| 1 | `strategy_robust_pairs_dunkin` | int | modeled | `r20261224T220259Z` |
-| 0 | `strategy_robust_pairs_starbucks` | int | modeled | `r20261224T220259Z` |
-| 0 | `strategy_robust_pairs_set_aside_total` | int | modeled | `r20261224T220259Z` |
+| 2 | `jobs_set_aside_pick_changes_dunkin` | int | modeled | `r20261225T011957Z` |
+| 0 | `jobs_set_aside_pick_changes_starbucks` | int | modeled | `r20261225T011957Z` |
+| 7 | `d73_blocks_admin` | int | observed | `r20261225T011957Z` |
+| 69 | `pick_rank_d73_starbucks` | int | modeled | `r20261225T011957Z` |
+| 15 | `d73_d27_best_2020_dunkin` | int | modeled | `r20261225T011957Z` |
+| 24 | `d73_d27_best_2020_starbucks` | int | modeled | `r20261225T011957Z` |
+| 23 | `job_blocks_flagged` | int | observed | `r20261225T011957Z` |
+| 1 | `pick_rank_set_aside_dunkin` | int | modeled | `r20261225T011957Z` |
+| 64 | `pick_rank_set_aside_starbucks` | int | modeled | `r20261225T011957Z` |
+| 21 | `d27_set_aside_best_2020_dunkin` | int | modeled | `r20261225T011957Z` |
+| 14 | `d27_set_aside_best_2020_starbucks` | int | modeled | `r20261225T011957Z` |
+| 1 | `strategy_robust_pairs_dunkin` | int | modeled | `r20261225T011957Z` |
+| 0 | `strategy_robust_pairs_starbucks` | int | modeled | `r20261225T011957Z` |
+| 0 | `strategy_robust_pairs_set_aside_total` | int | modeled | `r20261225T011957Z` |

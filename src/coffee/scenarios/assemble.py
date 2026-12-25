@@ -231,10 +231,27 @@ def run(con, run_id: str) -> dict:
         dr = con.execute("SELECT * FROM diag_rank_set_aside").df()
         if "rank_d73" in dr:
             main = {b: dr.loc[dr.loc[dr["brand"] == b, "rank_d73"].idxmin(), "candidate_id"] for b in ("Dunkin", "Starbucks")}
+    # [D77] the cards follow the main reading: near misses, new jobs and the best projected sales site
+    near_main, reach, best_sales = {}, None, {}
+    if {"opt_robust_readings", "diag_rank_set_aside"} <= have:
+        rr = con.execute("SELECT * FROM opt_robust_readings WHERE jobs = 'likely administrative set aside'").df()
+        rr["total"] = rr["runs_2020"] + rr["runs_modeled"]
+        for b in ("Dunkin", "Starbucks"):
+            top = rr[rr["brand"] == b].sort_values(["total", "corridor_id"], ascending=[False, True]).head(NEAR_SHOWN)
+            ds = dr[dr["brand"] == b]
+            near_main[b] = [(c, ds.loc[ds.loc[ds["corridor_id"] == c, "rank_d73"].idxmin(), "candidate_id"])
+                            for c in top["corridor_id"]]  # fmt: skip
+    if "cand_new_reach_readings" in have:
+        reach = con.execute("SELECT * FROM cand_new_reach_readings").df().set_index(["brand", "candidate_id"])
+    if sales_d73 is not None:
+        best_sales = {b: sales_d73.loc[sales_d73.loc[sales_d73["brand"] == b, "net_p50"].idxmax(), "candidate_id"]
+                      for b in ("Dunkin", "Starbucks")}  # fmt: skip
     ctype = con.execute("SELECT corridor_id, corridor_type FROM corridor_type").df()
     growth = (con.execute("SELECT * FROM proj_growth_corridor").df() if con.execute(
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'proj_growth_corridor'"
     ).fetchall()[0][0] else pd.DataFrame(columns=["brand", "corridor_id", "housing_change_confirmed"]))  # fmt: skip
+    if "jobs" in growth:  # [D77] growth now covers every job reading; D27 roles use every block
+        growth = growth[growth["jobs"] == "all blocks"]
     sv = straight_vs_walk(con, cp)
     jc = jobs_concentration(con, sales)
     out, cards, added = {"population_model_kept": pop_kept, "h3": h3(con)}, [], []
@@ -320,10 +337,16 @@ def run(con, run_id: str) -> dict:
             ids.setdefault(main[b], "main pick (D73)")
         if reserve:
             ids.setdefault(reserve["candidate_id"], f"reserve: {reserve['corridor_id']}")
-        for x in near.itertuples():
-            ids.setdefault(
-                x.candidate_id, f"closest to the robust bar, not robust: {x.corridor_id}"
-            )
+        if near_main.get(b):  # [D77] near misses under the main reading
+            for corridor, cid in near_main[b]:
+                ids.setdefault(cid, f"closest to the robust bar (main reading), not robust: {corridor}")
+        else:
+            for x in near.itertuples():
+                ids.setdefault(
+                    x.candidate_id, f"closest to the robust bar, not robust: {x.corridor_id}"
+                )
+        if best_sales.get(b):  # [D77] shown beside the pick: picks are chosen by new reach, not sales
+            ids.setdefault(best_sales[b], "best projected sales (main reading)")
         if rej:
             ids.setdefault(rej["candidate_id"], f"rejection: {rej['check_failed']}")
         missing = [(b, cid, role) for cid, role in ids.items()
@@ -339,6 +362,11 @@ def run(con, run_id: str) -> dict:
         for cid, role in ids.items():
             c = _card(b, cid, role, cp, rk, g, surv, suit, sales, review, sv, ctype)
             c["main_reading"] = cid == main.get(b)  # [D73] the pick the memo leads with
+            c["best_sales_main"] = cid == best_sales.get(b)  # [D77]
+            c["cannibalized_share_d73"] = (_num(sales_d73, cid, b, "cannibalized_share_p50")
+                                           if sales_d73 is not None and "cannibalized_share_p50" in sales_d73 else None)
+            c["new_jobs_10min_d73"] = (float(reach.loc[(b, cid), "new_jobs_d73"])
+                                       if reach is not None and (b, cid) in reach.index else None)  # fmt: skip
             for q in ("p10", "p50", "p90"):
                 c[f"net_sales_{q}_d73"] = _num(sales_d73, cid, b, f"net_{q}") if sales_d73 is not None else None
             c["m_sales_d73"] = "proj_sales_d73.net_p10/p50/p90"

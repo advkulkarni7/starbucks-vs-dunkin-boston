@@ -1,6 +1,6 @@
 # Phase 5J: the decision, per brand
 
-Run `r20261224T214612Z`. **Every call here is decided by the automated process, not human-reviewed (D51).** Walk times, gains, scores and model outputs are **modeled**; sales are **projected** from stated assumptions (Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are **observed**. No site was visited: the field review is a desk check (D63).
+Run `r20261225T000937Z`. **Every call here is decided by the automated process, not human-reviewed (D51).** Walk times, gains, scores and model outputs are **modeled**; sales are **projected** from stated assumptions (Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are **observed**. No site was visited: the field review is a desk check (D63).
 
 Population model kept: yes (it decides whether corridors robust only under modeled current residents can be eligible, D31). Model status under the D70 margin: Dunkin survival kept, suitability kept; Starbucks survival kept, suitability tied (context only).
 
@@ -38,7 +38,7 @@ Jobs-concentration diagnostic (LODES places an employer's jobs at its reported b
 | O-250250008071004 | Allston | 17,908 | 2.7% | K-0500828000 | no |
 | O-250250810015012 | Longwood | 17,004 | 2.6% | K-2100407000 | yes |
 
-The top projected-sales site K-2100404000 has 19,147 jobs within 10 minutes; 94% of them sit in one block (O-250250008071004), so its projection rests on where LODES placed one employer's jobs.
+The top projected-sales site K-0800990000 has 16,415 jobs within 10 minutes; 50% of them sit in one block (O-250250801001023), so its projection rests on where LODES placed one employer's jobs.
 
 ### Reserve
 
@@ -59,8 +59,8 @@ A housing change counts as confirmed when completed Article 80 housing approved 
 - Best single: K-0500828000 on Warren Avenue #1 (score 1.702, modeled).
 - Best pair, access objective: K-0500828000, K-2100480000 (score 3.403); with distinct corridors: K-0500828000, K-2100480000 (3.403).
 - Against the naive top two 3.403, greedy 3.403, random pairs mean 0.611 (P90 1.289). H4: the best pair ties the naive top two.
-- Best pair, projected-net-sales objective: K-2100404000, K-0401850000 (P50 383.7 (index), projected; second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo). The objectives disagree on the pair.
-- Plausibility: the sales projection is a Huff scenario with no outside option, so a site that becomes an origin's only coffee option within 20 minutes takes all of its occasions, and LODES places some employers' jobs in one block (diagnostic above). The top projected sites therefore run far above the average existing store; read them as a ranking under stated assumptions, not as revenue.
+- Best pair, projected-net-sales objective: K-2100404000, K-0800990000 (P50 409.2 (index), projected; second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo). The objectives disagree on the pair.
+- Plausibility: the sales projection gives every resident and worker the same chance of choosing either brand and sets no store capacity limit (D76), and LODES places some employers' jobs in one block (diagnostic above). The top projected sites therefore run above the average existing store; read them as a ranking under stated assumptions, not as revenue.
 
 ### Earlier opening against a new store (D28; desk-check hours)
 
@@ -141,7 +141,7 @@ Jobs-concentration diagnostic (LODES places an employer's jobs at its reported b
 | O-250250008071004 | Allston | 17,908 | 2.7% | K-0801948000 | no |
 | O-250250810015012 | Longwood | 17,004 | 2.6% | K-0801948000 | no |
 
-The top projected-sales site K-2100404000 has 19,147 jobs within 10 minutes; 94% of them sit in one block (O-250250008071004), so its projection rests on where LODES placed one employer's jobs.
+The top projected-sales site K-0800990000 has 16,415 jobs within 10 minutes; 50% of them sit in one block (O-250250801001023), so its projection rests on where LODES placed one employer's jobs.
 
 ### Reserve
 
@@ -162,8 +162,8 @@ A housing change counts as confirmed when completed Article 80 housing approved 
 - Best single: K-0801948000 on Washington Street #2 (score 2.347, modeled).
 - Best pair, access objective: K-0801948000, K-2101595000 (score 4.353); with distinct corridors: K-0801948000, K-2101595000 (4.353).
 - Against the naive top two 2.500, greedy 4.353, random pairs mean 1.099 (P90 1.960). H4: the best pair beats the naive top two by 1.853 points.
-- Best pair, projected-net-sales objective: K-2100404000, K-0800990000 (P50 $13,365,781, projected; second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo). The objectives disagree on the pair.
-- Plausibility: the sales projection is a Huff scenario with no outside option, so a site that becomes an origin's only coffee option within 20 minutes takes all of its occasions, and LODES places some employers' jobs in one block (diagnostic above). The top projected sites therefore run far above the average existing store; read them as a ranking under stated assumptions, not as revenue.
+- Best pair, projected-net-sales objective: K-2100404000, K-0800990000 (P50 $10,623,620, projected; second site discounted by its catchment overlap (approximation); only the 200 candidates carried into the sales Monte Carlo). The objectives disagree on the pair.
+- Plausibility: the sales projection gives every resident and worker the same chance of choosing either brand and sets no store capacity limit (D76), and LODES places some employers' jobs in one block (diagnostic above). The top projected sites therefore run above the average existing store; read them as a ranking under stated assumptions, not as revenue.
 
 ### Earlier opening against a new store (D28; desk-check hours)
 
@@ -238,4 +238,4 @@ Candidates within 400 m (straight line) of a rapid-transit entrance: 492 (0 with
 
 ## Evidence cards
 
-`mart_candidate_card` holds 10 cards; every field names its metric (columns starting `m_`).
+`mart_candidate_card` holds 12 cards; every field names its metric (columns starting `m_`).

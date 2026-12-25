@@ -1,0 +1,23 @@
+{
+  "run_id": "r20261225T000937Z",
+  "projects": 1000,
+  "pipeline_projects": 401,
+  "pipeline_units_known": 43778.0,
+  "units_unknown_projects": 40,
+  "by_group": {
+    "approved": 28114,
+    "filed": 5458,
+    "under_construction": 10206
+  },
+  "completed_since_2018": 189,
+  "join_m_p95": 125.39708738186435,
+  "city_added_p10": 39567.886241044725,
+  "city_added_p50": 48134.732226234155,
+  "city_added_p90": 56806.29869541738,
+  "corridors": 20,
+  "cases": {
+    "holds": 16,
+    "strengthens": 2,
+    "weakens": 2
+  }
+}

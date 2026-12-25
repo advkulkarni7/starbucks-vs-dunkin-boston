@@ -73,6 +73,26 @@ def set_aside_jobs(mart: pd.DataFrame, flagged: set) -> np.ndarray:
     return np.where(mart["geoid20"].isin(flagged), 0.0, mart["jobs"].to_numpy(dtype=float))
 
 
+def new_reach_readings(catch, mart, rk, jobs_by: dict) -> pd.DataFrame:
+    """[D77] Each candidate's people newly within a 10-minute walk of the brand (street entrances,
+    80 m/min) under every job reading: residents (2020) do not change, new jobs do. The Pareto flag
+    marks the sites no other site of the brand beats on both, per reading."""
+    out = []
+    for brand in ("Dunkin", "Starbucks"):
+        ids = set(rk.loc[rk["brand"] == brand, "candidate_id"])
+        nr = O._new_reach(catch[catch["candidate_id"].isin(ids)], mart, brand, "primary_set", 600.0)
+        d = pd.DataFrame({"candidate_id": sorted(ids)}).set_index("candidate_id")
+        d["new_residents"] = nr.groupby("candidate_id")["origin_id"].apply(lambda o: float(mart.loc[o, "pop"].sum()))
+        for tag, jobs in jobs_by.items():
+            v = pd.Series(mart["jobs"].to_numpy(dtype=float) if jobs is None else jobs, index=mart.index)
+            d[f"new_jobs_{tag}"] = nr.groupby("candidate_id")["origin_id"].apply(lambda o, v=v: float(v.loc[o].sum()))
+        d = d.fillna(0.0).reset_index()
+        for tag in jobs_by:
+            d[f"pareto_{tag}"] = O.pareto(d["new_residents"].to_numpy(), d[f"new_jobs_{tag}"].to_numpy())
+        out.append(d.assign(brand=brand))
+    return pd.concat(out, ignore_index=True)
+
+
 def base_ranks(catch, mart, rk, jobs_by: dict) -> pd.DataFrame:
     """Base-setting access scores (10 min, 80 m/min, alpha 0.5, street entrances, 2020 residents)
     under each job reading (``jobs_by``: tag -> jobs vector, None = observed); rank 1 = best."""
@@ -167,6 +187,10 @@ def _cached_sales(con, blocks: set, sales_all: pd.DataFrame, S) -> pd.DataFrame:
             return hit.drop(columns=["cache_key"])
     out = S.set_aside(con, blocks)
     con.register("_v", out.assign(cache_key=key))
+    if "proj_sales_variants" in have and [r[0] for r in con.execute("DESCRIBE proj_sales_variants").fetchall()] != [
+            *out.columns, "cache_key"]:  # the projection gained columns (D76): start the cache again
+        con.execute("DROP TABLE proj_sales_variants")
+        have.discard("proj_sales_variants")
     if "proj_sales_variants" in have:
         con.execute("INSERT INTO proj_sales_variants SELECT * FROM _v")
     else:
@@ -201,6 +225,7 @@ def run(con, run_id: str) -> dict:
     d27 = pd.concat([O.robust_labels(runs[n], O.ROBUST_RUNS).assign(jobs=n) for n in READINGS], ignore_index=True)
     d27_u = d27[d27["jobs"] == LABEL_SET_ASIDE]
     ranks = base_ranks(catch, mart, rk, {READINGS[n]: jobs[n] for n in READINGS})
+    reach = new_reach_readings(catch, mart, rk, {READINGS[n]: jobs[n] for n in READINGS})
     sales = {LABEL_ALL: con.execute("SELECT * FROM proj_sales").df()}
     done: dict = {}
     for n, s in sets.items():  # one Monte Carlo per distinct set of blocks, cached across runs
@@ -305,7 +330,7 @@ def run(con, run_id: str) -> dict:
     tables = [("opt_strategy_robust", lab), ("opt_robust_set_aside", d27_u), ("opt_robust_readings", d27),
               ("opt_runs_set_aside", runs[LABEL_SET_ASIDE]), ("opt_runs_readings", runs_long),
               ("diag_job_block", blocks), ("diag_job_place", place), ("diag_candidate_jobs", cand),
-              ("diag_rank_set_aside", ranks), ("proj_sales_set_aside", sales_u),
+              ("diag_rank_set_aside", ranks), ("cand_new_reach_readings", reach), ("proj_sales_set_aside", sales_u),
               ("proj_sales_d73", sales[LABEL_D73]), ("proj_sales_d73_6", sales[LABEL_D73_6])]  # fmt: skip
     for name, df in tables:
         con.register("_t", df)

@@ -1,0 +1,103 @@
+{
+  "run_id": "r20261225T000937Z",
+  "pair_audit": [
+    {
+      "brand": "Dunkin",
+      "pair_kind": "best (unconstrained)",
+      "a": "K-0500828000",
+      "b": "K-2100480000",
+      "excel": 3.4026147053370654,
+      "sql": 3.4026147053370654,
+      "pandas": 3.4026147053370623,
+      "origins": 87,
+      "match": true
+    },
+    {
+      "brand": "Dunkin",
+      "pair_kind": "best (distinct_corridors)",
+      "a": "K-0500828000",
+      "b": "K-2100480000",
+      "excel": 3.4026147053370654,
+      "sql": 3.4026147053370654,
+      "pandas": 3.4026147053370623,
+      "origins": 87,
+      "match": true
+    },
+    {
+      "brand": "Dunkin",
+      "pair_kind": "naive top two",
+      "a": "K-0500828000",
+      "b": "K-2100407000",
+      "excel": 3.4026147053370654,
+      "sql": 3.4026147053370654,
+      "pandas": 3.4026147053370623,
+      "origins": 91,
+      "match": true
+    },
+    {
+      "brand": "Starbucks",
+      "pair_kind": "best (unconstrained)",
+      "a": "K-0801948000",
+      "b": "K-2101595000",
+      "excel": 4.352865316793202,
+      "sql": 4.352865316793203,
+      "pandas": 4.352865316793201,
+      "origins": 147,
+      "match": true
+    },
+    {
+      "brand": "Starbucks",
+      "pair_kind": "best (distinct_corridors)",
+      "a": "K-0801948000",
+      "b": "K-2101595000",
+      "excel": 4.352865316793202,
+      "sql": 4.352865316793203,
+      "pandas": 4.352865316793201,
+      "origins": 147,
+      "match": true
+    },
+    {
+      "brand": "Starbucks",
+      "pair_kind": "naive top two",
+      "a": "K-0801948000",
+      "b": "K-0901710000",
+      "excel": 2.4997544186342333,
+      "sql": 2.4997544186342338,
+      "pandas": 2.499754418634231,
+      "origins": 130,
+      "match": true
+    }
+  ],
+  "cross_checks": [
+    {
+      "check": "city total: Dunkin' 10-minute reach, primary set, 2020 residents",
+      "independent": 0.5227648461400711,
+      "recorded": 0.5227648461400702,
+      "independent_people": 353204.5,
+      "recorded_people": 353204.5,
+      "match": true
+    },
+    {
+      "check": "neighborhood: Dorchester, Dunkin' 10-minute reach of 2020 residents",
+      "independent": 0.3180653453512456,
+      "recorded": 0.3180653453512456,
+      "independent_people": 38852.0,
+      "recorded_people": 38852.0,
+      "match": true
+    },
+    {
+      "check": "outlet removal: Dunkin' outlet O-bc4c9910a5c4c50b (serves the most residents alone)",
+      "independent": 12998.0,
+      "recorded": 12998.0,
+      "independent_people": 12998.0,
+      "recorded_people": 12998.0,
+      "match": true
+    }
+  ],
+  "pair_audit_pass": true,
+  "cross_checks_pass": true,
+  "best_pair_checked": [
+    "Dunkin: K-0500828000 + K-2100480000",
+    "Starbucks: K-0801948000 + K-2101595000"
+  ]
+}

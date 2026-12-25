@@ -93,3 +93,16 @@ def test_committed_workbook_is_current():
     path = t.OUT / f"{t.NAME}.twbx"
     with zipfile.ZipFile(path) as z:
         assert z.read(f"{t.NAME}.twb").decode("utf-8") == t.workbook()
+
+
+def test_plain_words(tree):
+    """[D77] What a viewer can read (titles, text, captions, parameter values, story captions,
+    field captions) carries no decision or source codes and no site IDs."""
+    shown = [r.text or "" for r in tree.iter("run")]
+    shown += [sp.get("caption") for sp in tree.iter("story-point")]
+    for ds in tree.findall("./datasources/datasource"):
+        for c in ds.findall("column"):
+            shown.append(c.get("caption") or "")
+            shown += [m.get("value") for m in c.iter("member")]
+    for s in shown:
+        assert not re.search(r"\b[DSN]\d{2}\b|\bK-\d{6,}", s), s

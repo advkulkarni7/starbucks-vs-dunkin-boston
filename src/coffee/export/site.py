@@ -74,6 +74,8 @@ def bundle(packed: bool = False) -> dict:
     tables = {}
     for name in VIEWS:
         df = pd.read_csv(PUBLIC / f"{name}.csv", dtype={"geoid20": str, "candidate_id": str})
+        if "jobs" in df and name in ("pair_partners", "growth_corridors"):  # the web build shows every block (D77)
+            df = df[df["jobs"] == "all blocks"]
         if packed and name != "headline_metrics":
             const = {c: df[c].iloc[0] for c in df.columns if len(df) and df[c].nunique(dropna=False) == 1
                      and c in ("label", "metric_id", "scenario", "source_dates", "unit", "query")}  # fmt: skip

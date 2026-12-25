@@ -36,6 +36,14 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `new_residents` | int64 |  |
 | `new_jobs` | int64 |  |
 | `pareto` | bool | on the residents-jobs Pareto frontier |
+| `new_jobs_d73` | int64 | new jobs, likely payroll-address blocks set aside (D73, D77) |
+| `new_jobs_d73_6` | int64 |  |
+| `new_jobs_set_aside` | int64 |  |
+| `pareto_all` | bool |  |
+| `pareto_d73` | bool | on the frontier under that reading (D77) |
+| `pareto_d73_6` | bool |  |
+| `pareto_set_aside` | bool |  |
+| `site_label` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |
@@ -83,11 +91,16 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `net_sales_p10_d73` | float64 |  |
 | `net_sales_p50_d73` | float64 |  |
 | `net_sales_p90_d73` | float64 |  |
-| `runs_2020` | float64 | top-three runs of 90, 2020 residents |
-| `runs_modeled` | float64 | top-three runs of 90, modeled residents |
+| `new_jobs_10min_d73` | int64 | new jobs within 10 minutes, likely payroll-address blocks set aside (D73) |
+| `best_sales_main` | bool | the brand's best projected-sales site under the main reading (D77) |
+| `cannibalized_share_d73` | float64 |  |
+| `runs_2020` | int64 | top-three runs of 90, 2020 residents |
+| `runs_modeled` | int64 | top-three runs of 90, modeled residents |
 | `robust_label` | object |  |
 | `lon` | float64 | frontage point longitude (EPSG:4326) |
 | `lat` | float64 | frontage point latitude (EPSG:4326) |
+| `site_label` | object | plain site name; sites on one corridor numbered west to east (D77) |
+| `map_no` | int64 | the site's number on the decision map (D77) |
 | `survival_status` | object |  |
 | `suitability_status` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |
@@ -140,6 +153,7 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | Column | Type | Meaning |
 | --- | --- | --- |
 | `brand` | object |  |
+| `jobs` | object |  |
 | `corridor_id` | object |  |
 | `candidate_id` | object |  |
 | `new_residents_now_modeled` | float64 |  |
@@ -242,9 +256,13 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `union_score` | float64 | pair score, union of new origins first |
 | `naive_partner` | object |  |
 | `naive_union_score` | float64 |  |
+| `jobs` | object | job reading (D73 main) |
 | `first_site_corridor` | object | corridor of the first site |
+| `first_site_label` | object |  |
 | `best_partner_corridor` | object | corridor of the best partner |
+| `best_partner_label` | object |  |
 | `naive_partner_corridor` | object | corridor of the naive partner |
+| `naive_partner_label` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |
@@ -339,8 +357,10 @@ Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file i
 | `p90_d73` | float64 |  |
 | `rank_d73` | int64 |  |
 | `p50_d73_6` | float64 |  |
+| `cannibalized_share_d73` | float64 |  |
 | `top_block_share` | float64 | largest block's share of the candidate's 10-minute jobs |
 | `unit` | object |  |
+| `site_label` | object |  |
 | `label` | object | observed, modeled or projected (honesty rules) |
 | `metric_id` | object | report_metric family the row belongs to |
 | `scenario` | object | the scenario or setting the row was computed under |

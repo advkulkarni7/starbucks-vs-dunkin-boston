@@ -65,8 +65,11 @@ def memo(vals: dict) -> str:
          f"({r('strat_best_2020_dunkin_025_all', 'int')} and {r('strat_best_modeled_dunkin_025_all', 'int')} of 18 runs), "
          f"and only while BU West's job block ({r('strategy_one_block_jobs', 'int')} jobs) is counted; set that block aside "
          f"and it is in the top three in {r('strategy_one_block_runs_2020', 'int')} runs. Under the main reading the robust "
-         f"corridor-strategy pairs are {r('strategy_robust_pairs_d73_total', 'int')}. So each brand should **fix its "
-         "strategy (residents or office workers), then check zoning at one site**.", "",
+         f"corridor-strategy pairs are {r('strategy_robust_pairs_d73_total', 'int')}. The weighting still decides the "
+         "site, so whom to serve (residents or office workers) stays each brand's call, but no choice of it makes a corridor "
+         "robust: **treat each pick as one site to test, starting with a zoning check** (D77). Picks are ranked by people "
+         "newly within a 10-minute walk, not by projected sales; the dashboard shows each brand's best projected-sales "
+         "site beside its pick.", "",
          "**Which job blocks to believe (D73).** LODES places an employer's jobs at its reported address. Of the "
          f"{r('job_blocks_flagged', 'int')} blocks that hold most of some site's 10-minute jobs, "
          f"{r('d73_blocks_admin', 'int')} have more than 10 jobs per 1,000 sq ft of non-residential floor area (FY26 "
@@ -103,12 +106,16 @@ def memo(vals: dict) -> str:
          f"{r('early_people_starbucks', 'int')}, Camden Street {r('main_new_residents_starbucks', 'int')} (Newmarket's "
          f"figure was {r('early_new_store_people_starbucks', 'int')}).", "",
          "## Rejected alternative", "",
-         f"The site that looks best on projected sales, Harry Agganis Way at BU West ({r('sales_top_p10_starbucks', 'usd_m')} "
-         f"to {r('sales_top_p90_starbucks', 'usd_m')} a year for Starbucks), rests on one census block that holds "
-         f"{r('jobs_top_block_allston', 'int')} jobs, {r('sales_top_site_one_block_share', 'pct0')} of the jobs within its "
-         "10-minute walk. That block's floor area cannot hold its jobs (D73), and under the main reading the site falls to "
-         f"rank {r('d73_top_sales_rank_starbucks', 'int')} of the 200 sites projected for Starbucks. The projection is a "
-         "ranking under stated assumptions, not revenue.", "",
+         f"The site that looks best on projected sales, Massachusetts Avenue #2 ({r('sales_top_p10_starbucks', 'usd_m')} "
+         f"to {r('sales_top_p90_starbucks', 'usd_m')} a year for Starbucks with every job block counted), is not a pick: "
+         f"picks are ranked by people newly within a 10-minute walk, and {r('sales_top_site_one_block_share', 'pct0')} of "
+         f"its {r('sales_top_jobs_10min_starbucks', 'int')} jobs within 10 minutes sit on one census block whose floor area "
+         "cannot be checked (D73). Its projection also sits well above the $2.41M average store, where the model is least "
+         "reliable: it gives every resident and worker the same chance of choosing either brand and sets no store capacity "
+         "limit (D76). The site that led before the sales correction, Harry Agganis Way at BU West, rests on one block of "
+         f"{r('jobs_top_block_allston', 'int')} jobs that its floor area cannot hold and ranks "
+         f"{r('bu_west_sales_rank_d73_starbucks', 'int')} of the 200 sites projected for Starbucks under the main reading. "
+         "The projection is a ranking under stated assumptions, not revenue.", "",
          "## What the models can carry", "",
          f"Each model must beat its baseline in at least 80% of 4,000 paired bootstrap resamples (D70). Kept: population "
          f"({r('margin_pop', 'pct1')}), foot traffic ({r('margin_ft', 'pct1')}), Dunkin' suitability "
@@ -289,18 +296,40 @@ def appendix(vals: dict) -> str:
          "- From D51 on, every label and call was made by an automated, AI-assisted process and was not human-reviewed; "
          "agreement figures are agreement with automated labels. Labels before D51 were drafted by that process and "
          "confirmed by the author.",
-         "- LODES job placement, the Huff model's lack of an outside option and the derived Starbucks benchmark "
-         "(D38) shape the sales scenario; Dunkin' sales are an index.", "",
+         "- LODES job placement, the sales model's equal brand appeal everywhere and its lack of a store capacity limit "
+         "(D76), and the derived Starbucks benchmark (D38) shape the sales scenario; Dunkin' sales are an index.", "",
          "## Runtime", "",
          "<!-- settings -->",
-         "On the build machine: the Phase 4 matrices about 1 minute; the full Phase 5 chain about 9 minutes "
-         "(the sales Monte Carlo about 6 minutes per brand at 10,000 draws; the D69 set-aside rerun the same again); "
+         "On the build machine: the Phase 4 matrices about 1 minute; the full Phase 5 chain about 70 minutes "
+         "(the sales Monte Carlo about 8 minutes per brand at 10,000 draws with the D76 choice set; its three job-reading "
+         "reruns about 50 minutes); "
          "the Phase 6 export under 2 minutes, plus about 2 minutes for the video.",
          "<!-- /settings -->", ""]  # fmt: skip
     return "\n".join(L + r.sources())
 
 
+def _check_memo_facts(con) -> None:
+    """[D76] The memo names the top projected-sales site and its block's status in words; fail loudly
+    if the data no longer say so."""
+    import glob
+    import json
+
+    top = con.execute("""SELECT r.corridor_id FROM proj_sales p JOIN cand_rank r
+                         ON r.candidate_id = p.candidate_id AND r.brand = p.brand
+                         WHERE p.brand = 'Starbucks' ORDER BY p.net_p50 DESC LIMIT 1""").fetchall()[0][0]  # fmt: skip
+    if top != "Massachusetts Avenue #2":
+        raise ValueError(f"the memo names Massachusetts Avenue #2 as the top sales site; the data say {top}")
+    from pathlib import Path
+
+    log = json.loads(Path(sorted(glob.glob(str(ROOT / "reports/runs/*_scenarios_assemble.json")))[-1]).read_text(encoding="utf-8"))
+    blk = log["Starbucks"]["jobs_concentration"]["top_sales_site"]["largest_block"].removeprefix("O-")
+    lab = con.execute("SELECT label FROM diag_job_place WHERE geoid20 = ?", [blk]).fetchall()
+    if not lab or lab[0][0] != "floor area unknown":
+        raise ValueError(f"the memo says block {blk}'s floor area cannot be checked; the data say {lab}")
+
+
 def write_all(con, vals: dict) -> dict:
+    _check_memo_facts(con)
     out = {"reports/06_memo.md": memo(vals), "reports/06_resume_bullets.md": resume(vals),
            "docs/walkthrough_script.md": walkthrough(vals), "docs/technical_appendix.md": appendix(vals)}  # fmt: skip
     for path, text in out.items():

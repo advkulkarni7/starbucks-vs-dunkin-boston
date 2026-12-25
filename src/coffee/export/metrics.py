@@ -184,6 +184,8 @@ LOGS = [  # (metric_id, label, unit, scenario, universe, step, key)
      "Starbucks.jobs_concentration.set_aside.1.jobs"),
     ("sales_top_site_one_block_share", "observed", "share", "phase5", "all", "scenarios_assemble",
      "Starbucks.jobs_concentration.top_sales_site.largest_block_share"),
+    ("sales_top_jobs_10min_starbucks", "observed", "jobs", "phase5", "Starbucks", "scenarios_assemble",
+     "Starbucks.jobs_concentration.top_sales_site.jobs_10min"),
     ("growth_city_p10", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p10"),
     ("growth_city_p50", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p50"),
     ("growth_city_p90", "projected", "residents", "phase5_growth_2030", "all", "scenarios_growth", "city_added_p90"),
@@ -360,6 +362,19 @@ def register(con, run_id: str) -> dict:
                        unit="USD a year" if b == "Starbucks" else "index", scenario="phase5_sales",
                        universe=b, query=" ".join(sql.split()))  # fmt: skip
             n += 1
+    # [D76] BU West's best Starbucks site, the top projected-sales site before the sales correction: its rank
+    # under the main job reading
+    sql = """WITH m AS (SELECT candidate_id, rank() OVER (ORDER BY net_p50 DESC) AS rk FROM proj_sales_d73
+                        WHERE brand = 'Starbucks'),
+                  a AS (SELECT p.candidate_id FROM proj_sales p JOIN cand_rank r ON r.candidate_id = p.candidate_id
+                        AND r.brand = p.brand WHERE p.brand = 'Starbucks' AND r.corridor_id = 'Harry Agganis Way #1'
+                        ORDER BY p.net_p50 DESC LIMIT 1)
+             SELECT m.rk FROM m JOIN a USING (candidate_id)"""  # fmt: skip
+    v = con.execute(sql).fetchall()
+    if v:
+        add_metric(con, "bu_west_sales_rank_d73_starbucks", float(v[0][0]), run_id=run_id, label="projected",
+                   unit="rank of 200", scenario="phase5_sales_d73", universe="Starbucks", query=" ".join(sql.split()))  # fmt: skip
+        n += 1
     return {"metrics_registered": n}
 
 

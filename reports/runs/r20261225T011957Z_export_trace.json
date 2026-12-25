@@ -1,0 +1,16 @@
+{
+  "run_id": "r20261225T011957Z",
+  "docs": {
+    "documents": 6,
+    "numbers_checked": 240,
+    "problems": [
+      "reports/06_memo.md: untraced number $2.41M",
+      "tableau/dashboard_spec.md: untraced number $2.41M"
+    ]
+  },
+  "extracts": {
+    "files": 22,
+    "problems": []
+  },
+  "pass": false
+}

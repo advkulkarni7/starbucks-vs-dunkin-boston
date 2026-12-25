@@ -40,6 +40,10 @@ def step_matrix(cfg, con, run_id: str) -> dict:
     return mx.build(con)
 
 
+def step_comparison(cfg, con, run_id: str) -> dict:
+    return mx.comparison_matrix(con)
+
+
 def step_metrics(cfg, con, run_id: str) -> dict:
     from coffee.governance import add_metric
 
@@ -258,12 +262,12 @@ def main(args) -> int:
     from coffee.db import connect
     from coffee.governance import ensure_tables, new_run_id
 
-    steps = ["matrix", "metrics"] if args.steps == "all" else args.steps.split(",")
+    steps = ["matrix", "comparison", "metrics"] if args.steps == "all" else args.steps.split(",")
     cfg = load_config(args.config)
     con = connect()
     ensure_tables(con)
     run_id = new_run_id()
-    fns = {"matrix": step_matrix, "metrics": step_metrics}
+    fns = {"matrix": step_matrix, "comparison": step_comparison, "metrics": step_metrics}
     print(f"baseline {run_id}: steps {', '.join(steps)}")
     for step in steps:
         if step not in fns:

@@ -1,4 +1,4 @@
-"""Phase 5D: the sales projection, a scenario, not a prediction [D09, D22, D33, D38, D64].
+"""Phase 5D: the sales projection, a scenario, not a prediction [D09, D22, D33, D38, D64, D76].
 
 Every number here is **projected** from the stated assumption ranges below; none is predicted from
 sales data. Demand occasions are non-overlapping, one per person per occasion (D22):
@@ -16,6 +16,17 @@ document is obtained: it is a relative index (its average existing store = 100),
 Candidates: projected visits and cannibalization of the brand's own stores; net new = candidate
 minus cannibalized. Monte Carlo: 10,000 draws; P10, P50, P90; a tornado of the drivers; rank
 stability across draws. Choice sets for candidates reach 15 minutes (the stored catchment).
+
+[D76] Four corrections after the top Starbucks sites projected up to twice the benchmark:
+- calibration: the "average existing store" is the brand's street stores only; the benchmark is a
+  company-operated coffeehouse average and counters inside hosts are licensed stores;
+- cross-border stores: Dunkin' and Starbucks stores just outside the city (the D44 context set)
+  join every choice set; own-brand ones count toward cannibalization, not toward the average;
+- the comparison set (D53: bakeries, donut, bagel and tea shops that also sell coffee) joins as
+  weaker competitors, attractiveness ``a_comparison``;
+- an outside option in every choice set (coffee bought anywhere not modeled), as attractive as
+  ``a_outside`` at ``outside_min`` minutes' walk: without it every occasion had to land on a modeled
+  outlet within 20 minutes however far away it was.
 """
 
 from __future__ import annotations
@@ -35,6 +46,8 @@ RANGES = {  # [low, high], uniform draws; every one a stated assumption, labeled
     "secondary_factor": (0.4, 0.8), "foot_traffic_gamma": (0.0, 0.3),
     "p_passby": (0.05, 0.15), "p_home": (0.03, 0.10), "p_work": (0.05, 0.15),
     "ticket_starbucks": (5.50, 8.50),
+    # [D76] appended, so the draws of the keys above are unchanged
+    "a_comparison": (0.1, 0.4), "a_outside": (0.4, 1.0), "outside_min": (3.0, 8.0),
 }  # fmt: skip
 
 
@@ -65,7 +78,10 @@ def inputs(con) -> dict:
     o["pool_work"] = o["jobs"]
     stores = q("""SELECT a.point_id AS store_id, o.brand, o.access_tier, o.outlet_id
                   FROM access_door a JOIN dim_outlet o ON o.outlet_id = a.ref_id
-                  WHERE a.kind = 'door' AND o.eligible_secondary""")
+                  WHERE a.kind = 'door' AND o.eligible_secondary
+                  UNION ALL  -- [D76] cross-border stores of both brands (D44 context set)
+                  SELECT a.point_id, a.brand, 'cross_border', NULL
+                  FROM access_door a WHERE a.kind = 'context_store'""")
     ft = q("""SELECT p.point_id, f.p50 FROM net_point p JOIN net_edge e ON e.edge_id = p.segment
               LEFT JOIN pred_foot_traffic f ON f.edge_id = e.edge_id""").set_index("point_id")[
         "p50"
@@ -81,19 +97,25 @@ def inputs(con) -> dict:
     detour_c = q(
         """SELECT competitor_id AS store_id, entrance_id, total_s FROM competitor_transit"""
     )
+    # [D76] the comparison set: bakeries, donut, bagel and tea shops that also sell coffee
+    compar = q("""SELECT origin_id, place_id AS store_id, total_s FROM od_comparison WHERE total_s <= 1200""")
+    detour_p = q("""SELECT place_id AS store_id, entrance_id, total_s FROM comparison_transit""")
     return {"origins": o, "first": first, "stores": stores, "ft": ft, "pairs": pairs, "comp": comp,
-            "detour": pd.concat([detour_s, detour_c], ignore_index=True)}  # fmt: skip
+            "compar": compar, "detour": pd.concat([detour_s, detour_c, detour_p], ignore_index=True)}  # fmt: skip
 
 
 def _table(inp: dict, cand: pd.DataFrame | None = None) -> pd.DataFrame:
     """Long table: origin, option, kind, brand, home/work time, pass-by detour time."""
     o = inp["origins"].set_index("point_id")
     st = inp["stores"].set_index("store_id")
-    a = inp["pairs"].assign(kind=lambda d: np.where(d["store_id"].map(st["access_tier"]) == "secondary",
-                                                     "secondary", "primary"),
+    tier = inp["pairs"]["store_id"].map(st["access_tier"])
+    a = inp["pairs"].assign(kind=np.select([tier == "secondary", tier == "cross_border"],
+                                           ["secondary", "cross_border"], "primary"),
                             brand=lambda d: d["store_id"].map(st["brand"]))  # fmt: skip
     c = inp["comp"].assign(kind="competitor", brand="competitor")
     parts = [a, c]
+    if "compar" in inp:  # [D76]
+        parts.append(inp["compar"].assign(kind="comparison", brand="comparison"))
     if cand is not None:
         parts.append(cand)
     t = pd.concat(parts, ignore_index=True)
@@ -118,12 +140,20 @@ OCCASIONS = (("pool_home", "total_s", "p_home"), ("pool_work", "total_s", "p_wor
 
 
 def _attract(t: pd.DataFrame, d: dict, i: int, med: float) -> np.ndarray:
-    a = np.select([t["brand"] == "Dunkin", t["brand"] == "Starbucks"],
-                  [d["a_dunkin"][i], d["a_starbucks"][i]], d["a_competitor"][i])  # fmt: skip
+    a = np.select([t["brand"] == "Dunkin", t["brand"] == "Starbucks", t["brand"] == "comparison"],
+                  [d["a_dunkin"][i], d["a_starbucks"][i], d["a_comparison"][i]], d["a_competitor"][i])  # fmt: skip
     a = a * np.where(t["kind"] == "secondary", d["secondary_factor"][i], 1.0)
     ft = t["ft"].to_numpy(dtype=float)
     ft = np.where(np.isfinite(ft), ft, med)
     return np.clip(a * (1 + d["foot_traffic_gamma"][i] * np.log((ft + 1) / (med + 1))), 0.05, None)
+
+
+def _outside(d: dict, i: int, beta: float) -> float:
+    """[D76] The outside option's utility: coffee bought anywhere not modeled, as attractive as
+    ``a_outside`` at ``outside_min`` minutes' walk (0 when the draw has no outside option)."""
+    if "a_outside" not in d:
+        return 0.0
+    return float(d["a_outside"][i] * np.exp(-beta * 60.0 * d["outside_min"][i]))
 
 
 def project_reference(
@@ -139,7 +169,8 @@ def project_reference(
     co = cand["origin_id"].map(o_codes).to_numpy()
     n_o = len(o_codes)
     own = (base["brand"] == brand).to_numpy()
-    n_own = base.loc[own, "store_id"].nunique()
+    cal = own & (base["kind"] == "primary").to_numpy()  # [D76] the average is over street stores
+    n_own = base.loc[cal, "store_id"].nunique()
     c_codes = {c: k for k, c in enumerate(pd.unique(cand["store_id"]))}
     cc = cand["store_id"].map(c_codes).to_numpy()
     out_own, out_vis, out_can = [], [], []
@@ -150,12 +181,12 @@ def project_reference(
         for pool, cost, pk in OCCASIONS:
             ub = ab * np.exp(-beta * base[cost].to_numpy())
             ub = np.where(np.isfinite(ub), ub, 0.0)
-            D = np.bincount(bo, weights=ub, minlength=n_o)
+            D = np.bincount(bo, weights=ub, minlength=n_o) + _outside(d, i, beta)
             B = np.bincount(bo, weights=np.where(own, ub, 0.0), minlength=n_o)
             pool_o = np.bincount(bo, weights=base[pool].to_numpy(), minlength=n_o) / np.maximum(
                 np.bincount(bo, minlength=n_o), 1)  # one pool value per origin  # fmt: skip
             share = np.divide(ub, D[bo], out=np.zeros_like(ub), where=D[bo] > 0)
-            own_v += (base[pool].to_numpy() * d[pk][i] * share)[own].sum()
+            own_v += (base[pool].to_numpy() * d[pk][i] * share)[cal].sum()
             uc = ac * np.exp(-beta * cand[cost].to_numpy())
             uc = np.where(np.isfinite(uc), uc, 0.0)
             Dn = D[co] + uc
@@ -181,7 +212,7 @@ def _prep(t: pd.DataFrame, med: float) -> dict:
     the two cost columns and the three pools."""
     ft = t["ft"].to_numpy(dtype=float)
     ft = np.where(np.isfinite(ft), ft, med)
-    code = np.select([t["brand"] == "Dunkin", t["brand"] == "Starbucks"], [0, 1], 2)
+    code = np.select([t["brand"] == "Dunkin", t["brand"] == "Starbucks", t["brand"] == "comparison"], [0, 1, 3], 2)
     return {"code": code, "sec": (t["kind"] == "secondary").to_numpy(),
             "lft": np.log((ft + 1) / (med + 1)),
             "total": t["total_s"].to_numpy(dtype=float), "detour": t["detour_s"].to_numpy(dtype=float),
@@ -189,7 +220,7 @@ def _prep(t: pd.DataFrame, med: float) -> dict:
 
 
 def _attract_fast(a: dict, d: dict, i: int) -> np.ndarray:
-    coef = np.array([d["a_dunkin"][i], d["a_starbucks"][i], d["a_competitor"][i]])
+    coef = np.array([d["a_dunkin"][i], d["a_starbucks"][i], d["a_competitor"][i], d["a_comparison"][i]])
     x = coef[a["code"]] * np.where(a["sec"], d["secondary_factor"][i], 1.0)
     return np.clip(x * (1 + d["foot_traffic_gamma"][i] * a["lft"]), 0.05, None)
 
@@ -205,7 +236,8 @@ def project(base: pd.DataFrame, cand: pd.DataFrame, brand: str, d: dict, idx, me
     co = cand["origin_id"].map(o_codes).to_numpy()
     n_o = len(o_codes)
     own = (base["brand"] == brand).to_numpy()
-    n_own = base.loc[own, "store_id"].nunique()
+    cal = own & (base["kind"] == "primary").to_numpy()  # [D76] the average is over street stores
+    n_own = base.loc[cal, "store_id"].nunique()
     c_codes = {c: k for k, c in enumerate(pd.unique(cand["store_id"]))}
     cc = cand["store_id"].map(c_codes).to_numpy()
     nc = len(c_codes)
@@ -223,10 +255,10 @@ def project(base: pd.DataFrame, cand: pd.DataFrame, brand: str, d: dict, idx, me
         for cost in ("total", "detour"):
             ub = ab * np.exp(-beta * A[cost])
             ub = np.where(np.isfinite(ub), ub, 0.0)
-            D = np.bincount(bo, weights=ub, minlength=n_o)
+            D = np.bincount(bo, weights=ub, minlength=n_o) + _outside(d, i, beta)
             B = np.bincount(bo, weights=np.where(own, ub, 0.0), minlength=n_o)
             share = np.divide(ub, D[bo], out=np.zeros_like(ub), where=D[bo] > 0)
-            own_v += (wb[cost] * share)[own].sum()
+            own_v += (wb[cost] * share)[cal].sum()
             uc = ac * np.exp(-beta * C[cost])
             uc = np.where(np.isfinite(uc), uc, 0.0)
             Dc = D[co]
@@ -275,8 +307,8 @@ def run(con, run_id: str) -> dict:
         rel = (pr["visits"] - pr["cannibalized"]) / pr["own_mean"][:, None]
         gross = pr["visits"] / pr["own_mean"][:, None]
         factor = BENCH_STARBUCKS if b == "Starbucks" else 100.0
-        unit = ("USD per year, projected (calibrated to the derived $2.41M average)" if b == "Starbucks"
-                else "index, projected (average existing Dunkin' store = 100; no dollars, D38)")  # fmt: skip
+        unit = ("USD per year, projected (average existing street store = the derived $2.41M average)" if b == "Starbucks"
+                else "index, projected (average existing Dunkin' street store = 100; no dollars, D38)")  # fmt: skip
         for k, cid in enumerate(pr["candidates"]):
             v = factor * rel[:, k]
             rows.append({"candidate_id": cid, "brand": b, "unit": unit,
@@ -342,10 +374,14 @@ def set_aside(con, geoids: set, draws: int = DRAWS) -> pd.DataFrame:
         pr = project(base, cand, b, d, range(draws), med)
         rel = (pr["visits"] - pr["cannibalized"]) / pr["own_mean"][:, None]
         factor = BENCH_STARBUCKS if b == "Starbucks" else 100.0
+        gross = pr["visits"] / pr["own_mean"][:, None]
         for k, cid in enumerate(pr["candidates"]):
             v = factor * rel[:, k]
             rows.append({"candidate_id": cid, "brand": b, "net_p10": float(np.percentile(v, 10)),
-                         "net_p50": float(np.percentile(v, 50)), "net_p90": float(np.percentile(v, 90))})  # fmt: skip
+                         "net_p50": float(np.percentile(v, 50)), "net_p90": float(np.percentile(v, 90)),
+                         "gross_p50": float(np.percentile(factor * gross[:, k], 50)),
+                         "cannibalized_share_p50": float(np.median(pr["cannibalized"][:, k]
+                                                                   / np.maximum(pr["visits"][:, k], 1e-12)))})  # fmt: skip
     out = pd.DataFrame(rows)
     out["label"] = "projected (flagged job blocks set aside, D69)"
     return out

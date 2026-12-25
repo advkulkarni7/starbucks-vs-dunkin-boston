@@ -117,14 +117,28 @@ def run(con, run_id: str) -> dict:
         "SELECT candidate_id, origin_id FROM cand_catchment WHERE total_s <= 600"
     ).df()
     rk = con.execute("SELECT candidate_id, brand, corridor_id, score_a50 FROM cand_rank").df()
-    best = rk.sort_values("score_a50", ascending=False).groupby(["brand", "corridor_id"]).head(1)
-    robust = con.execute("SELECT brand, corridor_id, runs_2020, runs_modeled FROM opt_robust").df()
-    best = best.merge(robust, on=["brand", "corridor_id"])
+    have = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall()}
+    # [D77] the ten corridors closest to the robust bar under every job reading (D73 main), each
+    # represented by its best site under that reading; before the strategy step, every block counted
+    if {"opt_robust_readings", "diag_rank_set_aside"} <= have:
+        from coffee.scenarios.strategy import READINGS
+
+        robust = con.execute("SELECT brand, corridor_id, runs_2020, runs_modeled, jobs FROM opt_robust_readings").df()
+        sc = con.execute("SELECT * FROM diag_rank_set_aside").df()
+        sites = pd.concat([sc[["brand", "candidate_id", "corridor_id", f"score_{t}"]]
+                           .rename(columns={f"score_{t}": "score"}).assign(jobs=n) for n, t in READINGS.items()],
+                          ignore_index=True)  # fmt: skip
+    else:
+        robust = con.execute("SELECT brand, corridor_id, runs_2020, runs_modeled FROM opt_robust").df()
+        robust["jobs"] = "all blocks"
+        sites = rk.rename(columns={"score_a50": "score"}).assign(jobs="all blocks")
+    best = sites.sort_values("score", ascending=False).groupby(["jobs", "brand", "corridor_id"]).head(1)
+    best = best.merge(robust, on=["jobs", "brand", "corridor_id"])
     # the corridors closest to the robust bar (D27): the ten with the most top-three runs per brand
     # (every robust corridor would be among them), so growth is shown even when none is robust (D66)
     best["total_runs"] = best["runs_2020"] + best["runs_modeled"]
     best = (best.sort_values(["total_runs", "corridor_id"], ascending=[False, True])
-            .groupby("brand").head(NEAR))  # fmt: skip
+            .groupby(["jobs", "brand"]).head(NEAR))  # fmt: skip
     completed = p[(p["project_status"] == "Construction Complete") & p["units"].notna()
                   & (pd.to_datetime(p["approved"]) >= COMPLETED_SINCE)]  # fmt: skip
     comp_units = completed.groupby("origin_id")["units"].sum()
@@ -136,15 +150,15 @@ def run(con, run_id: str) -> dict:
         new = orig[~served.to_numpy()]
         now = float(mart.loc[new, "pop_now"].sum())
         g = Ai.loc[new].sum().to_numpy() @ S
-        rows.append({"brand": x.brand, "corridor_id": x.corridor_id, "candidate_id": x.candidate_id,
+        rows.append({"brand": x.brand, "jobs": x.jobs, "corridor_id": x.corridor_id, "candidate_id": x.candidate_id,
                      "new_residents_now_modeled": now, "growth_p10": float(np.percentile(g, 10)),
                      "growth_p50": float(np.percentile(g, 50)), "growth_p90": float(np.percentile(g, 90)),
                      "completed_units_since_2018": float(comp_units.reindex(new).fillna(0).sum()),
                      "runs_2020": int(x.runs_2020), "runs_modeled": int(x.runs_modeled)})  # fmt: skip
     fin = pd.DataFrame(rows)
     fin["future_p50"] = fin["new_residents_now_modeled"] + fin["growth_p50"]
-    for b in ("Dunkin", "Starbucks"):
-        m = fin["brand"] == b
+    for _key, m in fin.groupby(["brand", "jobs"]).groups.items():
+        m = fin.index.isin(m)
         fin.loc[m, "rank_now"] = fin.loc[m, "new_residents_now_modeled"].rank(
             ascending=False, method="min"
         )
@@ -156,6 +170,9 @@ def run(con, run_id: str) -> dict:
     con.register("_c", fin)
     con.execute("CREATE OR REPLACE TABLE proj_growth_corridor AS SELECT * FROM _c")
     con.unregister("_c")
+    # the report follows the main reading (D73) when the readings exist
+    main = fin[fin["jobs"] == "likely administrative set aside"]
+    fin_report = main if len(main) else fin
     res = {"projects": int(len(p)), "pipeline_projects": int(p["group"].notna().sum()),
            "pipeline_units_known": float(pipe["units"].sum()), "units_unknown_projects": unknown_units,
            "by_group": pipe.groupby("group")["units"].sum().to_dict(),
@@ -164,8 +181,8 @@ def run(con, run_id: str) -> dict:
            "city_added_p10": float(np.percentile(add.sum(axis=0), 10)),
            "city_added_p50": float(np.percentile(add.sum(axis=0), 50)),
            "city_added_p90": float(np.percentile(add.sum(axis=0), 90)),
-           "corridors": int(len(fin)), "cases": fin["case"].value_counts().to_dict()}  # fmt: skip
+           "corridors": int(len(fin_report)), "cases": fin_report["case"].value_counts().to_dict()}  # fmt: skip
     from coffee.scenarios.cards import growth_report
 
-    growth_report(res, fin, run_id)
+    growth_report(res, fin_report, run_id)
     return res

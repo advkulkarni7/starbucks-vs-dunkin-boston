@@ -1,15 +1,15 @@
 # Post hoc: robustness per strategy, job blocks and their plausibility (D69, D73)
 
-Run `r20261224T214612Z`. Decided by the automated process, not human-reviewed (D51). **Post hoc**: asked for after the D27 result was seen. D27's bar (63 of 90 runs under each resident baseline) and D31's shortlist rule are applied the same way under every job reading; scores are **modeled**, sales **projected**, jobs **observed** (a block set aside has unknown placement: out of numerator and denominator; the counts are not changed).
+Run `r20261225T000937Z`. Decided by the automated process, not human-reviewed (D51). **Post hoc**: asked for after the D27 result was seen. D27's bar (63 of 90 runs under each resident baseline) and D31's shortlist rule are applied the same way under every job reading; scores are **modeled**, sales **projected**, jobs **observed** (a block set aside has unknown placement: out of numerator and denominator; the counts are not changed).
 
 ## Job readings
 
 | Reading | Blocks set aside | Jobs set aside | D27 robust (best runs of 90, 2020) | Robust corridor-strategy pairs | Dunkin' pick | Starbucks pick | Starbucks pick, projected P10–P90 |
 | --- | ---: | ---: | --- | ---: | --- | --- | --- |
-| All blocks (observed placement) | 0 | 0 | Dunkin' 0 (38), Starbucks 0 (20) | 1 | K-0500828000 | K-0801948000 | $1.55M–$2.09M |
-| **Main (D73): likely administrative set aside** | 7 | 44,142 | Dunkin' 0 (15), Starbucks 0 (24) | 0 | K-0500828000 | K-0901063000 | $1.31M–$2.25M |
-| D73 at 6 jobs per 1,000 sq ft | 9 | 50,765 | Dunkin' 0 (15), Starbucks 0 (24) | 0 | K-0500828000 | K-0901063000 | $1.31M–$2.25M |
-| All flagged blocks set aside | 23 | 142,433 | Dunkin' 0 (21), Starbucks 0 (14) | 0 | K-0500828000 | K-0901063000 | $1.59M–$2.59M |
+| All blocks (observed placement) | 0 | 0 | Dunkin' 0 (38), Starbucks 0 (20) | 1 | K-0500828000 | K-0801948000 | $1.64M–$2.25M |
+| **Main (D73): likely administrative set aside** | 7 | 44,142 | Dunkin' 0 (15), Starbucks 0 (24) | 0 | K-0500828000 | K-0901063000 | $1.31M–$2.30M |
+| D73 at 6 jobs per 1,000 sq ft | 9 | 50,765 | Dunkin' 0 (15), Starbucks 0 (24) | 0 | K-0500828000 | K-0901063000 | $1.31M–$2.30M |
+| All flagged blocks set aside | 23 | 142,433 | Dunkin' 0 (21), Starbucks 0 (14) | 0 | K-0500828000 | K-0901063000 | $1.61M–$2.69M |
 
 ## D73: are the flagged blocks dense, or a payroll recorded at one address?
 
@@ -77,16 +77,16 @@ Labels: plausible density 14, likely administrative geocoding 7, floor area unkn
 
 | Candidate | All blocks | D73 (main) | D73 at 6 | All flagged set aside |
 | --- | ---: | ---: | ---: | ---: |
-| K-0401850000 | 143.4 | 148.6 | 148.7 | 81.7 |
-| K-1401494000 | 140.4 | 145.3 | 145.5 | 156.0 |
-| K-0401894000 | 134.3 | 139.0 | 139.1 | 58.3 |
-| K-1500774000 | 131.6 | 135.9 | 136.0 | 146.0 |
-| K-1700068000 | 131.1 | 135.6 | 135.7 | 145.6 |
-| K-1700078000 | 125.7 | 130.0 | 130.1 | 139.7 |
-| K-1702419000 | 122.1 | 126.3 | 126.5 | 135.7 |
-| K-0401855000 | 118.8 | 123.0 | 123.1 | 63.4 |
-| K-0401845000 | 112.6 | 114.8 | 114.9 | 72.3 |
-| K-1700289000 | 107.1 | 110.8 | 110.9 | 119.0 |
+| K-0401850000 | 200.2 | 211.7 | 211.9 | 115.4 |
+| K-0401894000 | 187.3 | 198.2 | 198.4 | 80.8 |
+| K-0800990000 | 207.3 | 188.8 | 189.0 | 76.0 |
+| K-0800969000 | 193.5 | 185.2 | 185.4 | 69.4 |
+| K-0401855000 | 164.0 | 173.7 | 173.8 | 87.8 |
+| K-0800966000 | 174.0 | 169.8 | 169.9 | 68.8 |
+| K-0401845000 | 155.0 | 162.0 | 162.1 | 101.5 |
+| K-1500774000 | 150.7 | 159.4 | 159.5 | 172.0 |
+| K-1401494000 | 149.0 | 157.6 | 157.7 | 170.0 |
+| K-1700068000 | 146.7 | 155.1 | 155.2 | 167.2 |
 
 ## Starbucks: robust within one weighting (13 of 18 runs, both baselines)
 
@@ -123,13 +123,13 @@ Labels: plausible density 14, likely administrative geocoding 7, floor area unkn
 
 | Candidate | All blocks | D73 (main) | D73 at 6 | All flagged set aside |
 | --- | ---: | ---: | ---: | ---: |
-| K-0800990000 | $5.93M | $5.13M | $5.13M | $2.44M |
-| K-0800969000 | $5.40M | $4.82M | $4.83M | $2.07M |
-| K-0106261000 | $4.74M | $4.77M | $4.78M | $5.65M |
-| K-0800966000 | $5.08M | $4.64M | $4.65M | $2.17M |
-| K-0106410000 | $4.59M | $4.61M | $4.62M | $5.45M |
-| K-0106342000 | $4.50M | $4.52M | $4.53M | $5.34M |
-| K-0106190000 | $4.47M | $4.50M | $4.51M | $5.32M |
-| K-0106699000 | $4.43M | $4.46M | $4.46M | $5.27M |
-| K-0801028001 | $5.49M | $4.40M | $4.41M | $2.59M |
-| K-0801016000 | $5.30M | $4.37M | $4.38M | $2.58M |
+| K-0800990000 | $5.67M | $4.91M | $4.92M | $2.18M |
+| K-0800969000 | $5.32M | $4.83M | $4.84M | $2.01M |
+| K-0800966000 | $4.76M | $4.42M | $4.42M | $1.99M |
+| K-0800962000 | $4.08M | $3.81M | $3.81M | $2.18M |
+| K-0800933001 | $4.36M | $3.79M | $3.79M | $2.36M |
+| K-0801028001 | $4.93M | $3.74M | $3.74M | $2.18M |
+| K-0801021000 | $4.67M | $3.72M | $3.72M | $1.63M |
+| K-0801016000 | $4.64M | $3.71M | $3.72M | $2.19M |
+| K-0106261000 | $3.55M | $3.57M | $3.57M | $4.30M |
+| K-0800949000 | $3.84M | $3.52M | $3.52M | $2.20M |
