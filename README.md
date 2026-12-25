@@ -1,120 +1,103 @@
 # Boston's Morning Coffee Run: Dunkin' vs Starbucks
 
 By **Advait Kulkarni**. An independent AI/ML portfolio case study of walk-up morning coffee access
-in Boston. Neither chain commissioned it. The plan and every decision (D01 onward) are in
-[`docs/plan.md`](docs/plan.md).
+in Boston. Neither chain commissioned it. The method is in
+[`docs/technical_appendix.md`](docs/technical_appendix.md).
 
 ## Dashboard (Tableau)
 
 The dashboard is a Tableau workbook: [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx).
-Download it and open it in Tableau Desktop or the free Tableau Public app; the data it reads are packed
-inside. It is a story in six chapters (Decide, Compare, Commute, Predict, Expand, Verify) over the plan's
-ten views, with brand, resident baseline, venue set, walk time and job reading as parameters. Every
-number comes from [`public_data/`](public_data/), and every view says whether it is observed, modeled or
-projected. The screenshots below are captured from Tableau.
+Download it and open it in Tableau Desktop or the free Tableau Public app. The data it reads are packed
+inside. It is a story in six chapters, with controls for brand, walk time, which stores and residents
+count, and how jobs are counted. Every number comes from [`public_data/`](public_data/), and every view
+says whether it is observed, modeled or projected. The screenshots below are captured from Tableau.
 
 ![The story: Decide](tableau/screens/0_story.png)
 
-| Chapter | Question |
+| Chapter | What it shows |
 | --- | --- |
-| [Decide](tableau/screens/1_decide.png) | Where should each brand scout first? |
-| [Compare](tableau/screens/2_compare.png) | Who has the shorter walk, and does size explain the lead? |
-| [Commute](tableau/screens/3_commute.png) | Who can stop for coffee on the walk to the T? |
-| [Predict](tableau/screens/4_predict.png) | What do the models carry, and what could a site sell? |
-| [Expand](tableau/screens/5_expand.png) | Which sites add the most, and which corridors grow? |
-| [Verify](tableau/screens/6_verify.png) | What would change the answer? |
+| [Decide](tableau/screens/1_decide.png) | No corridor ranks consistently: two sites to test |
+| [Compare](tableau/screens/2_compare.png) | More than twice as many residents live near a Dunkin' |
+| [Commute](tableau/screens/3_commute.png) | Dunkin' is on the way to the T far more often |
+| [Predict](tableau/screens/4_predict.png) | Model checks and projected sales by site |
+| [Expand](tableau/screens/5_expand.png) | Where a new store reaches the most new people |
+| [Verify](tableau/screens/6_verify.png) | What changes the picks |
 
 <!-- case-study:start -->
-## The case in one minute
+## Findings
 
-- **Who has the shorter walk?** Dunkin': 52.3% of 2020 residents within 10 minutes of a street entrance; Starbucks: 22.4% (modeled walk times).
-- **Coffee on the way to the T:** with at most 2 extra minutes, 29.2% of eligible residents can pass a Dunkin', 4.4% a Starbucks.
-- **Where to scout next:** no corridor is robust for either brand under any job reading (robust needs the top three in 63 of 90 runs; best under the main reading: 15 for Dunkin', 24 for Starbucks; with every job block counted: 38 and 20). Within a single weighting (post hoc), 1 corridor holds for Dunkin' and 0 for Starbucks, and none once job blocks that are likely payroll addresses are set aside (7 of 23 by floor area, D73). Main picks: Warren Avenue for Dunkin', Camden Street for Starbucks; both are on zoning hold.
-- **Inventory:** 884 source records resolved to 153 license-backed outlets and 106 evidence-only listings.
-- **Models, each needing to beat its baseline in 80% of bootstrap resamples (D70):** kept: foot traffic (leave-town-out Spearman 0.79 against 0.64), survival (Cox C-index 0.645 against Kaplan-Meier 0.618, ahead in 81.2%), population and Dunkin' suitability; tied, context only: store matching (53.3%) and Starbucks suitability (48.8%); the random survival forest was dropped.
-- **Dashboard:** a Tableau workbook, [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx), a story in six chapters over the plan's ten views, built from `public_data/` (D75).
+- **Shorter walk:** 52% of 2020 residents live within a 10-minute walk of a Dunkin', 22% of a Starbucks (modeled).
+- **Coffee on the way to the T:** of residents who walk to the T, 29% could stop at a Dunkin' for 2 extra minutes or less, against 4% for Starbucks (modeled).
+- **Where to scout next:** no corridor makes the top three often enough to recommend. The best managed 15 (Dunkin') and 24 (Starbucks) of 90 runs, against 63 needed. Each brand gets one site to test: Warren Avenue for Dunkin' and Camden Street for Starbucks, both pending a zoning check.
+- **Job data check:** census job data sometimes place an employer's jobs at its payroll address. 7 of the 23 blocks that hold most of some site's nearby jobs look like that, and leaving them out changed the Starbucks pick.
+- **Store records:** 884 source records became 153 licensed stores, plus 106 listings with no license on file (observed).
+- **Models:** four were kept, two tied (context only) and the survival forest was dropped. A model was kept only if it beat its baseline in at least 80% of 4,000 resamples.
 
-Read [`reports/06_memo.md`](reports/06_memo.md) first.
+Read [the decision memo](reports/06_memo.md) first.
 
-## Number sources
+<details><summary>Number sources</summary>
 
-Numbers in this section and their metrics:
+Each number above and the metric it comes from, checked by `python -m coffee export --steps trace`.
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 52.3% | `q1_reach_dunkin_primary_set_pop_600` | pct1 | modeled | `r20261225T021324Z` |
-| 22.4% | `q1_reach_starbucks_primary_set_pop_600` | pct1 | modeled | `r20261225T021324Z` |
-| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261225T021324Z` |
-| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261225T021324Z` |
-| 15 | `d73_d27_best_2020_dunkin` | int | modeled | `r20261225T021522Z` |
-| 24 | `d73_d27_best_2020_starbucks` | int | modeled | `r20261225T021522Z` |
-| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261225T021522Z` |
-| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261225T021522Z` |
-| 1 | `strategy_robust_pairs_dunkin` | int | modeled | `r20261225T021522Z` |
-| 0 | `strategy_robust_pairs_starbucks` | int | modeled | `r20261225T021522Z` |
-| 7 | `d73_blocks_admin` | int | observed | `r20261225T021522Z` |
-| 23 | `job_blocks_flagged` | int | observed | `r20261225T021522Z` |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261225T021522Z` |
-| 153 | `out_licensed_total` | int | observed | `r20261225T021522Z` |
-| 106 | `out_evidence_only_total` | int | observed | `r20261225T021522Z` |
-| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261225T021522Z` |
-| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261225T021522Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T021522Z` |
-| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T021522Z` |
-| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T021522Z` |
-| 53.3% | `margin_match` | pct1 | modeled | `r20261225T021522Z` |
-| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T021522Z` |
+| 52% | `q1_reach_dunkin_primary_set_pop_600` | pct0 | modeled | `r20261225T021324Z` |
+| 22% | `q1_reach_starbucks_primary_set_pop_600` | pct0 | modeled | `r20261225T021324Z` |
+| 29% | `sig_detour_dunkin_primary_set_pop_120` | pct0 | modeled | `r20261225T021324Z` |
+| 4% | `sig_detour_starbucks_primary_set_pop_120` | pct0 | modeled | `r20261225T021324Z` |
+| 15 | `d73_d27_best_2020_dunkin` | int | modeled | `r20261225T041628Z` |
+| 24 | `d73_d27_best_2020_starbucks` | int | modeled | `r20261225T041628Z` |
+| 7 | `d73_blocks_admin` | int | observed | `r20261225T041628Z` |
+| 23 | `job_blocks_flagged` | int | observed | `r20261225T041628Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261225T041628Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261225T041628Z` |
+| 106 | `out_evidence_only_total` | int | observed | `r20261225T041628Z` |
+
+</details>
 
 <!-- case-study:end -->
 
 ## Status
 
-| Phase | State |
-| --- | --- |
-| 1. Setup and source proof | Passed, tag `phase-1` (23 Dec 2026) |
-| 2. Store inventory, matching model and store history | Passed, tag `phase-2` (24 Dec 2026); gate report [`reports/02_gate_report.md`](reports/02_gate_report.md) |
-| 3. Walking network pilot | Passed, tag `phase-3` (24 Dec 2026); gate report [`reports/03_gate_report.md`](reports/03_gate_report.md) |
-| 4. Boston baseline, population and foot-traffic models | Passed, tag `phase-4` (24 Dec 2026); gate report [`reports/04_gate_report.md`](reports/04_gate_report.md) |
-| 5. Expansion, ML scoring, projections and field validation | Passed, tag `phase-5` (24 Dec 2026); gate report [`reports/05_gate_report.md`](reports/05_gate_report.md), decision [`reports/05_decision.md`](reports/05_decision.md). No corridor met the robustness bar for either brand (D66); field counts and price checks were dropped, the site review is a desk check |
-| 6. Dashboard, memo and portfolio package | Passed, tag `phase-6` (24 Dec 2026); gate report [`reports/06_gate_report.md`](reports/06_gate_report.md). The Tableau workbook and the video were not made (D68); the v1 review replaced them (D71) |
-| Tableau dashboard (D75) | The plan's Tableau story is built: [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx), six chapters over the ten views, screenshots in [`tableau/screens/`](tableau/screens/) |
-| v1 review (D69–D74) | Post hoc per-strategy robustness and the job-block test (D69), keep-rule margins (D70), a static web dashboard and captioned video (D71, since replaced by the Tableau workbook, D75), the publishable copy (D72), job-block floor-area plausibility as the main job reading (D73), authorship and vendor-neutral wording (D74); errata in the Phase 2, 4, 5 and 6 gate reports |
+Complete. Each phase's checks (commands, row counts, tests, exceptions, lineage) are in
+`reports/0N_gate_report.md`.
 
 ## What is here
 
 | Read | For |
 | --- | --- |
-| [`reports/06_memo.md`](reports/06_memo.md) | the one-page decision memo |
-| [`reports/05_decision.md`](reports/05_decision.md) | the full per-brand decision, challenges and stop conditions |
-| [`docs/technical_appendix.md`](docs/technical_appendix.md) | data model, routing assumptions, ML validation, a corrected mistake, sensitivity, limitations |
-| [`docs/data_dictionary.md`](docs/data_dictionary.md), [`public_data/`](public_data/) | the aggregated public extracts and their columns; credits in `public_data/ATTRIBUTION.md` |
-| [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx) | the Tableau dashboard; its spec is [`tableau/dashboard_spec.md`](tableau/dashboard_spec.md) |
+| [`reports/06_memo.md`](reports/06_memo.md) | the decision memo |
+| [`reports/05_decision.md`](reports/05_decision.md) | each brand's decision in full, and what would change it |
+| [`docs/technical_appendix.md`](docs/technical_appendix.md) | data model, routing assumptions, model checks, a corrected mistake, sensitivity, limitations |
+| [`docs/data_dictionary.md`](docs/data_dictionary.md), [`public_data/`](public_data/) | the public extracts and their columns; credits in `public_data/ATTRIBUTION.md` |
 | [`models/`](models/) | model cards (matching, population, foot traffic, survival, suitability) |
-| `reports/0N_gate_report.md` | each phase's gate: commands, row counts, tests, exceptions, lineage |
+| [`reports/`](reports/) | working records: gate reports, step reports and run logs ([index](reports/README.md)) |
+| [`docs/plan.md`](docs/plan.md) | the plan and every decision, numbered D01 onward |
 
-**Dashboard (D75):** the Tableau workbook is written from `public_data/` by
-`python -m coffee export --steps tableau` in the format Tableau Desktop writes, then opened in Tableau to
-check every view. The public repository is a scrubbed copy of this one (D72, D74).
+The workbook is generated in Python from `public_data/` (`python -m coffee export --steps tableau`) and
+checked in Tableau Desktop.
 
 ## How the calls were made (methodology disclosure)
 
 - **Author:** Advait Kulkarni is the sole author of this project.
-- **Early store-matching labels (decision D18):** the labels of Phase 2 reviews 4 to 6, including the
-  frozen matching test set, were AI-drafted and confirmed by the author.
-- **Every later review, label and call (decision D51)** was made by an automated, AI-assisted process
-  and was **not human-reviewed**. Each one is marked **"decided by the automated process, not
-  human-reviewed"** in the files and reports that record it. Accuracy figures based on these labels are
-  **agreement with automated labels**, not accuracy against human ground truth. Where the labeler and
-  the rule's author are the same automated process, the reports say so.
-- Work that needs a person in Boston (field counts, in-store price checks, site visits) is replaced
-  by desk evidence where that is honest, labeled **"desk check"**, or dropped under its stop rule
-  and reported. Nothing is invented.
+- **Early store-matching labels** (the matching test set, training labels and uncertain-pair labels)
+  were AI-drafted and confirmed by the author.
+- **Every later review, label and call** was made by an automated, AI-assisted process and was **not
+  human-reviewed**. Each one is marked **"decided by the automated process, not human-reviewed"** in the
+  files and reports that record it. Accuracy figures based on these labels are **agreement with
+  automated labels**, not accuracy against human ground truth. Where the labeler and the rule's author
+  are the same automated process, the reports say so.
+- **No fieldwork was done.** Field counts, in-store price checks and site visits were replaced by public
+  records where those could answer the question, labeled **"desk check"**, or dropped and reported.
+  Nothing is invented.
 
 ## Honesty rules (short form)
 
-Observed, modeled and projected numbers carry those labels everywhere; projections are ranges;
-unknowns are bounds, never zeros; franchisee names are masked (`[franchisee]`, D42); no bulk
-copies of store locators, ratings or menus.
+- Every number is labeled observed, modeled or projected.
+- Projections are ranges, never single numbers.
+- Unknowns are bounds, never zeros.
+- Franchisee names are masked as `[franchisee]`.
+- No bulk copies of store locators, ratings or menus.
 
 ## Setup (Windows)
 

@@ -1,0 +1,100 @@
+{
+  "run_id": "r20261225T041616Z",
+  "cards": 12,
+  "Dunkin": {
+    "shortlisted": 0,
+    "pick": "K-0500828000",
+    "closest_not_robust": [
+      "Braves Field Way #1",
+      "Harry Agganis Way #1",
+      "Commonwealth Avenue Frontage Road Eastbound #4"
+    ],
+    "jobs_concentration": {
+      "base_pick": "K-0500828000",
+      "base_score": 1.7020151888356359,
+      "set_aside": [
+        {
+          "block_origin": "O-250250203011008",
+          "jobs": 26982.0,
+          "share_city_jobs": 0.04126053992555915,
+          "neighborhood": "West End",
+          "pick_without": "K-2100407000",
+          "score_without": 1.7622738099032995,
+          "pick_changes": true
+        },
+        {
+          "block_origin": "O-250250008071004",
+          "jobs": 17908.0,
+          "share_city_jobs": 0.027384691608735943,
+          "neighborhood": "Allston",
+          "pick_without": "K-0500828000",
+          "score_without": 1.7282983513592631,
+          "pick_changes": false
+        },
+        {
+          "block_origin": "O-250250810015012",
+          "jobs": 17004.0,
+          "share_city_jobs": 0.02600230601490652,
+          "neighborhood": "Longwood",
+          "pick_without": "K-2100407000",
+          "score_without": 1.738857653214686,
+          "pick_changes": true
+        }
+      ],
+      "top_sales_site": {
+        "site": "K-0800990000",
+        "jobs_10min": 16415.0,
+        "largest_block": "O-250250801001023",
+        "largest_block_share": 0.5047212915016753
+      }
+    }
+  },
+  "Starbucks": {
+    "shortlisted": 0,
+    "pick": "K-0801948000",
+    "closest_not_robust": [
+      "Northampton Street #2",
+      "Washington Street #2",
+      "Ball Street #1"
+    ],
+    "jobs_concentration": {
+      "base_pick": "K-0801948000",
+      "base_score": 2.347443429341072,
+      "set_aside": [
+        {
+          "block_origin": "O-250250203011008",
+          "jobs": 26982.0,
+          "share_city_jobs": 0.04126053992555915,
+          "neighborhood": "West End",
+          "pick_without": "K-0801948000",
+          "score_without": 2.4061200552783384,
+          "pick_changes": false
+        },
+        {
+          "block_origin": "O-250250008071004",
+          "jobs": 17908.0,
+          "share_city_jobs": 0.027384691608735943,
+          "neighborhood": "Allston",
+          "pick_without": "K-0801948000",
+          "score_without": 2.3858316146241685,
+          "pick_changes": false
+        },
+        {
+          "block_origin": "O-250250810015012",
+          "jobs": 17004.0,
+          "share_city_jobs": 0.02600230601490652,
+          "neighborhood": "Longwood",
+          "pick_without": "K-0801948000",
+          "score_without": 2.3838420364941872,
+          "pick_changes": false
+        }
+      ],
+      "top_sales_site": {
+        "site": "K-0800990000",
+        "jobs_10min": 16415.0,
+        "largest_block": "O-250250801001023",
+        "largest_block_share": 0.5047212915016753
+      }
+    }
+  }
+}

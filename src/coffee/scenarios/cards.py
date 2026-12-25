@@ -10,21 +10,21 @@ def survival_card(res: dict, run_id: str) -> None:
     mg = res.get("margin", {})
     status = ("random survival forest kept" if res.get("keep_rsf") else
               "Cox kept (the random survival forest did not beat it)" if res.get("keep_cox") else
-              "Cox tied with Kaplan-Meier (D70): its scores are context only" if res.get("status_cox") == "tied" else
-              "dropped: descriptive Kaplan-Meier curves only (D26)")  # fmt: skip
+              "Cox tied with Kaplan-Meier: its scores are context only" if res.get("status_cox") == "tied" else
+              "dropped: descriptive Kaplan-Meier curves only")  # fmt: skip
     L = [
-        "# Model card: survival (store success), Phase 5B",
+        "# Model card: store survival",
         "",
-        f"Run `{run_id}`. Status: **{status}**. Decided by the automated process, not human-reviewed (D51). "
+        f"Run `{run_id}`. Status: **{status}**. Decided by the automated process, not human-reviewed. "
         "Outputs are **modeled** survival probabilities, not predictions of any real store's fate.",
         "",
-        f"Data: {res['lives']} store lives (joined reading, D34, D39) with a point; {res['observed_openings']} "
+        f"Data: {res['lives']} store histories with a location (licenses reissued at the same address joined); {res['observed_openings']} "
         f"with an observed opening (2008 or later) enter the models; {res['events']} real closures among them.",
         "",
-        "Features as of the opening year (D20): jobs within 10 minutes from that year's LODES; other "
+        "Features as of the opening year: jobs within 10 minutes from that year's LODES; other "
         "coffee-first and same-category stores open within 400 m on the opening date. **Static** "
         "(no history): betweenness and intersection density at the nearest edge, distance to the "
-        "nearest rapid-transit entrance and to downtown. No 2025 model output is a feature (D20).",
+        "nearest rapid-transit entrance and to downtown. No 2025 model output is a feature.",
         "",
     ]
     if sc:
@@ -35,9 +35,9 @@ def survival_card(res: dict, run_id: str) -> None:
                 f"{v['mean_s5_predicted']:.3f} | {v['km_s5_observed']:.3f} |"
                 for k, v in sc.items()],  # fmt: skip
               "",
-              "Keep rules (D26): Cox needs a C-index of at least 0.60 and must beat Kaplan-Meier by "
+              "Keep rules: Cox needs a C-index of at least 0.60 and must beat Kaplan-Meier by "
               "category; the random survival forest must beat Cox. Each must also win in at least 80% of "
-              "4,000 paired bootstrap resamples of the stores (D70): Cox beats Kaplan-Meier in "
+              "4,000 paired bootstrap resamples of the stores: Cox beats Kaplan-Meier in "
               f"{mg.get('cox_vs_km', {}).get('higher', float('nan')):.1%} ({res.get('status_cox')}); the forest "
               f"beats Cox in {mg.get('rsf_vs_cox', {}).get('higher', float('nan')):.1%} ({res.get('status_rsf')}). "
               f"Proportional-hazards test, smallest p-value: {res.get('ph_test_min_p')}.",
@@ -55,18 +55,18 @@ def survival_card(res: dict, run_id: str) -> None:
 
 def suitability_card(res: dict, run_id: str) -> None:
     L = [
-        "# Model card: suitability (where to open), Phase 5C",
+        "# Model card: site suitability (where to open)",
         "",
-        f"Run `{run_id}`. Decided by the automated process, not human-reviewed (D51). Positive-unlabeled learning "
+        f"Run `{run_id}`. Decided by the automated process, not human-reviewed. Positive-unlabeled learning "
         "(Elkan-Noto) with LightGBM, one model per brand; the score is a **modeled** percentile among "
         "candidates, not a probability that a store would succeed.",
         "",
         "Features (environment only): jobs and 2020 residents within a 10-minute walk, distance to "
         "rapid transit and downtown, other coffee-first stores within 400 m, commercial parcel. "
-        "Excluded: same-brand distance and density (D08); predicted foot traffic (D32). Income and "
+        "Excluded: same-brand distance and density, and predicted foot traffic. Income and "
         "renter context are not loaded.",
         "",
-        "## Temporal holdout (cutoff 1 Jan 2016, features as of 2016, D25)",
+        "## Temporal holdout (cutoff 1 Jan 2016, features as of 2016)",
         "",
         "| Brand | Train positives | Test openings | Unlabeled | AUC model | AUC baseline (jobs + residents) "
         "| Precision in top 10% | Beats baseline in resamples | Status |",
@@ -78,7 +78,7 @@ def suitability_card(res: dict, run_id: str) -> None:
             for b, v in res.items()
         ],  # fmt: skip
         "",
-        "Keep rule (D26, D70): temporal AUC at least 0.60 and above the baseline, and above it in at "
+        "Keep rule: temporal AUC at least 0.60 and above the baseline, and above it in at "
         "least 80% of 4,000 paired bootstrap resamples (test openings and unlabeled points resampled "
         "separately). A model that meets the point rule but not the margin is **tied**: its score is "
         "shown as context only and decides nothing. With few test openings the AUC is noisy. "
@@ -290,108 +290,121 @@ def _people(v) -> str:
     return "n/a" if v is None else f"{v:,.0f}"
 
 
-def decision_report(out: dict, mart, run_id: str) -> None:
+def decision_report(out: dict, mart, run_id: str, labels: dict | None = None) -> None:
+    """[D79] Plain words: sites by name ("Warren Avenue #1, site 2 of 2"), no decision or source codes."""
+    import re
+
     from coffee import ROOT
 
-    L = ["# Phase 5J: the decision, per brand", "",
-         f"Run `{run_id}`. **Every call here is decided by the automated process, not human-reviewed (D51).** Walk times, "
-         "gains, scores and model outputs are **modeled**; sales are **projected** from stated assumptions "
-         "(Starbucks in USD a year against a derived benchmark; Dunkin' as an index, D38); store counts are "
-         "**observed**. No site was visited: the field review is a desk check (D63).", "",
-         f"Population model kept: {'yes' if out['population_model_kept'] else 'no'} (it decides whether corridors "
-         "robust only under modeled current residents can be eligible, D31). Model status under the D70 margin: "
-         + "; ".join(f"{b} survival {v['survival']}, suitability {v['suitability']}"
+    labels = labels or {}
+
+    def lab(cid) -> str:
+        return labels.get(cid, cid)
+
+    kept = out["population_model_kept"]
+    L = ["# Decision, by brand", "",
+         f"Run `{run_id}`. **Every call here is decided by the automated process, not human-reviewed.** Walk times, "
+         "scores and model outputs are **modeled**. Sales are **projected**: Starbucks in dollars a year against an "
+         "average store derived from its annual report, Dunkin' as an index. Store counts are **observed**. No site was "
+         "visited: the site review is a desk check.", "",
+         ("The population model was kept, so current residents (modeled) count alongside the 2020 census when deciding "
+          "which corridors are eligible." if kept else "The population model was not kept, so only 2020 census counts "
+          "decide which corridors are eligible.") + " Model status: "
+         + ". ".join(f"{'Dunkin' + chr(39) if b == 'Dunkin' else b} survival {v['survival']}, suitability {v['suitability']}"
                      + (" (context only)" if "tied" in (v["survival"], v["suitability"]) else "")
                      for b, v in out.get("model_status", {}).items())
          + ".", ""]  # fmt: skip
     for b in ("Dunkin", "Starbucks"):
         o = out[b]
         L += [f"## {b}' " if b == "Dunkin" else f"## {b}", ""]
-        L += ["### Shortlisted corridors (D27, D31)", ""]
+        L += ["### Shortlisted corridors", ""]
         if o["shortlisted"]:
             L += ["| Corridor | Best site | Street | Type | Top-3 runs (2020) | Top-3 runs (modeled current) | Label |",
                   "| --- | --- | --- | --- | ---: | ---: | --- |",
-                  *[f"| {x['corridor_id']} | {x['candidate_id']} | {x['street']} | {x.get('corridor_type') or 'n/a'} | "
+                  *[f"| {x['corridor_id']} | {lab(x['candidate_id'])} | {x['street']} | {x.get('corridor_type') or 'n/a'} | "
                     f"{x['runs_2020']} of 90 | {x['runs_modeled']} of 90 | "
                     f"{'baseline-sensitive' if 'baseline-sensitive' in x['role'] else 'robust'} |"
                     for x in o["shortlisted"]], ""]  # fmt: skip
         else:
             L += [
-                "No corridor is robust under both resident baselines, so none is shortlisted.",
+                "No corridor makes the top three in 63 of 90 runs under both resident counts, so none is shortlisted.",
                 "",
             ]
         if o["fewer_than_three"]:
-            L += [f"Only {o['shortlist_count']} corridor(s) qualify, so {o['shortlist_count']} are recommended "
-                  "(the plan's limit: fewer corridors qualify → recommend fewer). The bar is not lowered after "
-                  "seeing the result (D66).", ""]  # fmt: skip
+            n = o["shortlist_count"]
+            L += [("No corridor qualifies, so none is recommended." if n == 0 else
+                   f"Only {n} corridor{'' if n == 1 else 's'} qualif{'ies' if n == 1 else 'y'}, so only {n} "
+                   f"{'is' if n == 1 else 'are'} recommended.") + " The bar was not lowered after seeing the result.", ""]  # fmt: skip
         if o["closest_not_robust"]:
-            L += ["Closest to the robust bar, **not robust** (shown for scouting context only; none is recommended):", "",
-                  "| Corridor | Best site | Street | Type | Top-3 runs (2020) | Top-3 runs (modeled current) |",
+            L += ["The closest corridors, **not consistent enough to recommend** (context only):", "",
+                  "| Corridor | Best site | Street | Type | Top-3 runs (2020) | Top-3 runs (current residents, modeled) |",
                   "| --- | --- | --- | --- | ---: | ---: |",
-                  *[f"| {x['corridor_id']} | {x['candidate_id']} | {x['street']} | {x.get('corridor_type') or 'n/a'} | "
+                  *[f"| {x['corridor_id']} | {lab(x['candidate_id'])} | {x['street']} | {x.get('corridor_type') or 'n/a'} | "
                     f"{x['runs_2020']} of 90 | {x['runs_modeled']} of 90 |" for x in o["closest_not_robust"]], ""]  # fmt: skip
-        L += ["Leader under each residents/jobs weighting (10 minutes, 80 m/min, primary set, 2020 residents; "
-              "modeled): a brand that fixes its strategy first can read its site here.", "",
-              "| α (residents share) | Top site | Score | Top-3 corridors |", "| ---: | --- | ---: | --- |",
-              *[f"| {x['alpha']:.2f} | {x['top_site']} | {x['top_score']:.2f} | {x['top3_corridors']} |"
+        L += ["The leader under each weighting of residents against jobs (10 minutes, 80 m/min, street stores, 2020 "
+              "residents, modeled). A brand that chooses its strategy first can read its site here.", "",
+              "| Residents' share of the weight | Top site | Score | Top-3 corridors |", "| ---: | --- | ---: | --- |",
+              *[f"| {x['alpha']:.2f} | {lab(x['top_site'])} | {x['top_score']:.2f} | {x['top3_corridors']} |"
                 for x in o["leaders_by_weight"]], ""]  # fmt: skip
         jc = o["jobs_concentration"]
-        L += ["Jobs-concentration diagnostic (LODES places an employer's jobs at its reported block; observed "
-              "data are not changed). Each of the three largest job blocks set aside in turn:", "",
-              "| Block origin | Neighborhood | Jobs | Share of city jobs | Base pick without it | Pick changes |",
+        L += ["Job concentration check. Census job data (LODES) sometimes place an employer's jobs at one address, so "
+              "each of the three largest job blocks is left out in turn (the data themselves are not changed):", "",
+              "| Block | Neighborhood | Jobs | Share of city jobs | Pick without it | Pick changes |",
               "| --- | --- | ---: | ---: | --- | --- |",
               *[f"| {x['block_origin']} | {x['neighborhood']} | {x['jobs']:,.0f} | {x['share_city_jobs']:.1%} | "
-                f"{x['pick_without']} | {_yn(x['pick_changes'])} |" for x in jc["set_aside"]], ""]  # fmt: skip
+                f"{lab(x['pick_without'])} | {_yn(x['pick_changes'])} |" for x in jc["set_aside"]], ""]  # fmt: skip
         if jc.get("top_sales_site"):
             ts = jc["top_sales_site"]
-            L += [f"The top projected-sales site {ts['site']} has {ts['jobs_10min']:,.0f} jobs within 10 minutes; "
+            L += [f"The top projected-sales site, {lab(ts['site'])}, has {ts['jobs_10min']:,.0f} jobs within 10 minutes; "
                   f"{ts['largest_block_share']:.0%} of them sit in one block ({ts['largest_block']}), so its "
-                  "projection rests on where LODES placed one employer's jobs.", ""]  # fmt: skip
+                  "projection rests on where the census job data placed one employer's jobs.", ""]  # fmt: skip
         cards = mart[(mart["brand"] == b) & mart["role"].str.startswith("shortlist")]
         for x in cards.itertuples():
-            L += [f"**{x.corridor_id}, site {x.candidate_id}:** +{_people(x.new_residents_10min_modeled)} residents "
+            L += [f"**{lab(x.candidate_id)}:** +{_people(x.new_residents_10min_modeled)} residents "
                   f"(2020) and +{_people(x.new_jobs_10min_modeled)} jobs newly within 10 minutes (modeled); "
                   f"{_people(x.neither_residents_modeled)} of those residents are near neither chain and "
                   f"{_people(x.rival_only_residents_modeled)} near only the rival. 5-year survival "
                   f"{_fmt3(x.survival_5y_modeled)} (modeled); suitability percentile {_fmt3(x.suitability_pct_modeled)} "
-                  f"(modeled); net new sales P10/P50/P90 {_money(x.net_sales_p10_projected, b)} / "
+                  f"(modeled); net new sales low/middle/high {_money(x.net_sales_p10_projected, b)} / "
                   f"{_money(x.net_sales_p50_projected, b)} / {_money(x.net_sales_p90_projected, b)} (projected).", ""]  # fmt: skip
         r = o["reserve"]
         L += ["### Reserve", "",
-              (f"{r['corridor_id']} (site {r['candidate_id']}; top three in {r['runs_2020']} and {r['runs_modeled']} "
+              (f"{lab(r['candidate_id'])} (top three in {r['runs_2020']} and {r['runs_modeled']} "
                f"of 90 runs). Promote if {r['promote_if']}." if r else "No reserve corridor qualifies."), ""]  # fmt: skip
         j = o["rejection"]
         L += ["### Rejection", "",
-              (f"{j['candidate_id']}: attractive as the crow flies ({_people(j['straight_people'])} residents and "
+              (f"{lab(j['candidate_id'])}: attractive as the crow flies ({_people(j['straight_people'])} residents and "
                f"jobs within 800 m) but fails a check: {j['check_failed']} ({_people(j['walk_people'])} within a "
                "10-minute walk, modeled)." if j else "No candidate failed a check."), ""]  # fmt: skip
         L += ["### Baseline-sensitive corridors", ""]
-        L += ([f"- {x['corridor_id']}: top three in {x['runs_2020']} (2020) and {x['runs_modeled']} (modeled "
-               f"current) of 90 runs; {x['role']}." for x in o["baseline_sensitive"]] or ["None."]) + [
-            "", "A housing change counts as confirmed when completed Article 80 housing approved since 2018 lies in "
-            "the corridor's new reach (desk check from BPDA records, D65; see 05_growth.md).", ""]  # fmt: skip
+        L += ([f"- {x['corridor_id']}: top three in {x['runs_2020']} (2020) and {x['runs_modeled']} (current "
+               f"residents, modeled) of 90 runs; {x['role']}." for x in o["baseline_sensitive"]] or ["None."]) + [
+            "", "A housing change counts as confirmed when completed housing from the city's large-project development "
+            "pipeline, approved since 2018, lies in the corridor's new reach (a desk check of city records; see "
+            "05_growth.md).", ""]  # fmt: skip
         bs = o["best_single"] or {}
         pa = o["best_pair_access"] or {}
         ps = o["best_pair_sales"]
         pb = o["pair_baselines"] or {}
         u, d = pa.get("unconstrained", {}), pa.get("distinct_corridors", {})
-        L += ["### Best single site and best pair (base setting: 10 minutes, 80 m/min, alpha 0.5, primary set, 2020)", "",
-              f"- Best single: {bs.get('site')} on {bs.get('corridor')} (score {bs.get('score', float('nan')):.3f}, modeled).",
-              f"- Best pair, access objective: {', '.join(u.get('pair', []))} (score {u.get('score', float('nan')):.3f}); "
-              f"with distinct corridors: {', '.join(d.get('pair', []))} ({d.get('score', float('nan')):.3f}).",
-              f"- Against the naive top two {pb.get('naive_top_two', float('nan')):.3f}, greedy {pb.get('greedy', float('nan')):.3f}, "
-              f"random pairs mean {pb.get('random_mean', float('nan')):.3f} (P90 {pb.get('random_p90', float('nan')):.3f}). "
+        L += ["### Best single site and best pair (10 minutes, 80 m/min, residents and jobs weighted equally, street "
+              "stores, 2020 residents)", "",
+              f"- Best single: {lab(bs.get('site'))} on {bs.get('corridor')} (score {bs.get('score', float('nan')):.3f}, modeled).",
+              f"- Best pair, access objective: {', '.join(lab(c) for c in u.get('pair', []))} (score {u.get('score', float('nan')):.3f}); "
+              f"with distinct corridors: {', '.join(lab(c) for c in d.get('pair', []))} ({d.get('score', float('nan')):.3f}).",
+              f"- Against the two top single sites {pb.get('naive_top_two', float('nan')):.3f}, greedy {pb.get('greedy', float('nan')):.3f}, "
+              f"random pairs mean {pb.get('random_mean', float('nan')):.3f} (90th percentile {pb.get('random_p90', float('nan')):.3f}). "
               + _h4(u.get("score"), pb.get("naive_top_two")),
-              (f"- Best pair, projected-net-sales objective: {', '.join(ps['pair'])} (P50 {_money(ps['net_p50'], b)}, "
+              (f"- Best pair, projected-net-sales objective: {', '.join(lab(c) for c in ps['pair'])} (middle projection {_money(ps['net_p50'], b)}, "
                f"projected; {ps['note']}). The objectives "
                f"{'agree' if set(ps['pair']) == set(u.get('pair', [])) else 'disagree'} on the pair."
                if ps else "- Best pair, projected-net-sales objective: not available."),
-              "- Plausibility: the sales projection gives every resident and worker the same chance of choosing "
-              "either brand and sets no store capacity limit (D76), and LODES places some employers' jobs in one block "
+              "- Plausibility: the sales projection assumes both brands are equally liked and stores have no size "
+              "limit, and the census job data place some employers' jobs in one block "
               "(diagnostic above). The top projected sites therefore run above the average existing store. These figures "
               "compare sites with one another; they are not revenue forecasts.", ""]  # fmt: skip
         e = o["earlier_opening"]
-        L += ["### Earlier opening against a new store (D28; desk-check hours)", ""]
+        L += ["### Opening earlier against a new store (store hours from a desk check)", ""]
         if e["earlier_outlet"]:
             L += [f"Earlier opening reaches {_people(e['earlier_people'])} people ({_people(e['earlier_person_minutes'])} "
                   f"person-minutes, best outlet {e['earlier_outlet']}); the new store reaches "
@@ -406,10 +419,10 @@ def decision_report(out: dict, mart, run_id: str) -> None:
             zq = "zoning question" in str(x["field_zoning"])
             ms = out.get("model_status", {}).get(b, {})
             sst = ms.get("suitability", "kept")
-            L += ["### Challenge: why the base-setting pick might be wrong", "",
-                  f"- Site {o['pick']} ({x['street']}, {x['corridor_id']}): top site in only {o['pick_top_in_runs']} of "
+            L += ["### Challenge: why the pick with all jobs counted might be wrong", "",
+                  f"- {lab(o['pick'])} ({x['street']}): top site in only {o['pick_top_in_runs']} of "
                   f"180 runs; {len(o['reversal'])} single setting changes each move the top site (below).",
-                  f"- Zoning (S13, desk check): {x['field_zoning']}"
+                  f"- Zoning (city zoning map, desk check): {x['field_zoning']}"
                   + (" → **hold** until the use is confirmed as allowed." if zq else "."),
                   f"- Suitability percentile {_fmt3(x['suitability_pct_modeled'])} (modeled, model {sst}"
                   + (", context only" if sst == "tied" else "")
@@ -420,7 +433,7 @@ def decision_report(out: dict, mart, run_id: str) -> None:
                   f"- Decision change from the desk review: {'hold (zoning question)' if zq else 'none'}; both "
                   "rankings are kept.", ""]  # fmt: skip
         L += ["### Reversal (the one assumption that flips the pick)", "",
-              f"Base-setting pick {o['pick']}: top site in {o['pick_top_in_runs']} of 180 runs; worst regret "
+              f"The pick with all jobs counted, {lab(o['pick'])}: top site in {o['pick_top_in_runs']} of 180 runs; worst regret "
               f"{o['regret_worst']:.3f} (score points).", "",
               *[f"- {x}" for x in o["reversal"]], ""]  # fmt: skip
         L += [
@@ -428,7 +441,7 @@ def decision_report(out: dict, mart, run_id: str) -> None:
             "",
             "- Public entrance and usable frontage: frontage point and snap from the parcel (see 05_field.md).",
             "- Crossings: major-road crossings within 100 m counted from the graph.",
-            "- Posted hours: OSM opening_hours tags (desk check), not the brands' locators (D52).",
+            "- Posted hours: OpenStreetMap opening_hours tags (desk check), not the brands' store locators.",
             "- Missed cafés: competitor layer within 400 m; a visit could find unlisted ones.",
             "- Storefront availability signs: not observable at a desk; this stays unverified.",
             "",
@@ -438,7 +451,7 @@ def decision_report(out: dict, mart, run_id: str) -> None:
               "it, or its robust label fails after corrections.", "",
               "| Corridor | Site | Role | Frontage inaccessible | Route invalid | Missed store covers it | Robust label fails | Drop |",
               "| --- | --- | --- | --- | --- | --- | --- | --- |",
-              *[f"| {x['corridor_id']} | {x['candidate_id']} | {x['role']} | {_yn(x['frontage_inaccessible'])} | {_yn(x['route_invalid'])} | "
+              *[f"| {x['corridor_id']} | {lab(x['candidate_id'])} | {x['role']} | {_yn(x['frontage_inaccessible'])} | {_yn(x['route_invalid'])} | "
                 f"{_yn(x['missed_store_covers_it'])} | {_yn(x['robust_label_fails'])} | {_yn(x['drop'])} |"
                 for x in o["stop_condition"]], "",
               "\"Missed store covers it\" uses the uncertain-inventory check: the new reach left if every plausible "
@@ -448,20 +461,20 @@ def decision_report(out: dict, mart, run_id: str) -> None:
         def _pairs(xs):
             return ", ".join(f"{c} ({STRATEGY_NAMES.get(a, a)}, alpha {a:g})" for a, c in xs) or "none"
 
-        L += ["## Main reading (D73) and post hoc readings (D69)", "",
-              "**Main reading (D73):** only the flagged job blocks whose non-residential floor area makes the density "
-              "implausible (\"likely administrative geocoding\") are set aside; all blocks, and all flagged blocks set "
-              "aside, are sensitivity readings. The per-strategy rerun is labeled **post hoc** and fills no shortlist "
-              "slot. Full tables in `05_strategy.md`.", "",
-              "| Brand | Main pick (D73) | All-blocks pick's rank under D73 | Robust within one weighting: all blocks | "
-              "Main (D73) | All flagged set aside | All-blocks pick's rank, all flagged set aside |",
+        L += ["## Default job data, and checks within one weighting", "",
+              "**Default job data:** only the flagged job blocks whose non-residential floor space makes the density "
+              "implausible (likely payroll addresses) are left out. All jobs counted, and every flagged block left out, "
+              "are shown as checks. The rerun within one weighting was added after the main analysis and fills no "
+              "shortlist slot. Full tables in `05_strategy.md`.", "",
+              "| Brand | Default pick | Rank of the all-jobs pick, default data | Consistent within one weighting: all jobs | "
+              "Default data | Every flagged block left out | Rank of the all-jobs pick, every flagged block left out |",
               "| --- | --- | ---: | --- | --- | --- | ---: |",
-              *[f"| {b} | {s[b]['main_pick']} ({s[b]['main_pick_corridor']}) | {s[b]['pick_rank_d73']} | "
+              *[f"| {b} | {lab(s[b]['main_pick'])} | {s[b]['pick_rank_d73']} | "
                 f"{_pairs(s[b]['robust_all'])} | {_pairs(s[b]['robust_d73'])} | {_pairs(s[b]['robust_set_aside'])} | "
                 f"{s[b]['pick_rank_set_aside']} |" for b in ("Dunkin", "Starbucks")],
               "", f"Flagged job blocks: {s['flagged_blocks']} ({s['flagged_jobs']:,.0f} jobs, observed).", ""]  # fmt: skip
     h = out["h3"]
-    L += ["## H3: wrong side of the tracks", "",
+    L += ["## Wrong side of the tracks (hypothesis H3)", "",
           f"Candidates within 400 m (straight line) of a rapid-transit entrance: {h['near_station']} "
           f"({h['no_route']} with no stored walk to it). Walking to that same entrance (modeled, 80 m/min) is at least "
           f"twice the straight line and 400 m longer for {h['fail_detour']}; promising sites (top 50 of a brand) among "
@@ -470,10 +483,12 @@ def decision_report(out: dict, mart, run_id: str) -> None:
           "| --- | --- | --- | ---: | ---: | ---: | --- |",
           *[f"| {x['candidate_id']} | {x['street']} | {x['entrance_id']} | {x['straight_m']:,.0f} | {x['walk_m']:,.0f} | "
             f"{x['extra_m']:,.0f} | {_yn(x['promising'])} |" for x in h["largest_gaps"]], ""]  # fmt: skip
+    L = [re.sub(r"\bK-\d{6,}\b", lambda m: lab(m.group(0)), line) for line in L]  # [D79] any ID left in a list or note
     L += [
-        "## Evidence cards",
+        "## Site summaries",
         "",
-        f"`mart_candidate_card` holds {len(mart)} cards; every field names its metric (columns starting `m_`).",
+        f"The warehouse table `mart_candidate_card` holds {len(mart)} site summaries, and every field names its metric "
+        "(columns starting `m_`).",
         "",
     ]
     (ROOT / "reports" / "05_decision.md").write_text("\n".join(L), encoding="utf-8", newline="\n")

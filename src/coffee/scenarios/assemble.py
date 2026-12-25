@@ -389,9 +389,10 @@ def run(con, run_id: str) -> dict:
     con.register("_m", mart)
     con.execute("CREATE OR REPLACE TABLE mart_candidate_card AS SELECT * FROM _m")
     con.unregister("_m")
+    from coffee.export.extracts import site_labels
     from coffee.scenarios.cards import decision_report
 
-    decision_report(out, mart, run_id)
+    decision_report(out, mart, run_id, site_labels(con).to_dict())  # [D79] sites by name
     return {"cards": int(len(mart)), **{b: {"shortlisted": out[b]["shortlist_count"], "pick": out[b]["pick"],
                                             "closest_not_robust": [x["corridor_id"] for x in out[b]["closest_not_robust"]],
                                             "jobs_concentration": out[b]["jobs_concentration"]}

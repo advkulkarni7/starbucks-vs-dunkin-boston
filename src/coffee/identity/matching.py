@@ -457,18 +457,18 @@ def _comparison_lines(s: dict) -> list[str]:
             "scores a higher F1 than the rule, which meets the keep rule, so it is **kept**; the "
             "result is **statistically indistinguishable from the rule** (in 4,000 paired "
             f"resamples the model is higher {s['paired']['higher']:.0%}, tied "
-            f"{s['paired']['tied']:.0%}, lower {s['paired']['lower']:.0%}). Under D46 it only "
-            "orders the uncertain band."
+            f"{s['paired']['tied']:.0%}, lower {s['paired']['lower']:.0%}). It only "
+            "orders the uncertain pairs."
             if s["keep"]
-            else "**does not beat** the rule on F1, so under D17 it is **dropped and reported as "
+            else "**does not beat** the rule on F1, so it is **dropped and reported as "
             "dropped**; the rule orders the review queue."
         ),
         "",
-        f"Sensitivity: if T39 and T47 (the two far-apart test matches, which D47 reads as unsure: "
+        f"Sensitivity: if T39 and T47 (the two far-apart test matches, which the corrected far-apart rule reads as unsure: "
         f"different parcels) were left out, {z['pairs']} pairs: rule F1 {_f(z['rule']['f1'])}, "
         "Splink "
         f"F1 {_f(z['splink']['f1'])}, logistic F1 {_f(z['logistic']['f1'])}. The test labels are "
-        "unchanged: they are yours, and changing them after scoring would bias the comparison.",
+        "unchanged: they were confirmed by the author, and changing them after scoring would bias the comparison.",
     ]
 
 
@@ -492,44 +492,44 @@ def _d45_lines(s: dict) -> list[str]:
 
 def write_card(s: dict, run_id: str) -> None:
     lines = [
-        "# Model card: store matching (Phase 2 task 5)",
+        "# Model card: store matching",
         "",
         f"Last updated by run `{run_id}`. Status: "
         + (
             "**kept under the keep rule, statistically indistinguishable from the rule**"
             if s["keep"]
-            else "**dropped (D17)**: the rule baseline orders the queue"
+            else "**dropped**: the rule baseline orders the queue"
         )
         + ".",
         "",
         "## Purpose",
         "",
         "Rank candidate record pairs (license rows, Overture and OSM places) by how likely they "
-        "are the same physical outlet. The model orders review and, under D45, auto-accepts only "
+        "are the same physical outlet. The model orders review and auto-accepts only "
         "high-confidence links that also agree on house number and street. It never merges "
-        "records by itself; outlet decisions stay with the user [D05, D18, D45].",
+        "records by itself: a distance-and-address rule decides links, and uncertain pairs are labeled as "
+        "described below.",
         "",
         "## Data",
         "",
-        "S01 licenses (snapshot 24 Dec 2026), Overture places release 2026-12-16.0, OpenStreetMap "
-        "Massachusetts extract of 23 Dec 2026, FY26 parcels (S12) for the far-apart rule. "
+        "Boston food licenses (snapshot 24 Dec 2026), Overture places release 2026-12-16.0, OpenStreetMap "
+        "Massachusetts extract of 23 Dec 2026, FY26 parcels for the far-apart rule. "
         "Candidate pairs: same brand within 300 m, or on the same street when one side has no "
         "coordinates.",
         "",
         "## Labels and their provenance",
         "",
         f"- Test set (review 4): 60 pairs frozen before any label; {s['labels']['test']}. **These "
-        "labels were drafted by AI and confirmed by the user**, entered via chat on 24 Dec 2026. "
-        "Test metrics measure agreement with AI-drafted, user-confirmed labels, not independent "
-        "hand labels.",
-        f"- Training (review 5, batches 1-2): {s['labels']['train']}. Drafted by the automated process and "
-        "confirmed by the user; every change from the draft is noted on its line.",
+        "labels were AI-drafted and confirmed by the author**, so test metrics measure agreement with "
+        "those labels, not independent hand labels.",
+        f"- Training (review 5, batches 1-2): {s['labels']['train']}. AI-drafted and "
+        "confirmed by the author; every change from the draft is noted on its line.",
         "- Unsure labels are counted but enter no metric.",
         "- Logan rule (all reviews): match only when both records name the same gate or counter; "
         "non_match when they name different gates or terminals; unsure otherwise. License points "
         "at Logan are shared terminal points, so distance proves nothing there; Logan pairs are "
         "left out of training, model scoring and auto-accept (review 7 decides).",
-        "- Far-apart rule, corrected (D47): a point on no parcel takes the nearest parcel "
+        "- Far-apart rule, corrected: a point on no parcel takes the nearest parcel "
         "within 30 m; a second counter is signaled only by two or more same-brand licenses on "
         "the parcel. Same brand on the same parcel with no such signal: match, even far apart or "
         "with different house numbers; with the signal, or on different parcels: unsure. "
@@ -542,7 +542,7 @@ def write_card(s: dict, run_id: str) -> None:
         *_history_lines(s),
         "",
         *label_change_lines(),
-        "## D45 auto-accept threshold (chosen on the test set, precision at least 0.95)",
+        "## Auto-accept threshold (chosen on the test set, precision at least 0.95)",
         "",
         *_d45_lines(s),
         "",
@@ -557,7 +557,7 @@ def write_card(s: dict, run_id: str) -> None:
         "",
         "## Intended and prohibited uses",
         "",
-        "Intended: ordering review and auto-accepting only clear links (D45). Prohibited: claims "
+        "Intended: ordering review and auto-accepting only clear links. Prohibited: claims "
         "about sales, customer counts, market share or a chain’s intent.",
     ]
     path = ROOT / "models" / "matching" / "model_card.md"
@@ -593,7 +593,7 @@ def refresh_card_label_changes(card: Path | None = None, path: Path = LABEL_CHAN
     """Put the label-change section into the current card without rerunning the evaluation."""
     card = card or ROOT / "models" / "matching" / "model_card.md"
     text = card.read_text(encoding="utf-8")
-    nxt = "## D45 auto-accept threshold"
+    nxt = "## Auto-accept threshold"
     for head in (CHANGES_HEAD, *OLD_HEADS):
         if head in text:
             text = text[: text.index(head)] + text[text.index(nxt) :]
@@ -617,7 +617,7 @@ def write_labeled_report(s: dict, run_id: str, report_dir: Path) -> None:
         "",
         *_history_lines(s),
         "",
-        "## D45 auto-accept threshold",
+        "## Auto-accept threshold",
         "",
         *_d45_lines(s),
     ]
@@ -671,7 +671,7 @@ def record_evaluation(run_id: str, s: dict, field: Path) -> list[dict]:
     notes = " ".join(
         (r.get("notes") or "") for p in field.glob("review5_batch*.csv") for r in training._read(p)
     )
-    rule = "D47 (corrected far-apart rule)" if "D47" in notes else "review 5 parcel rule"
+    rule = "corrected far-apart rule" if "D47" in notes else "review 5 parcel rule"
     c = s["comparison"]
     hist.append(
         {
@@ -719,7 +719,7 @@ def _history_lines(s: dict) -> list[str]:
     if len(hist) > 1:
         lines += [
             "",
-            "The second evaluation followed a correction to the labeling rule (D47): "
+            "The second evaluation followed a correction to the labeling rule: "
             "batch 2 was relabeled and the model retrained once; the frozen test labels "
             "did not change. The first result stays above for comparison.",
         ]

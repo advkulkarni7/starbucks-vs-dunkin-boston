@@ -1,0 +1,24 @@
+{
+  "run_id": "r20261225T041628Z",
+  "workbook": "tableau\\boston_coffee_run.twbx",
+  "sheets": 18,
+  "dashboards": 6,
+  "story_points": 6,
+  "data_files": [
+    "access_by_neighborhood.csv",
+    "candidates.csv",
+    "coverage_curves.csv",
+    "decision_corridors.csv",
+    "equal_footprint.csv",
+    "growth_corridors.csv",
+    "job_blocks.csv",
+    "model_status.csv",
+    "outlet_waterfall.csv",
+    "pair_partners.csv",
+    "robust_readings.csv",
+    "sales_set_aside.csv",
+    "signature_detour.csv",
+    "strategy_robust.csv",
+    "survival_curves.csv"
+  ]
+}

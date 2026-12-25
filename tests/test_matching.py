@@ -69,11 +69,11 @@ def test_label_changes_reach_the_card_without_a_retrain(tmp_path):
         "to": "unsure", "rule": "D48", "why": "Far apart on a campus parcel.",
         "no_retrain": "Ordering is done."}]), encoding="utf-8")  # fmt: skip
     card = tmp_path / "card.md"
-    card.write_text("# Card\n\n## Evaluation\n\ntext\n\n## D45 auto-accept threshold\n\nx\n")
+    card.write_text("# Card\n\n## Evaluation\n\ntext\n\n## Auto-accept threshold\n\nx\n")
     matching.refresh_card_label_changes(card, changes)
     matching.refresh_card_label_changes(card, changes)  # idempotent
     text = card.read_text(encoding="utf-8")
     assert text.count(matching.CHANGES_HEAD) == 1
     assert "**Not retrained.** Ordering is done." in text
-    assert text.index(matching.CHANGES_HEAD) < text.index("## D45 auto-accept threshold")
+    assert text.index(matching.CHANGES_HEAD) < text.index("## Auto-accept threshold")
     assert matching.label_change_lines(tmp_path / "missing.json") == []

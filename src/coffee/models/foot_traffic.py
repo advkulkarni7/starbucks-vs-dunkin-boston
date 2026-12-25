@@ -251,8 +251,8 @@ def run(con, run_id: str) -> dict:
         res["shap_top"] = _shap(final, EX)
         out = pd.DataFrame({"edge_id": edges["edge_id"], **pred, "label": "modeled"})
         res["method"] = (
-            "LightGBM with monotone density features for P50; P10 and P90 from its "
-            "leave-town-out residuals (modeled pedestrians per hour, weekday 7-9 a.m.)"
+            "LightGBM with monotone density features for the middle estimate; the low and high (10th and 90th "
+            "percentile) estimates from its leave-town-out residuals (modeled pedestrians per hour, weekday 7-9 a.m.)"
         )
     else:
         out = _index_frame(edges, EX)
@@ -319,22 +319,22 @@ def _index(con, src, res, run_id):
 def write_card(res: dict, run_id: str) -> None:
     cv = res.get("cv", {})
     L = [
-        "# Model card: foot traffic, Phase 4C",
+        "# Model card: foot traffic",
         "",
-        f"Run `{run_id}`. Status: **{'kept (D70 margin met)' if res.get('keep') else (res.get('status', 'dropped') + ' (D17, D35, D70); the activity index labeled index is in place')}**. "
-        "Every modeling call is decided by the automated process, not human-reviewed (D51). Outputs are **modeled** "
+        f"Run `{run_id}`. Status: **{'kept (beats its baseline in at least 80% of resamples)' if res.get('keep') else (res.get('status', 'dropped') + '; the activity index labeled index is in place')}**. "
+        "Every modeling call is decided by the automated process, not human-reviewed. Outputs are **modeled** "
         "(or an **index** when the model is dropped).",
         "",
         "## Labels",
         "",
         f"MPO weekday pedestrian (P) counts, 7-9 a.m., every movement summed, pedestrians per hour; "
-        f"2020-2021 excluded, count year a feature (D24). {res['locations']} locations in "
+        f"2020-2021 excluded, count year a feature. {res['locations']} locations in "
         f"{res['towns']} towns ({res['boston_locations']} in Boston), {res['sessions']} sessions "
-        "(regional route, D35).",
+        "(regional counts, because Boston alone has too few count locations).",
         "",
         "## Features (statewide coverage, straight-line buffers)",
         "",
-        ", ".join(FEATURES) + ". Station entries are 2025 gated entries, a feature only (D23); "
+        ", ".join(FEATURES) + ". Station entries are 2025 gated entries, a feature only; "
         "they post-date most count years. No Boston-only layer is used.",
         "",
     ]
@@ -347,7 +347,7 @@ def write_card(res: dict, run_id: str) -> None:
             f"| LightGBM, monotone density features | {cv['model']['spearman']:.3f} | {cv['model']['rmse_log']:.3f} |",
             f"| Baseline: log-linear direct demand (five features) | {cv['baseline']['spearman']:.3f} | {cv['baseline']['rmse_log']:.3f} |",
             "",
-            f"Keep rule (D70): beat the baseline on Spearman, in at least 80% of 4,000 paired bootstrap "
+            f"Keep rule: beat the baseline on Spearman, in at least 80% of 4,000 paired bootstrap "
             f"resamples of the {res['locations']} locations: it beats it in "
             f"{res['margin']['higher']:.1%} → **{res['status']}**.",
             "",
@@ -357,8 +357,7 @@ def write_card(res: dict, run_id: str) -> None:
             L += [f"Final test on the {bt['n']} Boston locations (trained on the other towns): model "
                   f"Spearman {bt['model']['spearman']:.3f} (RMSE {bt['model']['rmse_log']:.3f}); "
                   f"baseline {bt['baseline']['spearman']:.3f} ({bt['baseline']['rmse_log']:.3f}). "
-                  "The 18 field sessions of the plan are Phase 5 work; under D51 they are replaced "
-                  "by desk evidence where honest or dropped.", ""]  # fmt: skip
+                  "The 18 planned field count sessions were not done (dropped under their stop rule).", ""]  # fmt: skip
     L += [
         "## Prediction",
         "",

@@ -59,16 +59,16 @@ def robustness(con) -> str:
         ax.scatter(r["runs_2020"], y2, marker=marker, s=60, color=color, edgecolor=SURFACE, linewidth=2,
                    zorder=3, label="2020 residents")  # fmt: skip
         ax.scatter(r["runs_modeled"], ym, marker=marker, s=60, facecolor=SURFACE, edgecolor=color, linewidth=2,
-                   zorder=3, label="modeled current residents")  # fmt: skip
+                   zorder=3, label="current residents (modeled)")  # fmt: skip
         ax.axvline(63, color=TEXT, linestyle=(0, (4, 3)), linewidth=1)
-        ax.text(63.8, len(r) - 0.6, "robust bar:\n63 of 90 runs", color=TEXT, fontsize=8, va="top")
+        ax.text(63.8, len(r) - 0.6, "needed:\n63 of 90 runs", color=TEXT, fontsize=8, va="top")
         ax.set_yticks(list(y), [c.replace("Commonwealth Avenue Frontage Road Eastbound", "Comm. Ave Frontage Rd EB")
                                 for c in r["corridor_id"]], color=TEXT, fontsize=8.5)  # fmt: skip
         ax.set_xlim(0, 92)
-        ax.set_xlabel("runs (of 90) in which the corridor is top three", color=MUTED, fontsize=8.5)
-        _style(ax, name, "no corridor reaches the bar")
+        ax.set_xlabel("runs (of 90) in the top three", color=MUTED, fontsize=8.5)
+        _style(ax, name, "no corridor reaches 63")
         ax.legend(loc="lower right", fontsize=7.5, frameon=False, labelcolor=TEXT)
-    fig.suptitle("Corridors closest to the robust bar (modeled walk times, 90 runs per resident baseline)",
+    fig.suptitle("Top-three finishes in 90 runs for the leading corridors, all jobs counted (modeled walk times)",
                  x=0.01, ha="left", color=MUTED, fontsize=9)  # fmt: skip
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     path = FIG / "06_robustness.png"
@@ -103,7 +103,7 @@ def coverage(con) -> str:
     )
     ax.set_ylabel("% of 2020 residents", color=MUTED, fontsize=8.5)
     _style(
-        ax, "Who has the shorter walk?", "modeled walk times; 2020 residents observed; primary set"
+        ax, "More than twice as many residents live near a Dunkin'", "modeled walk times, observed 2020 residents, street stores"
     )
     fig.tight_layout()
     path = FIG / "06_coverage.png"
@@ -116,8 +116,8 @@ def earlier_vs_new(vals: dict) -> str:
     fig, (ax,) = _fig(6.4, 3.2)
     rows = []
     for b in ("Dunkin", "Starbucks"):
-        rows += [(b, "best outlet opens an hour earlier", vals[f"early_people_{b.lower()}"]["value"], False),
-                 (b, "best new site, same hour", vals[f"early_new_store_people_{b.lower()}"]["value"], True)]  # fmt: skip
+        rows += [(b, "best existing store opens an hour earlier", vals[f"early_people_{b.lower()}"]["value"], False),
+                 (b, "best new site (all jobs counted), same hour", vals[f"early_new_store_people_{b.lower()}"]["value"], True)]  # fmt: skip
     for i, (b, lab, v, hatch) in enumerate(rows[::-1]):
         color, _, name = BRAND[b]
         ax.barh(i, v, height=0.6, color=SURFACE if hatch else color, edgecolor=color, linewidth=1.5,
@@ -132,8 +132,8 @@ def earlier_vs_new(vals: dict) -> str:
         color=MUTED,
         fontsize=8.5,
     )
-    _style(ax, "An hour earlier beats a new store over the same hour",
-           "posted hours from OSM tags (desk check); unknown hours count as open")  # fmt: skip
+    _style(ax, "An hour earlier against a new site, over the same hour",
+           "store hours from OpenStreetMap tags (desk check), unknown hours count as open")  # fmt: skip
     fig.tight_layout()
     path = FIG / "06_earlier_vs_new.png"
     fig.savefig(path, dpi=160, facecolor=SURFACE, bbox_inches="tight")
@@ -145,6 +145,9 @@ def sales_ranges(con) -> str:
     s = con.execute(
         """SELECT s.*, c.street FROM proj_sales s JOIN cand_point c USING (candidate_id)"""
     ).df()
+    from coffee.export.extracts import site_labels
+
+    s["site"] = s["candidate_id"].map(site_labels(con)).fillna(s["street"])  # [D79] plain names, no site IDs
     fig, axes = _fig(11, 3.8, 2)
     for ax, b in zip(axes, ("Starbucks", "Dunkin"), strict=True):
         color, marker, name = BRAND[b]
@@ -164,18 +167,18 @@ def sales_ranges(con) -> str:
         )
         ax.set_yticks(
             list(y),
-            [f"{st} ({c})" for st, c in zip(t["street"], t["candidate_id"], strict=True)],
+            list(t["site"]),
             color=TEXT,
             fontsize=7.5,
         )
         unit = (
-            "projected net new, $M a year (P10–P50–P90)"
+            "projected net new, $M a year (low, middle, high)"
             if b == "Starbucks"
-            else "projected net new, index (average store = 100)"
+            else "projected net new, index, average store = 100 (low, middle, high)"
         )
         ax.set_xlabel(unit, color=MUTED, fontsize=8.5)
         _style(ax, f"{name}: top projected sites")
-    fig.suptitle("Projected, not predicted: a Huff scenario under stated ranges (10,000 draws)", x=0.01, ha="left",
+    fig.suptitle("Projected net new sales, all jobs counted. Low, middle and high are the 10th, 50th and 90th percentiles of 10,000 simulations.", x=0.01, ha="left",
                  color=MUTED, fontsize=9)  # fmt: skip
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     path = FIG / "06_sales_ranges.png"

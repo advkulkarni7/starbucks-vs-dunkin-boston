@@ -1,0 +1,72 @@
+{
+  "run_id": "r20261225T043229Z",
+  "names_checked": 8,
+  "tree": {
+    "files_scanned": 646,
+    "name_hits": {},
+    "email_hits": {},
+    "secret_hits": {},
+    "forbidden_tracked": [],
+    "vendor_mentions": {
+      ".gitignore": 1,
+      "the local working notes": 11,
+      "config/overrides/outlet_calls.csv": 22,
+      "docs/plan.md": 44,
+      "field/review11_blind_audit.csv": 40,
+      "field/review5_batch1.csv": 45,
+      "field/review5_batch2.csv": 57,
+      "field/review6_uncertain_band.csv": 196,
+      "field/review7_logan_pairs.csv": 108,
+      "field/review9_competitor_audit.csv": 40,
+      "field/review9_competitor_audit_round2.csv": 40,
+      "field/review_routes.csv": 17,
+      "field/short_locator_checklist.csv": 12,
+      "reports/runs/r20261224T220259Z_export_scrub.json": 1,
+      "reports/runs/r20261224T220846Z_export_scrub.json": 1,
+      "reports/runs/r20261224T223158Z_export_scrub.json": 1,
+      "reports/runs/r20261224T224250Z_export_scrub.json": 1,
+      "reports/runs/r20261224T225110Z_export_scrub.json": 1,
+      "reports/runs/r20261224T233954Z_export_scrub.json": 1,
+      "reports/runs/r20261224T234027Z_export_scrub.json": 1,
+      "reports/runs/r20261225T011957Z_export_scrub.json": 1,
+      "reports/runs/r20261225T012854Z_export_scrub.json": 1,
+      "reports/runs/r20261225T014118Z_export_scrub.json": 1,
+      "reports/runs/r20261225T014715Z_export_scrub.json": 1,
+      "reports/runs/r20261225T021522Z_export_scrub.json": 1,
+      "reports/runs/r20261225T021853Z_export_scrub.json": 1,
+      "reports/runs/r20261225T041818Z_export_scrub.json": 1
+    }
+  },
+  "public_data": {
+    "files": 25,
+    "name_hits": {},
+    "email_or_phone_hits": {},
+    "owner_like_columns": {},
+    "vendor_mentions": {},
+    "attribution_missing": []
+  },
+  "history": {
+    "commits": 81,
+    "commits_with_names": 6,
+    "commits_with_secret_pattern": 4,
+    "commits_with_email": 6,
+    "commits_with_vendor_mention": 54,
+    "commit_messages_with_names": 0,
+    "commit_messages_with_email": 0,
+    "commit_messages_with_coauthor_trailer": 0,
+    "commit_messages_with_generator_line": 0,
+    "commit_messages_with_vendor_mention": 28,
+    "distinct_author_emails": 2,
+    "identity_emails_not_noreply": 1,
+    "distinct_identities": 2,
+    "identities_not_the_author": null
+  },
+  "rewrite_plan": {
+    "replacements": 10,
+    "file": "data/interim/scrub/replace_text.txt",
+    "run": false
+  },
+  "public_data_pass": true,
+  "tree_pass": true,
+  "history_pass": false
+}

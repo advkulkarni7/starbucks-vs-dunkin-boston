@@ -3,7 +3,7 @@
     "run_id": "r20261224T065645Z",
     "date": "2026-12-24",
     "test_pairs": 40,
-    "labeling_rule": "review 5 parcel rule (later corrected by D47)",
+    "labeling_rule": "review 5 parcel rule (later corrected)",
     "train_labels": 57,
     "f1": {
       "rule": 0.952,
@@ -18,7 +18,7 @@
     "run_id": "r20261224T070918Z",
     "date": "2026-12-24",
     "test_pairs": 40,
-    "labeling_rule": "D47 (corrected far-apart rule)",
+    "labeling_rule": "corrected far-apart rule",
     "train_labels": 69,
     "f1": {
       "rule": 0.952,

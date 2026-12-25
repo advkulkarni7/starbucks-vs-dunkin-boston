@@ -26,7 +26,7 @@ def test_structure(tree):
     sheets = tree.findall("./worksheets/worksheet")
     boards = tree.findall("./dashboards/dashboard")
     stories = [d for d in boards if d.get("type") == "storyboard"]
-    assert len(sheets) == 17
+    assert len(sheets) == 18
     assert len(boards) - len(stories) == 6 and len(stories) == 1
     points = stories[0].findall(".//story-point")
     assert [p.get("captured-sheet") for p in points] == ["1 Decide", "2 Compare", "3 Commute", "4 Predict", "5 Expand", "6 Verify"]

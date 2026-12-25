@@ -34,3 +34,6 @@ desktop.ini
 
 # Tableau autosave and recovery files (D75)
 tableau/~*.twbr
+
+# [D79] resume bullets and other private notes stay out of the public repository
+private/

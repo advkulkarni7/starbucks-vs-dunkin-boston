@@ -104,17 +104,21 @@ def scan_tree(names: list[str], repo=None) -> dict:
 
 
 def scan_public(names: list[str], root=None) -> dict:
-    """`public_data/` and the dashboard in `site/` (D71): what a reader of the release sees."""
+    """`public_data/` and the Tableau workbook's XML (D75, D79): what a reader of the release sees."""
     root = root or ROOT
     from coffee.export.wording import mentions
 
     out = {"files": 0, "name_hits": {}, "email_or_phone_hits": {}, "owner_like_columns": {}, "vendor_mentions": {}}
-    files = sorted((root / "public_data").glob("*")) + sorted(x for x in (root / "site").rglob("*") if x.is_file())
-    for p in files:
-        if not p.is_file() or p.name == ".gitkeep" or p.suffix.lower() in BINARY:
-            continue
+    import zipfile
+
+    texts = [(p, p.read_text(encoding="utf-8", errors="replace")) for p in sorted((root / "public_data").glob("*"))
+             if p.is_file() and p.name != ".gitkeep" and p.suffix.lower() not in BINARY]  # fmt: skip
+    for wb in sorted((root / "tableau").glob("*.twbx")):
+        with zipfile.ZipFile(wb) as z:
+            texts += [(wb.parent / f"{wb.name}:{n}", z.read(n).decode("utf-8", errors="replace"))
+                      for n in z.namelist() if n.endswith(".twb")]  # fmt: skip
+    for p, t in texts:
         out["files"] += 1
-        t = p.read_text(encoding="utf-8", errors="replace")
         lo = t.lower()
         h = [_tag(n) for n in names if n in lo]
         if h:

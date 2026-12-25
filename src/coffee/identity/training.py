@@ -348,9 +348,9 @@ def patch_card(res: dict, card: Path | None = None) -> None:
     m = res["margin"]
     tied = ", context only" if res["status"] == "tied" else ""
     status = (
-        f"Status: **{res['status']}{tied}** under the D70 margin (the model beats the rule in "
-        f"{m['higher']:.1%} of 4,000 paired resamples; 80% needed). Under D46 the rule decides "
-        "links; the model orders nothing."
+        f"Status: **{res['status']}{tied}**: the model beats the rule in {m['higher']:.1%} of 4,000 "
+        "paired resamples, and the keep rule needs 80%. A distance-and-address rule decides links, and "
+        "the model orders nothing."
     )
     lines = t.split("\n")
     for i, line in enumerate(lines):
@@ -360,17 +360,17 @@ def patch_card(res: dict, card: Path | None = None) -> None:
             break
     t = "\n".join(lines)
     body = (
-        f"Decided by the automated process, not human-reviewed (D51). On the {res['pairs']} sure, non-Logan test "
+        f"Decided by the automated process, not human-reviewed. On the {res['pairs']} sure, non-Logan test "
         f"pairs the logistic model's F1 is {res['f1_model']:.3f} against the rule's "
         f"{res['f1_rule']:.3f}: one test pair apart. In 4,000 paired bootstrap resamples of those "
         f"pairs it is higher in {m['higher']:.1%}, tied in {m['tied']:.1%} and lower in "
-        f"{m['lower']:.1%}. D70 keeps a model only at 80% or more, so the model is "
+        f"{m['lower']:.1%}. The keep rule needs 80% or more, so the model is "
         f"**{res['status']}**: it is reported and used only as context. Accuracy figures are "
-        "agreement with labels drafted by AI and confirmed by the user (the test set) or decided "
-        "by the automated process (D51). No outlet decision changes: under D46 the rule decides links, and "
+        "agreement with labels that were AI-drafted and confirmed by the author (the test set) or decided "
+        "by the automated process. No outlet decision changes: the rule decides links, and "
         "review 6 was decided line by line."
     )
-    block = "\n".join([CARD_D70[0], "## Keep rule with a margin (D70)", "", body, CARD_D70[1]])
+    block = "\n".join([CARD_D70[0], "## Keep rule with a margin", "", body, CARD_D70[1]])
     if CARD_D70[0] in t:
         s, e = t.index(CARD_D70[0]), t.index(CARD_D70[1]) + len(CARD_D70[1])
         t = t[:s] + block + t[e:]

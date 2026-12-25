@@ -34,9 +34,11 @@ DUNKIN, STARBUCKS, BOTH, NEITHER, UNKNOWN = "#d9731f", "#0b6236", "#7048c8", "#9
 INK, MUTED, FAINT, DARK = "#191919", "#666666", "#c8c8c8", "#3a3a3a"
 STATUS = {"kept": DARK, "tied": "#b8860b", "dropped": FAINT}
 
-FOOTER = (f"By {AUTHOR}. Independent case study; neither chain commissioned it. Counts observed; walk times and gains "
-          f"modeled; sales projected as P10 to P90 ranges. {DISCLOSURE} Data: public_data/ (credits in ATTRIBUTION.md; "
-          "OpenStreetMap data under the ODbL).")
+FOOTER = (f"By {AUTHOR}, an independent case study that neither chain commissioned. Counts are observed, walk times "
+          f"modeled and sales projected as ranges. {DISCLOSURE} Data: public_data/, credits in ATTRIBUTION.md "
+          "(OpenStreetMap data under the ODbL).")
+# [D79] Low, middle and high, defined once where they first appear
+RANGE_NOTE = "Low, middle and high are the 10th, 50th and 90th percentiles of 10,000 simulations."
 
 
 # ---------------------------------------------------------------- XML
@@ -116,21 +118,24 @@ class Param:
                   X("members", kids=[X("member", {"value": f'"{v}"'}) for v in self.values])])  # fmt: skip
 
 
-READINGS = {  # data value -> plain label (D77); the first is the main reading (D73)
-    "likely administrative set aside": "Main: payroll-address job blocks set aside",
-    "all blocks": "Every job block counted",
-    "flagged blocks set aside": "Every flagged job block set aside",
-    "likely administrative set aside (6 per 1,000 sq ft)": "Stricter: payroll-address test at 6 jobs per 1,000 sq ft",
+READINGS = {  # data value -> plain label (D77, D79); the first is the default (D73)
+    "likely administrative set aside": "Default: likely payroll addresses left out",
+    "all blocks": "All jobs counted",
+    "flagged blocks set aside": "Every flagged block left out",
+    "likely administrative set aside (6 per 1,000 sq ft)": "Stricter payroll test (6 jobs per 1,000 sq ft)",
 }
 MAIN_LABEL = READINGS["likely administrative set aside"]
-# [D77] plain words in public views: label values and source names instead of codes
+# [D77, D79] plain words in public views: label values and source names instead of codes
 PLAIN_LABEL = {
-    "modeled (post hoc, per strategy, D69)": "modeled (post hoc check within one weighting)",
-    "observed (flag: D69 rule; plausibility: D73 rule)": "observed (flagged when one block holds most of a site's jobs; "
-                                                        "plausibility from floor area)",
-    "modeled walk times; weights observed (pop_now modeled)": "modeled walk times; counts observed (current residents modeled)",
+    "modeled (post hoc, per strategy, D69)": "modeled (check within one weighting)",
+    "observed (flag: D69 rule; plausibility: D73 rule)": "observed (flagged when one block holds most of a site's nearby jobs, "
+                                                        "plausibility from floor space)",
+    "modeled walk times; weights observed (pop_now modeled)": "modeled walk times, observed counts (current residents modeled)",
     "modeled (agreement with automated labels where labeled)": "modeled (agreement with automated labels where labeled)",
 }  # fmt: skip
+TESTS = {"F1, frozen test pairs": "F1 on the matching test pairs", "MAE per block (lower is better)": "Error per block (lower is better)",
+         "leave-town-out Spearman": "Rank correlation, towns held out", "C-index": "C-index (ranking of closures)",
+         "temporal AUC": "AUC on later openings", "refits with ARI at least 0.6": "Refits that keep the same groups"}  # fmt: skip
 SOURCE_NAMES = {"N01": "Boston food inspections", "N03": "Boston property assessments", "N06": "Starbucks 10-K",
                 "S01": "Boston food licenses", "S02": "Overture places", "S05": "MassGIS address points",
                 "S09": "Boston neighborhoods", "S10": "2020 census", "S11": "OpenStreetMap", "S12": "Boston parcels",
@@ -141,16 +146,17 @@ SOURCE_NAMES = {"N01": "Boston food inspections", "N03": "Boston property assess
 def plain_sources(text: str) -> str:
     return re.sub(r"\b([NS]\d{2})\b", lambda m: SOURCE_NAMES.get(m.group(1), "another source"), str(text))
 P_BRAND = Param("P Brand", "Brand", ["Dunkin'", "Starbucks"])
-P_WHO = Param("P Who", "Counting", ["2020 residents", "Modeled current residents", "Jobs"])
-P_VENUE = Param("P Venue", "Venue set", ["Street entrances only", "Street plus counters in public hosts"])
+P_WHO = Param("P Who", "Count", ["2020 residents", "Current residents (modeled)", "Jobs"])
+P_VENUE = Param("P Venue", "Stores", ["Street stores only", "Street stores plus counters in other businesses"])
 P_MIN = Param("P Minutes", "Minutes", ["5", "10", "15"], "10")
-P_JOBS = Param("P Jobs", "Job reading", list(READINGS.values()))
+P_JOBS = Param("P Jobs", "Job data", list(READINGS.values()))
 PARAMS = {p.key: p for p in (P_BRAND, P_WHO, P_VENUE, P_MIN, P_JOBS)}
 
 BRAND = 'IF LOWER([brand]) = "dunkin" THEN "Dunkin\'" ELSE "Starbucks" END'
-WHO = ('CASE [weight] WHEN "pop" THEN "2020 residents" WHEN "pop_now" THEN "Modeled current residents" '
+WHO = ('CASE [weight] WHEN "pop" THEN "2020 residents" WHEN "pop_now" THEN "Current residents (modeled)" '
        'WHEN "jobs" THEN "Jobs" END')  # fmt: skip
-VENUE = 'IF [venue_set] = "primary_set" THEN "Street entrances only" ELSE "Street plus counters in public hosts" END'
+VENUE = ('IF [venue_set] = "primary_set" THEN "Street stores only" '
+         'ELSE "Street stores plus counters in other businesses" END')  # fmt: skip
 READING = "CASE [jobs] " + " ".join(f'WHEN "{k}" THEN "{v}"' for k, v in READINGS.items()) + " END"
 
 
@@ -208,7 +214,9 @@ class Source:
         self.name = "federated." + uid("ds:" + file)
         self.conn = "textscan." + uid("tx:" + file)
         self.obj = f"{file}_{hashlib.sha256(file.encode()).hexdigest()[:32].upper()}"
-        self.captions, self.fmt, self.dims, self.geo = captions or {}, fmt or {}, set(dims), geo or {}
+        self.captions, self.fmt, self.dims, self.geo = dict(captions or {}), fmt or {}, set(dims), geo or {}
+        if "metric_id" in self.types:  # [D79] tooltips name the field in words
+            self.captions.setdefault("metric_id", "Metric ID")
         self.calcs: dict[str, Calc] = {}
         self.palettes: list[tuple[str, str, dict]] = []  # (attr, field, {value: to})
 
@@ -489,13 +497,14 @@ class Sheet:
 # ---------------------------------------------------------------- dashboards
 @dataclass
 class Z:
-    kind: str  # vert | horz | sheet | text | param | blank
+    kind: str  # vert | horz | sheet | text | param | legend | blank
     size: int | None = None  # px along the parent's direction; None shares what is left
     kids: tuple = ()
     name: str | None = None
     text: X | None = None
     param: Param | None = None
     margin: int = 4
+    field: str | None = None  # legend: the color field of sheet `name`
 
 
 def place(z: Z, x: float, y: float, w: float, h: float, ids: list[int], fixed: int | None) -> X:
@@ -526,11 +535,18 @@ def place(z: Z, x: float, y: float, w: float, h: float, ids: list[int], fixed: i
         return X("zone", a | {"type-v2": "text"}, [z.text, style])
     if z.kind == "param":
         return X("zone", a | {"mode": "compact", "param": z.param.ref, "type-v2": "paramctrl"}, [style])
+    if z.kind == "legend":  # [D79] a color legend, as Tableau's sample workbooks write it
+        return X("zone", a | {"friendly-name": "Color Legend", "leg-item-layout": "horz", "name": z.name,
+                              "pane-specification-id": "0", "param": z.field, "show-title": "false", "type-v2": "color"}, [style])  # fmt: skip
     return X("zone", a | {"type-v2": "empty"})
 
 
 def text(*parts, size=None, margin=4) -> Z:
     return Z("text", size=size, text=runs(*parts), margin=margin)
+
+
+def legend(sheet: str, field, size=None) -> Z:
+    return Z("legend", size=size, name=sheet, field=str(field))
 
 
 def headline(title: str, sub: str) -> list[Z]:
@@ -612,11 +628,11 @@ def money(v: float) -> str:
 
 
 def pick_vs_sales() -> str:
-    """[D77] Why a pick is not the best-selling site, in numbers read from the cards."""
+    """[D77, D79] Why a pick is not the best-selling site; the sales figures themselves are in the tables.
+    The walk limits are the sales model's own: a new site wins people within 15 minutes, rivals compete up to 20."""
     d = pd.read_csv(DATA / "decision_corridors.csv")
-    out = ["Picks rank people who would newly have the brand within a 10-minute walk. Projected sales count every "
-           "purchase a new site could win, from rivals too, among people within a 15-minute walk of it (rivals compete "
-           "for people up to 20 minutes away), with workers buying more often than residents."]
+    out = ["Picks are ranked by people newly within a 10-minute walk, not by sales. Sales count purchases by people "
+           "within 15 minutes of a new site, who can also choose rival stores up to 20 minutes away."]
     for brand, shown in (("Dunkin", "Dunkin'"), ("Starbucks", "Starbucks")):
         b = d[d["brand"] == brand]
         main = b[b["main_reading"].astype(str) == "True"]
@@ -624,21 +640,70 @@ def pick_vs_sales() -> str:
         if not len(main) or not len(best):
             continue
         m, s = main.iloc[0], best.iloc[0]
-        fmt = money if brand == "Starbucks" else (lambda v: f"{v:.0f}")
-        part = f"{shown}: {m['site_label']} projects {fmt(m['net_sales_p50_d73'])}"
         if pd.notna(m.get("cannibalized_share_d73")) and m["cannibalized_share_d73"] >= 0.05:
-            part += f" ({m['cannibalized_share_d73']:.0%} of it drawn from existing {shown} stores)"
-        part += f"; the best-selling site, {s['site_label']}, projects {fmt(s['net_sales_p50_d73'])}"
-        if s["new_jobs_10min_d73"] > m["new_jobs_10min_d73"]:
-            part += f", with {s['new_jobs_10min_d73']:,.0f} new jobs within 10 minutes against {m['new_jobs_10min_d73']:,.0f}"
-        out.append(part + ".")
+            out.append(f"{m['cannibalized_share_d73']:.0%} of the {shown} pick's projected sales come from existing "
+                       f"{shown} stores.")
+        sj, mj = s["new_jobs_10min_d73"], m["new_jobs_10min_d73"]
+        if sj > mj:  # census job data count every job, not only office jobs
+            more = "far more" if sj >= 2 * mj else "more"
+            out.append(f"The top {shown} seller, {s['site_label']}, has {more} jobs nearby than the pick (about "
+                       f"{round(sj, -3):,.0f} against {max(round(mj, -3), 1000):,.0f}).")
     return " ".join(out)
 
 
 def sales_caveat() -> str:
-    return ("These sales figures compare sites with one another; they are not revenue forecasts. The model gives every "
-            "resident and worker the same chance of choosing either brand and sets no limit on what one store can sell, so "
-            "it credits sites where the brand has no store and coffee shops are few with a large share of local purchases.")
+    return ("These sales figures compare sites with one another; they are not revenue forecasts. The model assumes both "
+            "brands are equally liked and stores have no size limit, so it overrates sites where the brand has no store "
+            "and coffee shops are few.")
+
+
+def _share(file: str, brand: str, **where) -> float:
+    df = pd.read_csv(DATA / file)
+    for k, v in where.items():
+        df = df[df[k] == v]
+    return float(df.loc[df["brand"].str.lower() == brand, "share"].iloc[0])
+
+
+def compare_text() -> tuple[str, str]:
+    """[D79] The Compare title and subtitle, from the extracts (2020 residents, street stores, 10 minutes)."""
+    dk = _share("coverage_curves.csv", "dunkin", minutes=10, weight="pop", venue_set="primary_set")
+    sb = _share("coverage_curves.csv", "starbucks", minutes=10, weight="pop", venue_set="primary_set")
+    eq = pd.read_csv(DATA / "equal_footprint.csv")
+    eq = eq[(eq["border"] == "none") & (eq["weight"] == "pop") & (eq["venue_set"] == "primary_set")].set_index("part")["value"]
+    ratio = dk / sb
+    title = ("More than twice as many residents live near a Dunkin'" if ratio > 2 else
+             "More residents live near a Dunkin' than a Starbucks")  # fmt: skip
+    return title, (f"{dk:.0%} of residents live within a 10-minute walk of a Dunkin' street entrance, {sb:.0%} of a "
+                   f"Starbucks (2020 residents). About {eq['extra_stores'] / eq['lead']:.0%} of Dunkin's lead comes from "
+                   "having more stores.")
+
+
+def commute_text() -> tuple[str, str]:
+    dk = _share("signature_detour.csv", "dunkin", budget_s=120, weight="pop", venue_set="primary_set")
+    sb = _share("signature_detour.csv", "starbucks", budget_s=120, weight="pop", venue_set="primary_set")
+    title = "Dunkin' is on the way to the T far more often" if dk >= 2 * sb else "Coffee on the walk to the T"
+    return title, (f"With 2 extra minutes, {dk:.0%} of residents walking to rapid transit could stop at a Dunkin' on the "
+                   f"way, against {sb:.0%} for Starbucks. The walk uses the same paths and starting points for both brands.")
+
+
+def decide_sub() -> str:
+    d = pd.read_csv(DATA / "decision_corridors.csv")
+    main = d[d["main_reading"].astype(str) == "True"].set_index("brand")
+    street = {b: re.sub(r" #\d+$", "", main.loc[b, "corridor_id"]) for b in ("Dunkin", "Starbucks")}
+    if not all("multifamily" in str(main.loc[b, "field_zoning"]).lower() for b in street):
+        raise ValueError("the Decide subtitle says both default picks are zoned multifamily residential; the data disagree")
+    return ("No corridor makes the top three in 63 of 90 runs under both resident counts, and targeting residents or "
+            "workers first does not change that. Test one site per brand, starting with zoning: the default picks, "
+            f"{street['Dunkin']} (Dunkin') and {street['Starbucks']} (Starbucks), are both zoned multifamily residential.")
+
+
+def verify_sub() -> str:
+    jb = pd.read_csv(DATA / "job_blocks.csv")
+    n_admin = int((jb["plausibility"] == "likely administrative geocoding").sum())
+    return ("Within any single residents-or-workers weighting, no corridor ranks consistently with the default job data. "
+            f"Census job data sometimes place an employer's jobs at one payroll address. {n_admin} of the {len(jb)} blocks "
+            "that hold most of some site's nearby jobs have over 10 jobs per 1,000 sq ft of floor space, so the default "
+            f"job data leave those {n_admin} out.")
 
 
 # ---------------------------------------------------------------- the workbook
@@ -649,61 +714,73 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
     reading_is = f"{READING} = [Parameters].[P Jobs]"
 
     # Chapter 1: decide ------------------------------------------------------------------
-    dec = Source("decision_corridors.csv", "Decision cards", strings=("main_reading", "best_sales_main"),
+    dec = Source("decision_corridors.csv", "Site summary", strings=("main_reading", "best_sales_main"),
                  captions={"site_label": "Site", "map_no": "Map", "field_zoning": "Zoning (desk check)",
                            "new_residents_10min_modeled": "New residents", "new_jobs_10min_d73": "New jobs",
-                           "survival_5y_modeled": "5-year survival", "net_sales_p10_d73": "Sales P10",
-                           "net_sales_p50_d73": "Sales P50", "net_sales_p90_d73": "Sales P90",
+                           "survival_5y_modeled": "5-year survival", "net_sales_p10_d73": "Sales low",
+                           "net_sales_p50_d73": "Sales middle", "net_sales_p90_d73": "Sales high",
                            "lon": "Longitude", "lat": "Latitude"},
                  fmt={"new_residents_10min_modeled": n0, "new_jobs_10min_d73": n0, "survival_5y_modeled": "p0%",
                       "net_sales_p10_d73": n0, "net_sales_p50_d73": n0, "net_sales_p90_d73": n0},
                  dims=("map_no",), geo={"lon": "[Geographical].[Longitude]", "lat": "[Geographical].[Latitude]"})  # fmt: skip
     b = dec.calc("Brand", BRAND)
-    cards = ["Main pick", "Pick with every job block counted", "Near miss", "Best projected sales", "Rejected: zoning"]
-    card = dec.calc("Card", 'IF [main_reading] = "True" THEN "Main pick" ELSEIF [role] = "base-setting pick" '
-                            'THEN "Pick with every job block counted" ELSEIF CONTAINS([role], "closest") THEN "Near miss" '
-                            'ELSEIF [best_sales_main] = "True" THEN "Best projected sales" ELSE "Rejected: zoning" END')  # fmt: skip
+    roles = ["Pick", "Pick if all jobs counted", "Runner-up", "Top projected sales", "Ruled out: zoning"]
+    role = dec.calc("Role", 'IF [main_reading] = "True" THEN "Pick" ELSEIF [role] = "base-setting pick" '
+                            'THEN "Pick if all jobs counted" ELSEIF CONTAINS([role], "closest") THEN "Runner-up" '
+                            'ELSEIF [best_sales_main] = "True" THEN "Top projected sales" ELSE "Ruled out: zoning" END')  # fmt: skip
     dec.palette("color", dec.d(b).inst, {"Dunkin'": DUNKIN, "Starbucks": STARBUCKS})
-    S.append(Sheet("Decision map", "Card sites by map number (orange: Dunkin', green: Starbucks; modeled)", dec,
+    S.append(Sheet("Decision map", "Sites in the tables below, by map number (modeled)", dec,
                    rows=str(dec.m("lat", "avg")), cols=str(dec.m("lon", "avg")), is_map=True,
                    panes=[pane("Circle", [("color", str(dec.d(b))), ("lod", str(dec.d("site_label"))), ("text", str(dec.o("map_no"))),
-                                         ("lod", str(dec.d(card))), ("tooltip", str(dec.attr("field_zoning")))] + dec.tooltips(),
+                                         ("lod", str(dec.d(role))), ("tooltip", str(dec.attr("field_zoning")))] + dec.tooltips(),
                                style=[("mark-labels-show", "true"), ("mark-labels-cull", "false"), ("size", "2.0")])]))  # fmt: skip
-    meas = [dec.m("new_residents_10min_modeled"), dec.m("new_jobs_10min_d73"), dec.m("survival_5y_modeled"),
-            dec.m("net_sales_p10_d73"), dec.m("net_sales_p50_d73"), dec.m("net_sales_p90_d73")]
-    S.append(Sheet("Decision cards", "Evidence cards, main job reading: people newly within 10 minutes and survival modeled; sales projected "
-                   "(Starbucks USD a year, Dunkin' index: average street store = 100)", dec,
-                   rows=f"({dec.d(b)} / {dec.d(card)} / {dec.o('map_no')} / {dec.d('site_label')})", cols=dec.names,
-                   panes=[pane("Text", [("text", dec.values)] + dec.tooltips())],
-                   filters=(mn_filter(dec, meas),),
-                   sorts=(mn_sort(dec, meas), manual(dec.d(card), cards)),
-                   widths=((dec.d(b), 76), (dec.d(card), 200), (dec.o("map_no"), 40), (dec.d("site_label"), 300))))  # fmt: skip
+    reach = [dec.m("new_residents_10min_modeled"), dec.m("new_jobs_10min_d73"), dec.m("survival_5y_modeled")]
+    usd = 'c"$"#,##0.0"M"'
+    sb_sales = [dec.m(dec.calc(f"Sales {w} ($M)", f"[net_sales_{q}_d73] / 1000000", "real", "measure", "quantitative", usd))
+                for w, q in (("low", "p10"), ("middle", "p50"), ("high", "p90"))]  # fmt: skip
+    # [D79] one table per brand, so each shows its own sales unit ($M for Starbucks, index for Dunkin')
+    for brand, title, meas in (
+            ("Dunkin", "Dunkin': new people within 10 minutes and survival (modeled), sales index (projected, average store = 100)",
+             reach + [dec.m("net_sales_p10_d73"), dec.m("net_sales_p50_d73"), dec.m("net_sales_p90_d73")]),
+            ("Starbucks", "Starbucks: new people within 10 minutes and survival (modeled), sales in $M a year (projected)",
+             reach + sb_sales)):  # fmt: skip
+        S.append(Sheet(f"Sites {brand}", title, dec,
+                       rows=f"({dec.d(role)} / {dec.o('map_no')} / {dec.d('site_label')})", cols=dec.names,
+                       panes=[pane("Text", [("text", dec.values)] + dec.tooltips())],
+                       filters=(member(dec.d("brand"), brand), mn_filter(dec, meas)),
+                       sorts=(mn_sort(dec, meas), manual(dec.d(role), roles)),
+                       widths=((dec.d(role), 190), (dec.o("map_no"), 40), (dec.d("site_label"), 300))))  # fmt: skip
 
-    rr = Source("robust_readings.csv", "Robust counts by job reading",
-                captions={"corridor_id": "Corridor", "runs_2020": "2020 residents", "runs_modeled": "Modeled residents"})
+    rr = Source("robust_readings.csv", "Top-three counts by job data",
+                captions={"corridor_id": "Corridor", "runs_2020": "2020 residents", "runs_modeled": "Now (modeled)"})
     rb = rr.calc("Brand", BRAND)
-    sel = rr.calc("Selected job reading", reading_is, "boolean")
-    best = rr.calc("Best of the two baselines", "MAX([runs_2020], [runs_modeled])", "integer", "measure", "quantitative")
-    bar = rr.calc("Robust bar (63 of 90)", "63", "integer", "measure", "quantitative")
+    sel = rr.calc("Selected job data", reading_is, "boolean")
+    rdf = pd.read_csv(DATA / "robust_readings.csv").assign(b=lambda x: x[["runs_2020", "runs_modeled"]].max(axis=1))
+    cut = rdf.groupby(["jobs", "brand"])["b"].apply(lambda v: int(v.nlargest(3).min())).to_dict()
+    top5 = rr.calc("Among the top three", "CASE [jobs] + \"|\" + [brand] " + " ".join(
+        f'WHEN "{j}|{b}" THEN MAX([runs_2020], [runs_modeled]) >= {c}' for (j, b), c in sorted(cut.items())) + " END", "boolean")  # fmt: skip
+    bar = rr.calc("Needed (63 of 90)", "63", "integer", "measure", "quantitative")
     rmeas = [rr.m("runs_2020"), rr.m("runs_modeled")]
     rr.palette("color", "[:Measure Names]", {str(rmeas[0]): DARK, str(rmeas[1]): "#a6a6a6"})
-    S.append(Sheet("Robustness", "Top-three runs of 90 (dark: 2020 residents, light: modeled); robust needs 63 under both", rr,
+    S.append(Sheet("Robustness", "Top-three finishes in 90 runs for the leading corridors (modeled, 63 needed)", rr,
                    rows=f"({rr.d(rb)} / {rr.d('corridor_id')})", cols=rr.values,
                    panes=[pane("Circle", [("color", rr.names), ("lod", str(rr.m(bar, "min")))] + rr.tooltips(), style=[("size", "1.2")],
-                               refline=refline(rr.values, rr.m(bar, "min"), "Robust bar: 63 of 90"))],
-                   filters=(member(rr.d(sel), True), in_range(rr.c(best), 10), mn_filter(rr, rmeas)),
+                               refline=refline(rr.values, rr.m(bar, "min"), "Needed: 63"))],
+                   filters=(member(rr.d(sel), True), member(rr.d(top5), True), mn_filter(rr, rmeas)),
                    sorts=(computed(rr.d("corridor_id"), rr.m("runs_2020")),),
-                   axes=tuple(axis(rr.values, "cols", "Runs with the corridor in the top three (modeled)", 0, 90)),
-                   widths=((rr.d(rb), 76), (rr.d("corridor_id"), 190))))  # fmt: skip
+                   axes=tuple(axis(rr.values, "cols", "", 0, 90)),
+                   widths=((rr.d(rb), 76), (rr.d("corridor_id"), 190)), row_labels=False))  # fmt: skip
 
     # Chapter 2: compare -----------------------------------------------------------------
     wf = Source("outlet_waterfall.csv", "Outlet waterfall", captions={"step": "Step", "dunkin": "Dunkin'", "starbucks": "Starbucks"})
     wd, ws = wf.m("dunkin"), wf.m("starbucks")
-    steps = pd.read_csv(DATA / "outlet_waterfall.csv")["step"].tolist()
-    short = ["License hits", "Minus Logan counters", "Minus campus or host", "Minus unresolved", "Minus not operating",
-             "Minus boundary review", "Minus counters in a host", "Street outlets counted"]
+    wdf = pd.read_csv(DATA / "outlet_waterfall.csv")
+    steps = wdf["step"].tolist()
+    short = ["License records", "Minus Logan Airport counters", "Minus closed-access sites", "Minus unplaced or mobile",
+             "Minus closed or disputed", "Minus sites on the city line", "Minus counters in other businesses", "Street stores counted"]
     stp = wf.calc("Step (short)", "CASE [step] " + " ".join(f'WHEN "{a}" THEN "{b}"' for a, b in zip(steps, short, strict=True)) + " END")
-    S.append(Sheet("Outlets", "From license to door: which outlets count (observed)", wf,
+    n_lic, n_street = (int(wdf.iloc[i][["dunkin", "starbucks"]].sum()) for i in (0, -1))
+    S.append(Sheet("Outlets", f"How {n_lic} license records became {n_street} street stores (observed)", wf,
                    rows=str(wf.d(stp)), cols=f"({wd} + {ws})",
                    panes=[pane("Bar"),
                           pane("Bar", [("text", str(wd))] + wf.tooltips(), pid="1", axis=("x", str(wd)),
@@ -711,8 +788,8 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
                           pane("Bar", [("text", str(ws))] + wf.tooltips(), pid="2", axis=("x", str(ws)),
                                style=[("mark-color", STARBUCKS), ("mark-labels-show", "true")])],
                    sorts=(manual(wf.d(stp), short),),
-                   axes=tuple(axis(wd, "cols", "Dunkin' outlets", 0, 120) + axis(ws, "cols", "Starbucks outlets", 0, 120)),
-                   widths=((wf.d(stp), 170),), row_labels=False))  # fmt: skip
+                   axes=tuple(axis(wd, "cols", "Dunkin' stores", 0, 120) + axis(ws, "cols", "Starbucks stores", 0, 120)),
+                   widths=((wf.d(stp), 215),), row_labels=False))  # fmt: skip
 
     cov = Source("coverage_curves.csv", "Coverage curves", captions={"minutes": "Walk time (minutes)", "share": "Share within the walk"},
                  fmt={"share": "p0%"})  # fmt: skip
@@ -724,38 +801,43 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
                    panes=[pane("Line", [("color", str(cov.d(cb))), ("text", str(cov.d(cb)))] + cov.tooltips(),
                                style=[("mark-labels-show", "true"), ("mark-labels-mode", "line-ends"), ("mark-labels-line-first", "false"), ("size", "1.2")])],
                    filters=(member(cov.d(csel), True),),
-                   axes=tuple(axis(cov.m("share"), "rows", "Share (modeled)", 0, 1) + axis(cov.c("minutes"), "cols", "Walk time (minutes)"))))  # fmt: skip
+                   axes=tuple(axis(cov.m("share"), "rows", "Share", 0, 1) + axis(cov.c("minutes"), "cols", "Walk time (minutes)"))))  # fmt: skip
 
     acc = Source("access_by_neighborhood.csv", "Access by neighborhood", captions={"neighborhood": "Neighborhood"})
     asel = acc.calc("Matches the settings", f"STR([minutes]) = [Parameters].[P Minutes] AND ({WHO}) = [Parameters].[P Who] "
                                             "AND [total] >= 1", "boolean")  # fmt: skip  (rows under one person are rounding slivers)
     hood = acc.calc("Neighborhood (plain)", 'IF STARTSWITH([neighborhood], "(outside") THEN "Outside the named neighborhoods" '
                                            'ELSE [neighborhood] END')  # fmt: skip
+    # [D79] gray is "near neither brand"; light gray is "unknown" (no weight known): two legend entries
     parts = [("Dunkin' only", "dunkin_only", DUNKIN), ("Both", "both", BOTH), ("Starbucks only", "starbucks_only", STARBUCKS),
-             ("Neither", "neither", NEITHER), ("Unknown", "unknown", UNKNOWN)]
+             ("Near neither", "neither", NEITHER), ("Unknown", "unknown", UNKNOWN)]
     shares = [acc.u(acc.calc(cap, f"SUM([{col}]) / SUM([total])", "real", "measure", "quantitative", "p0%")) for cap, col, _ in parts]
     acc.palette("color", "[:Measure Names]", {str(r): c for r, (_, _, c) in zip(shares, parts, strict=True)})
-    S.append(Sheet("Neighborhoods", "Who is within the walk, by neighborhood (modeled; unknown weight shown, never zero)", acc,
+    S.append(Sheet("Neighborhoods", "Share of each neighborhood within the walk (modeled)", acc,
                    rows=str(acc.d(hood)), cols=acc.values,
                    panes=[pane("Bar", [("color", acc.names)] + acc.tooltips(), style=[("size", "0.75")])],
                    filters=(member(acc.d(asel), True), mn_filter(acc, shares)),
                    sorts=(computed(acc.d(hood), shares[3], "ASC"), mn_sort(acc, shares[::-1])),
-                   axes=tuple(axis(acc.values, "cols", "Share of the neighborhood (modeled)", 0, 1)) +
+                   axes=tuple(axis(acc.values, "cols", "Share of the neighborhood", 0, 1)) +
                         (X("format", {"attr": "text-format", "class": "0", "field": acc.values, "scope": "cols", "value": "p0%"}),),
                    widths=((acc.d(hood), 220),), row_labels=False))  # fmt: skip
 
-    eq = Source("equal_footprint.csv", "Equal footprint", captions={"value": "People (modeled)"}, fmt={"value": n0})
+    eq = Source("equal_footprint.csv", "Equal footprint", captions={"value": "People (modeled)", "denominator": "City total"},
+                fmt={"value": n0, "denominator": n0})  # fmt: skip
     epart = eq.calc("Part", "CASE [part] WHEN \"lead\" THEN \"Dunkin' lead\" WHEN \"extra_stores\" THEN \"From extra stores\" "
                             "ELSE \"From placement\" END")  # fmt: skip
     esel = eq.calc("Matches the settings", f'[border] = "none" AND ({WHO}) = [Parameters].[P Who] AND ({VENUE}) = [Parameters].[P Venue]', "boolean")
+    lims = sorted(pd.read_csv(DATA / "equal_footprint.csv")["limitation"].dropna().unique())
+    ecmp = eq.calc("Comparison", "CASE [limitation] " + " ".join(
+        f'WHEN "{v}" THEN "Dunkin\' cut to {v.rsplit("= ", 1)[-1]} stores, as many as Starbucks"' for v in lims) + " END")  # fmt: skip
     eq.palette("color", eq.d(epart).inst, {"Dunkin' lead": DARK, "From extra stores": DUNKIN, "From placement": BOTH})
-    S.append(Sheet("Equal footprint", "Does size explain the lead? Dunkin' lead split into extra stores and placement (modeled)", eq,
+    S.append(Sheet("Equal footprint", "Most of Dunkin's lead comes from having more stores (modeled)", eq,
                    rows=str(eq.d(epart)), cols=str(eq.m("value")),
-                   panes=[pane("Bar", [("color", str(eq.d(epart))), ("text", str(eq.m("value"))), ("tooltip", str(eq.attr("limitation"))),
+                   panes=[pane("Bar", [("color", str(eq.d(epart))), ("text", str(eq.m("value"))), ("lod", str(eq.d(ecmp))),
                                        ("tooltip", str(eq.m("denominator", "min")))] + eq.tooltips(),
                                style=[("mark-labels-show", "true")])],
                    filters=(member(eq.d(esel), True),), sorts=(manual(eq.d(epart), ["Dunkin' lead", "From extra stores", "From placement"]),),
-                   axes=tuple(axis(eq.m("value"), "cols", "People within 10 minutes (modeled)")), row_labels=False))  # fmt: skip
+                   axes=tuple(axis(eq.m("value"), "cols", "Residents or jobs within 10 minutes")), row_labels=False))  # fmt: skip
 
     # Chapter 3: commute -----------------------------------------------------------------
     det = Source("signature_detour.csv", "Coffee on the way",
@@ -765,13 +847,13 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
     db = det.calc("Brand", BRAND)
     dsel = det.calc("Matches the settings", f"({WHO}) = [Parameters].[P Who] AND ({VENUE}) = [Parameters].[P Venue]", "boolean")
     det.palette("color", det.d(db).inst, {"Dunkin'": DUNKIN, "Starbucks": STARBUCKS})
-    S.append(Sheet("Detour", "Share who can stop for coffee on the walk to rapid transit, by extra seconds allowed (modeled)", det,
+    S.append(Sheet("Detour", "Share who can stop for coffee on the walk to the T, by extra seconds (modeled)", det,
                    rows=str(det.m("share")), cols=str(det.c("budget_s")),
                    panes=[pane("Line", [("color", str(det.d(db))), ("text", str(det.m("share"))), ("tooltip", str(det.m("numerator"))),
                                         ("tooltip", str(det.m("denominator")))] + det.tooltips(),
                                style=[("mark-labels-show", "true"), ("mark-markers-mode", "all"), ("size", "1.4")])],
                    filters=(member(det.d(dsel), True),),
-                   axes=tuple(axis(det.m("share"), "rows", "Share who can stop (modeled)", 0, 0.6) + axis(det.c("budget_s"), "cols", "Extra seconds allowed", 0, 320))))  # fmt: skip
+                   axes=tuple(axis(det.m("share"), "rows", "Share who can stop", 0, 0.6) + axis(det.c("budget_s"), "cols", "Extra seconds allowed", 0, 320))))  # fmt: skip
 
     # Chapter 4: predict -----------------------------------------------------------------
     sv = Source("survival_curves.csv", "Survival curves", captions={"years": "Years open", "survival": "Still open", "stores": "Stores"},
@@ -783,12 +865,13 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
                    panes=[pane("Line", [("color", str(sv.d(scat))), ("text", str(sv.d(scat))), ("tooltip", str(sv.m("stores")))] + sv.tooltips(),
                                style=[("line-interpolation", "step"), ("mark-labels-show", "true"), ("mark-labels-mode", "line-ends"),
                                       ("mark-labels-line-first", "false"), ("size", "1.2")])],
-                   axes=tuple(axis(sv.m("survival"), "rows", "Still open (observed)", 0, 1) + axis(sv.c("years"), "cols", "Years since opening"))))  # fmt: skip
+                   axes=tuple(axis(sv.m("survival"), "rows", "Still open", 0, 1) + axis(sv.c("years"), "cols", "Years since opening"))))  # fmt: skip
 
-    ms = Source("model_status.csv", "Model margins", captions={"beats_share": "Resamples where the model wins",
-                                                                "model_value": "Model", "baseline_value": "Baseline"},
+    ms = Source("model_status.csv", "Model checks", captions={"beats_share": "Resamples where the model wins",
+                                                               "model_value": "Model score", "baseline_value": "Baseline score"},
                 fmt={"beats_share": "p0%"})  # fmt: skip
-    keep = ms.calc("Keep margin (80%)", "0.8", "real", "measure", "quantitative")
+    keep = ms.calc("Needed to keep", "0.8", "real", "measure", "quantitative")
+    mtest = ms.calc("Test", "CASE [measure] " + " ".join(f'WHEN "{a}" THEN "{c}"' for a, c in TESTS.items()) + " ELSE [measure] END")
     short_model = {"Store matching: logistic vs name + 75 m rule": "Store matching vs address rule",
                    "Population vs baseline A": "Population vs simple split",
                    "Foot traffic vs log-linear model": "Foot traffic vs log-linear",
@@ -797,38 +880,37 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
                    "Suitability, Dunkin' vs jobs + residents": "Suitability, Dunkin'",
                    "Suitability, Starbucks vs jobs + residents": "Suitability, Starbucks",
                    "Corridor types: refit stability (no baseline)": "Corridor types: refit stability"}  # fmt: skip
-    mod = ms.calc("Model (short)", "CASE [model] " + " ".join(f'WHEN "{a}" THEN "{c}"' for a, c in short_model.items()) + " ELSE [model] END")
+    mod = ms.calc("Model and baseline", "CASE [model] " + " ".join(f'WHEN "{a}" THEN "{c}"' for a, c in short_model.items()) + " ELSE [model] END")
     stat = ms.calc("Status", 'CASE [status] WHEN "kept" THEN "Kept" WHEN "tied" THEN "Tied: context only" ELSE "Dropped" END')
     ms.palette("color", ms.d(stat).inst, {"Kept": STATUS["kept"], "Tied: context only": STATUS["tied"], "Dropped": STATUS["dropped"]})
     models = pd.read_csv(DATA / "model_status.csv")["model"].map(lambda m: short_model.get(m, m)).tolist()
-    S.append(Sheet("Model margins", "Does each model beat its baseline? Share of 4,000 paired bootstrap resamples (line: the 80% keep margin)", ms,
+    S.append(Sheet("Model margins", "How often each model beats its baseline in 4,000 resamples (kept at 80% or more)", ms,
                    rows=f"({ms.d(mod)} / {ms.d(stat)})", cols=str(ms.m("beats_share")),
-                   panes=[pane("Bar", [("color", str(ms.d(stat))), ("tooltip", str(ms.attr("measure"))), ("tooltip", str(ms.m("model_value"))),
+                   panes=[pane("Bar", [("color", str(ms.d(stat))), ("lod", str(ms.d(mtest))), ("tooltip", str(ms.m("model_value"))),
                                        ("tooltip", str(ms.m("baseline_value"))), ("lod", str(ms.m(keep, "min")))] + ms.tooltips(),
                                refline=refline(str(ms.m("beats_share")), ms.m(keep, "min"), None))],
                    sorts=(manual(ms.d(mod), models),),
-                   axes=tuple(axis(ms.m("beats_share"), "cols", "Resamples (or refits) where the model holds up", 0, 1)),
+                   axes=tuple(axis(ms.m("beats_share"), "cols", "Share of resamples won", 0, 1)),
                    widths=((ms.d(mod), 200), (ms.d(stat), 120))))  # fmt: skip
 
     ss = Source("sales_set_aside.csv", "Projected sales",
-                captions={"p10_d73": "Sales P10", "p50_d73": "Sales P50", "p90_d73": "Sales P90", "rank_d73": "Rank (main reading)",
+                captions={"p10_d73": "Sales low", "p50_d73": "Sales middle", "p90_d73": "Sales high", "rank_d73": "Rank (default job data)",
                           "site_label": "Site", "cannibalized_share_d73": "Share drawn from the brand's own stores"},
                 fmt={"cannibalized_share_d73": "p0%"})  # fmt: skip
-    rng = ss.calc("P10 to P90 range", "[p90_d73] - [p10_d73]", "real", "measure", "quantitative")
+    rng = ss.calc("Low to high range", "[p90_d73] - [p10_d73]", "real", "measure", "quantitative")
     avg = ss.calc("Average existing street store", 'IF [brand] = "Starbucks" THEN 2405465 ELSE 100 END', "real", "measure", "quantitative")
     sdf = pd.read_csv(DATA / "sales_set_aside.csv")
-    for brand, label, short_label, fmt in (("Starbucks", "USD a year", "USD a year", 'c"$"#,##0.0,,"M"'),
-                                           ("Dunkin", "index, average street store = 100", "index, average store = 100", n0)):
+    for brand, label, title, fmt, line in (
+            ("Starbucks", "$ a year", "Starbucks, top 12 sites: projected yearly sales, low to high", 'c"$"#,##0.0,,"M"', "Average store: $2.41M"),
+            ("Dunkin", "index", "Dunkin', top 12 sites: projected sales index, low to high", n0, "Average store: 100")):  # fmt: skip
         lo, mid = ss.m("p10_d73", "min"), ss.m("p50_d73")
         top12 = sdf[(sdf["brand"] == brand) & (sdf["rank_d73"] <= 12)]
-        shown = "Dunkin'" if brand == "Dunkin" else brand
-        line = "line: the $2.41M average store" if brand == "Starbucks" else "line: the average store"
-        S.append(Sheet(f"Sales {brand}", f"{shown}: projected net new sales, top 12 sites, P10 to P90 ({short_label}; {line})", ss,
+        S.append(Sheet(f"Sales {brand}", title, ss,
                        rows=str(ss.d("site_label")), cols=f"({lo} + {mid})",
                        panes=[pane("Automatic"),
                               pane("GanttBar", [("size", str(ss.m(rng))), ("lod", str(ss.m(avg, "min")))] + ss.tooltips(), pid="1", axis=("x", str(lo)),
                                    style=[("size", "0.55"), ("mark-color", DUNKIN if brand == "Dunkin" else STARBUCKS), ("mark-transparency", "110")],
-                                   refline=refline(str(lo), ss.m(avg, "min"), None)),
+                                   refline=refline(str(lo), ss.m(avg, "min"), line)),
                               pane("Circle", [("tooltip", str(ss.m("p90_d73"))), ("tooltip", str(ss.m("rank_d73", "min"))),
                                               ("tooltip", str(ss.m("cannibalized_share_d73")))] + ss.tooltips(), pid="2",
                                    axis=("x", str(mid)), style=[("mark-color", DUNKIN if brand == "Dunkin" else STARBUCKS), ("size", "0.9")])],
@@ -839,72 +921,77 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
                        formats=(("cell", str(lo), fmt), ("cell", str(mid), fmt), ("label", str(mid), fmt)),
                        widths=((ss.d("site_label"), 230),)))  # fmt: skip
 
-    gr = Source("growth_corridors.csv", "Growth to 2030", captions={"corridor_id": "Corridor", "growth_p10": "Growth P10",
-                                                                    "growth_p50": "Growth P50", "growth_p90": "Growth P90"},
+    gr = Source("growth_corridors.csv", "Growth to 2030", captions={"corridor_id": "Corridor", "growth_p10": "Growth low",
+                                                                    "growth_p50": "Growth middle", "growth_p90": "Growth high"},
                 fmt={"growth_p10": n0, "growth_p50": n0, "growth_p90": n0})  # fmt: skip
-    gsel = gr.calc("Selected brand and reading", f"{BRAND} = [Parameters].[P Brand] AND {reading_is}", "boolean")
-    grng = gr.calc("P10 to P90 range", "[growth_p90] - [growth_p10]", "real", "measure", "quantitative")
+    gsel = gr.calc("Selected brand and job data", f"{BRAND} = [Parameters].[P Brand] AND {reading_is}", "boolean")
+    grng = gr.calc("Low to high range", "[growth_p90] - [growth_p10]", "real", "measure", "quantitative")
+    gcase = gr.calc("Effect of growth on rank", 'CASE [case] WHEN "strengthens" THEN "Rank improves" WHEN "weakens" THEN "Rank falls" '
+                                                'ELSE "Rank holds" END')  # fmt: skip
     glo, gmid = gr.m("growth_p10", "min"), gr.m("growth_p50")
-    S.append(Sheet("Growth", "Residents the 10 corridors closest to the robust bar could add by 2030 (projected, P10 to P90)", gr,
+    S.append(Sheet("Growth", "Residents the 10 most consistent corridors could add by 2030 (projected)", gr,
                    rows=str(gr.d("corridor_id")), cols=f"({glo} + {gmid})",
                    panes=[pane("Automatic"),
                           pane("GanttBar", [("size", str(gr.m(grng)))] + gr.tooltips(), pid="1", axis=("x", str(glo)),
                                style=[("size", "0.55"), ("mark-color", DARK), ("mark-transparency", "90")]),
-                          pane("Circle", [("tooltip", str(gr.m("growth_p90"))), ("tooltip", str(gr.attr("case")))] + gr.tooltips(),
+                          pane("Circle", [("tooltip", str(gr.m("growth_p90"))), ("lod", str(gr.d(gcase)))] + gr.tooltips(),
                                pid="2", axis=("x", str(gmid)), style=[("mark-color", DARK), ("size", "0.9")])],
                    filters=(member(gr.d(gsel), True),), sorts=(computed(gr.d("corridor_id"), gmid),),
-                   axes=tuple(axis(glo, "cols", "Residents added by 2030 (projected)", 0,
+                   axes=tuple(axis(glo, "cols", "Residents added by 2030", 0,
                                    nice(pd.read_csv(DATA / "growth_corridors.csv")["growth_p90"].max())) + axis(gmid, "cols", hide=True, fold=True)),
                    widths=((gr.d("corridor_id"), 200),)))  # fmt: skip
 
     # Chapter 5: expand ------------------------------------------------------------------
     cand = Source("candidates.csv", "Candidates", strings=("pareto", "pareto_all", "pareto_d73", "pareto_d73_6", "pareto_set_aside"),
                   captions={"new_residents": "New residents (10 min)", "corridor_type": "Corridor type", "site_label": "Site",
-                            "score_a50": "Score (residents and jobs equal)"},
-                  fmt={"new_residents": n0})  # fmt: skip
+                            "score_a50": "Score: average % of city residents and jobs newly within 10 minutes"},
+                  fmt={"new_residents": n0, "score_a50": "n#,##0.00"})  # fmt: skip
     ksel = cand.calc("Selected brand", f"{BRAND} = [Parameters].[P Brand]", "boolean")
     pick = {MAIN_LABEL: "d73", READINGS["all blocks"]: "all", READINGS["flagged blocks set aside"]: "set_aside"}
-    kjobs = cand.calc("New jobs (10 min, chosen reading)", "CASE [Parameters].[P Jobs] " + " ".join(
+    kjobs = cand.calc("New jobs (10 min)", "CASE [Parameters].[P Jobs] " + " ".join(
         f'WHEN "{lab}" THEN [{"new_jobs" if t == "all" else "new_jobs_" + t}]' for lab, t in pick.items()) + " ELSE [new_jobs_d73_6] END",
         "real", "measure", "quantitative", n0)  # fmt: skip
-    front = cand.calc("Frontier", "IF (CASE [Parameters].[P Jobs] " + " ".join(
+    front = cand.calc("Beaten on both?", "IF (CASE [Parameters].[P Jobs] " + " ".join(
         f'WHEN "{lab}" THEN [pareto_{t}]' for lab, t in pick.items()) + ' ELSE [pareto_d73_6] END) = "True" '
-        'THEN "On the Pareto frontier" ELSE "Other candidates" END')  # fmt: skip
-    cand.palette("color", cand.d(front).inst, {"On the Pareto frontier": INK, "Other candidates": FAINT})
-    S.append(Sheet("Pareto", "Every candidate site: new residents vs new jobs within 10 min (modeled)", cand,
+        'THEN "Unbeaten site" ELSE "Other sites" END')  # fmt: skip
+    cand.palette("color", cand.d(front).inst, {"Unbeaten site": INK, "Other sites": FAINT})
+    S.append(Sheet("Pareto", "Every possible site: new residents and new jobs within 10 minutes (modeled)", cand,
                    rows=str(cand.m(kjobs)), cols=str(cand.m("new_residents")),
                    panes=[pane("Circle", [("color", str(cand.d(front))), ("lod", str(cand.d("site_label"))),
                                           ("tooltip", str(cand.attr("corridor_type"))), ("tooltip", str(cand.m("score_a50")))] + cand.tooltips(),
                                style=[("size", "0.45"), ("mark-transparency", "200")])],
                    filters=(member(cand.d(ksel), True),),
-                   axes=tuple(axis(cand.m("new_residents"), "cols", "New residents within 10 minutes (modeled)") +
-                              axis(cand.m(kjobs), "rows", "New jobs within 10 minutes (modeled, chosen job reading)"))))  # fmt: skip
+                   axes=tuple(axis(cand.m("new_residents"), "cols", "New residents within 10 minutes") +
+                              axis(cand.m(kjobs), "rows", "New jobs within 10 minutes"))))  # fmt: skip
 
+    # [D79] the pair score is a share, not a head count: the average of the % of city residents and
+    # the % of city jobs that the two sites bring newly within 10 minutes (extracts.partners)
     pp = Source("pair_partners.csv", "Pick two sites",
-                captions={"first_site_label": "First site", "union_score": "With its best partner",
-                          "naive_union_score": "With the next-best single site", "best_partner_label": "Best partner",
-                          "naive_partner_label": "Next-best single site"})  # fmt: skip
-    psel = pp.calc("Selected brand and reading", f"{BRAND} = [Parameters].[P Brand] AND {reading_is}", "boolean")
+                captions={"first_site_label": "First site", "union_score": "Best partner",
+                          "naive_union_score": "Next-best site", "best_partner_label": "Best partner (name)",
+                          "naive_partner_label": "Next-best site (name)"},
+                fmt={"union_score": "n#,##0.00", "naive_union_score": "n#,##0.00"})  # fmt: skip
+    psel = pp.calc("Selected brand and job data", f"{BRAND} = [Parameters].[P Brand] AND {reading_is}", "boolean")
     pmeas = [pp.m("union_score"), pp.m("naive_union_score")]
     pp.palette("color", "[:Measure Names]", {str(pmeas[0]): INK, str(pmeas[1]): "#a6a6a6"})
-    S.append(Sheet("Pairs", "Pair score: black with its best partner, gray with the next-best site (modeled)", pp,
+    S.append(Sheet("Pairs", "What a second site adds (modeled)", pp,
                    rows=str(pp.d("first_site_label")), cols=pp.values,
                    panes=[pane("Circle", [("color", pp.names), ("tooltip", str(pp.attr("best_partner_label"))),
                                           ("tooltip", str(pp.attr("naive_partner_label")))] + pp.tooltips(), style=[("size", "1.0")])],
                    filters=(member(pp.d(psel), True, context=True), top(pp.d("first_site_label"), 10, "SUM([first_score])"), mn_filter(pp, pmeas)),
                    sorts=(computed(pp.d("first_site_label"), pp.m("first_score")), mn_sort(pp, pmeas)),
-                   axes=tuple(axis(pp.values, "cols", "Pair score (union of new reach, modeled)")),
+                   axes=tuple(axis(pp.values, "cols", "Score: average % of city residents and jobs newly within 10 minutes")),
                    widths=((pp.d("first_site_label"), 230),)))  # fmt: skip
 
     # Chapter 6: verify ------------------------------------------------------------------
-    sr = Source("strategy_robust.csv", "Per-strategy counts", captions={"corridor_id": "Corridor", "runs_2020": "2020 residents",
-                                                                        "runs_modeled": "Modeled residents"},
+    sr = Source("strategy_robust.csv", "Counts within one weighting", captions={"corridor_id": "Corridor", "runs_2020": "2020 residents",
+                                                                                "runs_modeled": "Now (modeled)"},
                 fmt={"runs_2020": "n0", "runs_modeled": "n0"})  # fmt: skip
-    ssel = sr.calc("Selected brand and reading", f"{BRAND} = [Parameters].[P Brand] AND {reading_is}", "boolean")
+    ssel = sr.calc("Selected brand and job data", f"{BRAND} = [Parameters].[P Brand] AND {reading_is}", "boolean")
     wgt = sr.calc("Weighting", 'IF [alpha] = 1 THEN "Residents only" ELSEIF [alpha] = 0.75 THEN "Mostly residents" '
                                'ELSEIF [alpha] = 0.5 THEN "Even" ELSEIF [alpha] = 0.25 THEN "Mostly jobs" ELSE "Jobs only" END')  # fmt: skip
     smeas = [sr.m("runs_2020"), sr.m("runs_modeled")]
-    S.append(Sheet("Per strategy", "Top-three runs of 18 per weighting (post hoc; robust needs 13 under both baselines)", sr,
+    S.append(Sheet("Per strategy", "Top-three finishes in 18 runs per weighting (modeled, 13 needed under both resident counts)", sr,
                    rows=str(sr.d("corridor_id")), cols=f"({sr.d(wgt)} / {sr.names})",
                    panes=[pane("Square", [("color", sr.values), ("text", sr.values)] + sr.tooltips(), style=[("mark-labels-show", "true")])],
                    filters=(member(sr.d(ssel), True, context=True), top(sr.d("corridor_id"), 12, "SUM([runs_2020]) + SUM([runs_modeled])"),
@@ -914,22 +1001,24 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
                    widths=((sr.d("corridor_id"), 150),)))  # fmt: skip
 
     jb = Source("job_blocks.csv", "Job blocks", strings=("geoid20", "floor_area_is_lower_bound"),
-                captions={"jobs_per_1000sqft": "Jobs per 1,000 sq ft", "jobs": "Jobs (LODES)", "nonres_sqft": "Non-residential sq ft",
+                captions={"jobs_per_1000sqft": "Jobs per 1,000 sq ft", "jobs": "Jobs", "nonres_sqft": "Non-residential floor space (sq ft)",
                           "neighborhood": "Neighborhood"},
-                fmt={"jobs_per_1000sqft": "n#,##0.0", "jobs": n0, "nonres_sqft": n0})  # fmt: skip
+                fmt={"jobs_per_1000sqft": "n#,##0.0", "jobs": 'c#,##0" jobs"', "nonres_sqft": n0})  # fmt: skip
     block = jb.calc("Block", '[neighborhood] + " block " + RIGHT([geoid20], 4)')
-    pl = jb.calc("Plausibility", 'CASE [plausibility] WHEN "likely administrative geocoding" THEN "Likely payroll address" '
-                                 'WHEN "plausible density" THEN "Plausible density" ELSE "Floor area unknown" END')  # fmt: skip
-    line10 = jb.calc("Threshold (10 per 1,000 sq ft)", "10", "integer", "measure", "quantitative")
-    jb.palette("color", jb.d(pl).inst, {"Likely payroll address": DUNKIN, "Plausible density": DARK, "Floor area unknown": FAINT})
-    S.append(Sheet("Job blocks", "Flagged job blocks: jobs per 1,000 sq ft of floor area (observed; line: 10, the payroll-address test)", jb,
+    pl = jb.calc("Floor space check", 'CASE [plausibility] WHEN "likely administrative geocoding" THEN "Likely payroll" '
+                                      'WHEN "plausible density" THEN "Plausible" ELSE "No floor data" END')  # fmt: skip
+    fmin = jb.calc("Floor space is a minimum", 'IF [floor_area_is_lower_bound] = "True" THEN "Yes" ELSE "No" END')
+    line10 = jb.calc("Payroll-address test (10 per 1,000 sq ft)", "10", "integer", "measure", "quantitative")
+    jb.palette("color", jb.d(pl).inst, {"Likely payroll": DUNKIN, "Plausible": DARK, "No floor data": FAINT})
+    n_blocks = len(pd.read_csv(DATA / "job_blocks.csv"))
+    S.append(Sheet("Job blocks", f"{n_blocks} flagged job blocks: jobs per 1,000 sq ft of floor space (observed)", jb,
                    rows=str(jb.d(block)), cols=str(jb.m("jobs_per_1000sqft")),
                    panes=[pane("Bar", [("color", str(jb.d(pl))), ("text", str(jb.m("jobs"))), ("tooltip", str(jb.m("nonres_sqft"))),
-                                       ("tooltip", str(jb.attr("floor_area_is_lower_bound"))), ("lod", str(jb.m(line10, "min")))] + jb.tooltips(),
+                                       ("lod", str(jb.d(fmin))), ("lod", str(jb.m(line10, "min")))] + jb.tooltips(),
                                style=[("mark-labels-show", "true")],
                                refline=refline(str(jb.m("jobs_per_1000sqft")), jb.m(line10, "min"), None))],
                    sorts=(computed(jb.d(block), jb.m("jobs_per_1000sqft")),),
-                   axes=tuple(axis(jb.m("jobs_per_1000sqft"), "cols", "Jobs per 1,000 sq ft (observed; bars labeled with jobs)")),
+                   axes=tuple(axis(jb.m("jobs_per_1000sqft"), "cols", "Jobs per 1,000 sq ft (line at 10: likely payroll address)")),
                    widths=((jb.d(block), 190),)))  # fmt: skip
 
     sources = [dec, rr, wf, cov, acc, eq, det, sv, ms, ss, gr, cand, pp, sr, jb]
@@ -939,74 +1028,61 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
         return Z("param", param=param)
 
     muted = {"fontsize": "9", "fontcolor": MUTED}
+    cmp_title, cmp_sub = compare_text()
+    com_title, com_sub = commute_text()
     D = [
         Dash("1 Decide", Z("vert", kids=(
-            *headline("Where should each brand scout first?",
-                      "No corridor holds up across the tested settings for either brand: none is in the top three in 63 of 90 runs "
-                      "under each resident baseline, and under the main job reading choosing a strategy first (residents or office "
-                      "workers) does not change that. Treat each main pick as one site to test, starting with a zoning check: Dunkin' Warren Avenue and "
-                      "Starbucks Camden Street are both zoned multifamily residential."),
-            Z("horz", size=40, kids=(p(P_JOBS), Z("blank"), Z("blank"))),
-            Z("horz", size=275, kids=(Z("sheet", name="Decision map"), Z("sheet", name="Robustness"))),
-            Z("sheet", name="Decision cards"),
-            text((pick_vs_sales(), muted), size=60, margin=6),
-            footer())), ["Decision map", "Robustness", "Decision cards"]),
+            *headline("No corridor ranks consistently: two sites to test", decide_sub()),
+            Z("horz", size=36, kids=(Z("param", size=400, param=P_JOBS), legend("Decision map", dec.d(b), size=300),
+                                     legend("Robustness", rr.names, size=300), Z("blank"))),
+            Z("horz", kids=(Z("sheet", name="Decision map"), Z("sheet", name="Robustness"))),
+            Z("sheet", name="Sites Dunkin", size=150),
+            Z("sheet", name="Sites Starbucks", size=150),
+            text((pick_vs_sales(), muted), size=46, margin=6),
+            footer())), ["Decision map", "Robustness", "Sites Dunkin", "Sites Starbucks"]),
         Dash("2 Compare", Z("vert", kids=(
-            *headline("Who has the shorter walk?",
-                      "Dunkin' already owns the short walk: 52.3% of residents live within 10 minutes of a Dunkin' street entrance, "
-                      "22.4% for Starbucks (modeled, 2020 residents). 181,946 of the 202,106-resident lead comes from Dunkin' having "
-                      "more stores. Orange: Dunkin'. Green: Starbucks. Purple: both."),
+            *headline(cmp_title, cmp_sub),
             Z("horz", size=44, kids=(p(P_WHO), p(P_VENUE), p(P_MIN))),
             Z("horz", kids=(Z("vert", size=640, kids=(Z("sheet", name="Outlets", size=200), Z("sheet", name="Coverage", size=230),
                                                       Z("sheet", name="Equal footprint"))),
-                            Z("sheet", name="Neighborhoods"))),
+                            Z("vert", kids=(legend("Neighborhoods", acc.names, size=34), Z("sheet", name="Neighborhoods"))))),
             footer())), ["Outlets", "Coverage", "Neighborhoods", "Equal footprint"]),
         Dash("3 Commute", Z("vert", kids=(
-            *headline("Coffee on the way: who can stop on the walk to the T?",
-                      "For each resident walking to rapid transit, the extra seconds a stop at the nearest store adds to the trip "
-                      "(modeled on the same walking graph for both brands). Orange: Dunkin'. Green: Starbucks."),
-            Z("horz", size=44, kids=(p(P_WHO), p(P_VENUE), Z("blank"))),
-            Z("horz", kids=(Z("sheet", name="Detour"), text(
-                ("How to read it\n", {"bold": "true", "fontsize": "11", "fontcolor": INK}),
-                ("Each line is one brand. A point is the share of people walking to a rapid-transit entrance who could stop at "
-                 "that brand on the way, if they accept the extra seconds on the axis. The walk uses OpenStreetMap paths, a "
-                 "crossing penalty at major roads and the same origins for both brands. Hover a point for the people counted "
-                 "and the sources it rests on.", {"fontsize": "10", "fontcolor": MUTED}), size=360))),
+            *headline(com_title, com_sub),
+            Z("horz", size=44, kids=(p(P_WHO), p(P_VENUE), legend("Detour", det.d(db), size=300), Z("blank"))),
+            Z("sheet", name="Detour"),
             footer())), ["Detour"]),
         Dash("4 Predict", Z("vert", kids=(
-            *headline("What do the models carry, and what could a site sell?",
-                      "Each model must beat its baseline in at least 80% of 4,000 paired bootstrap resamples, else it is tied and "
-                      "used only as context. Sales are projected ranges under stated assumptions, not revenue, under the main job "
-                      "reading: Starbucks in USD a year, Dunkin' as an index, in separate panels."),
+            *headline("Model checks and projected sales by site",
+                      "A model is kept only if it beats a simple baseline in at least 80% of 4,000 resamples, else it is tied and "
+                      "shown for context only. Sales use the default job data: Starbucks in dollars a year, Dunkin' as an index "
+                      f"(average store = 100). {RANGE_NOTE}"),
             Z("horz", kids=(Z("sheet", name="Survival"), Z("sheet", name="Model margins"))),
             Z("horz", kids=(Z("sheet", name="Sales Starbucks"), Z("sheet", name="Sales Dunkin"))),
             text((sales_caveat(), muted), size=36, margin=6),
             footer())), ["Survival", "Model margins", "Sales Starbucks", "Sales Dunkin"]),
         Dash("5 Expand", Z("vert", kids=(
-            *headline("Which site adds the most, and which corridors grow?",
-                      "Every candidate site's new reach: residents and jobs newly within a 10-minute walk (modeled). The frontier "
-                      "sites (black) are the ones no other site beats on both. Jobs, pairs and corridors follow the job reading. "
-                      "Growth to 2030 comes from the Article 80 pipeline (projected)."),
-            Z("horz", size=44, kids=(p(P_BRAND), p(P_JOBS), Z("blank"))),
-            Z("horz", kids=(Z("sheet", name="Pareto"), Z("vert", kids=(Z("sheet", name="Pairs", size=290), Z("sheet", name="Growth"))))),
+            *headline("Where a new store reaches the most new people",
+                      "Each dot is a possible site: new residents against new jobs within a 10-minute walk. An unbeaten site is "
+                      "one that no other site beats on both. Jobs, pairs and growth follow the job data control. Growth to 2030 comes from the city's large-project development pipeline "
+                      "(projected)."),
+            Z("horz", size=44, kids=(p(P_BRAND), p(P_JOBS), legend("Pareto", cand.d(front), size=420))),
+            Z("horz", kids=(Z("sheet", name="Pareto"), Z("vert", kids=(legend("Pairs", pp.names, size=28), Z("sheet", name="Pairs", size=262),
+                                                                       Z("sheet", name="Growth"))))),
             footer())), ["Pareto", "Pairs", "Growth"]),
         Dash("6 Verify", Z("vert", kids=(
-            *headline("Can we trust this? What would change the answer?",
-                      "Choosing a strategy first does not rescue the ranking: under the main job reading no corridor is robust "
-                      "within any single weighting. 7 of the 23 job blocks that dominate a site's 10-minute jobs hold over 10 jobs "
-                      "per 1,000 sq ft of floor area, the mark of a payroll recorded at one address; the main reading sets those 7 "
-                      "aside. Orange: likely payroll address. Dark: plausible. Light: floor area unknown."),
-            Z("horz", size=44, kids=(p(P_BRAND), p(P_JOBS), Z("blank"))),
+            *headline("What changes the picks", verify_sub()),
+            Z("horz", size=44, kids=(p(P_BRAND), p(P_JOBS), legend("Job blocks", jb.d(pl), size=520))),
             Z("horz", kids=(Z("sheet", name="Per strategy"), Z("sheet", name="Job blocks"))),
             footer())), ["Per strategy", "Job blocks"]),
     ]
     st = story("Boston's Morning Coffee Run", TITLE, [
-        ("1 Decide: no corridor is robust; two picks on zoning hold", "1 Decide"),
-        ("2 Compare: Dunkin' owns the short walk", "2 Compare"),
+        ("1 Decide: two sites to test", "1 Decide"),
+        ("2 Compare: more residents live near a Dunkin'", "2 Compare"),
         ("3 Commute: coffee on the way to the T", "3 Commute"),
-        ("4 Predict: model margins and sales ranges", "4 Predict"),
-        ("5 Expand: which sites add the most", "5 Expand"),
-        ("6 Verify: what would change the answer", "6 Verify"),
+        ("4 Predict: model checks and projected sales", "4 Predict"),
+        ("5 Expand: where a new store adds the most", "5 Expand"),
+        ("6 Verify: what changes the picks", "6 Verify"),
     ])  # fmt: skip
     return sources, S, D, st
 

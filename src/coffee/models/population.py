@@ -245,18 +245,18 @@ def run(con, run_id: str) -> dict:
 
 def _status_text(res: dict) -> str:
     st = res.get("status", "kept" if res["keep"] else "dropped")
-    return {"kept": "kept (D19, D70)",
-            "tied": "tied with baseline A (D70); baseline A is the prediction, the model is context only",
-            "dropped": "dropped (D17); baseline A is the prediction"}[st]  # fmt: skip
+    return {"kept": "kept",
+            "tied": "tied with baseline A; baseline A is the prediction, the model is context only",
+            "dropped": "dropped; baseline A is the prediction"}[st]  # fmt: skip
 
 
 def write_card(res: dict, run_id: str) -> None:
     m, a, b = res["model"], res["baseline_a"], res["baseline_b"]
     L = [
-        "# Model card: population (current residents), Phase 4B",
+        "# Model card: population (current residents)",
         "",
         f"Run `{run_id}`. Status: **{_status_text(res)}**. "
-        "Every modeling call is decided by the automated process, not human-reviewed (D51). Predictions are **modeled**.",
+        "Every modeling call is decided by the automated process, not human-reviewed. Predictions are **modeled**.",
         "",
         "## Target and data",
         "",
@@ -276,7 +276,7 @@ def write_card(res: dict, run_id: str) -> None:
         f"| Baseline B: ACS block-group totals by 2020 shares (comparison only; uses the target) | {b['mae']:.2f} | {b['rmse']:.2f} | {b['bg_mae']:.1f} | {b['city_total']:,.0f} |",
         f"| Target | | | | {res['target_total']:,.0f} |",
         "",
-        f"Keep rule (D19, D70): the model's held-out MAE must beat baseline A's ({m['mae']:.2f} vs "
+        f"Keep rule: the model's held-out MAE must beat baseline A's ({m['mae']:.2f} vs "
         f"{a['mae']:.2f}), in at least 80% of 4,000 paired bootstrap resamples of the blocks: it beats "
         f"it in {res['margin']['higher']:.1%} (whole neighborhoods resampled: "
         f"{res['margin_neighborhoods']['higher']:.1%}) → **{res['status']}**. "
@@ -304,11 +304,13 @@ def write_card(res: dict, run_id: str) -> None:
         "",
         "## Limits and checks not run",
         "",
-        "- The FY11 backtest (D36) needs 2010 block populations and the 2010-2020 block "
-        "relationship file (N09), which are not loaded; baseline B is reported side by side instead.",
-        "- The city-total check against the Census city estimate (N05, ±3%) is not run: N05 is not "
+        "- The FY11 backtest needs 2010 block populations and the 2010-2020 block "
+        "relationship file, which are not loaded; baseline B is reported side by side instead.",
+        "- The city-total check against the Census city estimate (within 3%) is not run: that estimate is not "
         "loaded. The 2021-2025 ACS block-group comparison waits for its 21 Jan 2027 release.",
-        "- The Article 80 check (completed housing gains residents) waits for S31, not loaded.",
+        "- Not run as a model check: whether blocks with completed projects from the city's large-project "
+        "development pipeline gain modeled residents. The scenarios use that project list only to confirm housing "
+        "change in candidate corridors (`reports/05_growth.md`).",
         "- Group quarters are held at 2020 values.",
         "",
         "## Feature importance (gain, final model)",

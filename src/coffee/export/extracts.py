@@ -9,6 +9,8 @@ human-reviewed (D51).
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -83,10 +85,10 @@ def _write(name: str, df: pd.DataFrame, label, metric_id: str, scenario: str, da
     OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT / f"{name}.csv", index=False, lineterminator="\n", float_format="%.6g")
     DESCRIPTIONS[name] = described | {
-        "label": "observed, modeled or projected (honesty rules)",
-        "metric_id": "report_metric family the row belongs to",
+        "label": "observed, modeled or projected",
+        "metric_id": "the metric family the row belongs to (report_metric)",
         "scenario": "the scenario or setting the row was computed under",
-        "source_dates": "source IDs and their source dates (docs/plan.md, Data sources)",
+        "source_dates": "source IDs (key in ATTRIBUTION.md) and their source dates",
     }
     return {"rows": int(len(df)), "columns": list(df.columns)}
 
@@ -429,25 +431,43 @@ def model_status() -> pd.DataFrame:
 
 
 def attribution() -> None:
-    (OUT / "ATTRIBUTION.md").write_text(
-        """# Attribution for `public_data/`
+    """[D79] Credits in plain words, with a key to the source IDs the `source_dates` column uses."""
+    import glob
+    import re
 
-These extracts are derived from the sources below; each file's `source_dates` column names the ones it
-rests on. Built by the automated process, not human-reviewed (D51).
+    from coffee.export.tableau import SOURCE_NAMES
+
+    used = set()
+    for f in glob.glob(str(OUT / "*.csv")):
+        d = pd.read_csv(f, usecols=lambda c: c == "source_dates")
+        if "source_dates" in d:
+            used |= set(re.findall(r"\b[NS]\d{2}\b", " ".join(d["source_dates"].dropna().astype(str))))
+    key = "\n".join(f"| {k} | {SOURCE_NAMES.get(k, 'see reports/source_manifest.csv')} |" for k in sorted(used))
+    (OUT / "ATTRIBUTION.md").write_text(
+        f"""# Attribution for `public_data/`
+
+These extracts are derived from the sources below. Built by the automated process, not human-reviewed.
 
 - **OpenStreetMap** contributors: walking network, entrances and opening hours. Open Database License
   (ODbL 1.0): derived data stay under the ODbL, with attribution.
 - **Overture Maps Foundation**: place records (CDLA Permissive 2.0, with each upstream source's credits).
-- **City of Boston** open data (Analyze Boston): food licenses, inspections, parcels and assessments; BPDA
-  (Boston Planning) open data: zoning subdistricts and the Article 80 project list.
+- **City of Boston** open data (Analyze Boston): food licenses, inspections, parcels and assessments.
+- **Boston Planning** (BPDA) open data: zoning subdistricts and the city's large-project (Article 80)
+  development pipeline.
 - **MassGIS**: colleges, hospitals and boundary layers.
 - **U.S. Census Bureau**: 2020 decennial counts, ACS 2020–2024 summary files and LEHD LODES 2024 jobs.
 - **MBTA**: GTFS stops, pathways and gate entries.
 - **Boston Region MPO** (CTPS): pedestrian counts.
-- **Massport**: the public Logan map feed (desk check, Phase 2).
-- Starbucks' benchmark revenue is derived from its public Form 10-K (N06).
+- **Massport**: the public Logan map feed (desk check).
+- Starbucks' benchmark revenue is derived from its public Form 10-K.
 
-No store locator, menu, rating or personal data is included (D42, D52).
+No store locator, menu, rating or personal data is included.
+
+## Source IDs in the `source_dates` column
+
+| ID | Source |
+| --- | --- |
+{key}
 """,
         encoding="utf-8",
         newline="\n",
@@ -516,16 +536,174 @@ def partners(con, jobs=None) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+# [D79] Meanings for every column the per-file descriptions leave open: shared names first, then
+# file-specific ones. Low, middle and high (p10, p50, p90) are percentiles of 10,000 simulations.
+COMMON = {
+    "brand": "Dunkin or Starbucks", "candidate_id": "candidate site ID (K- and the parcel ID)",
+    "corridor_id": "corridor: a named street spine, numbered when one street has several",
+    "corridor": "corridor: a named street spine, numbered when one street has several",
+    "corridor_type": "corridor type from the clustering (for example commuter hub, medical)",
+    "street": "street of the site's frontage point",
+    "site_label": "plain site name: the corridor and, where it has several sites, the site's number west to east",
+    "venue_set": "stores counted: primary_set = street stores only, secondary_set = also counters in other businesses",
+    "weight": "people counted: pop = 2020 residents, pop_now = current residents (modeled), jobs = jobs",
+    "unit": "unit of the value", "run_id": "pipeline run that produced the row",
+    "lon": "longitude (EPSG:4326)", "lat": "latitude (EPSG:4326)",
+    "minutes": "walk limit in minutes", "limit_min": "walk limit in minutes", "speed": "walking speed, m/min",
+    "alpha": "residents' share of the weight (1 = residents only, 0 = jobs only)",
+    "runs_2020": "runs in which the corridor is top three, counting 2020 residents",
+    "runs_modeled": "runs in which the corridor is top three, counting current residents (modeled)",
+    "neighborhood": "Boston neighborhood",
+}
+FILL = {
+    "access_by_neighborhood": {
+        "both": "people within the walk of both brands", "dunkin_only": "people within the walk of Dunkin' only",
+        "starbucks_only": "people within the walk of Starbucks only", "neither": "people within the walk of neither brand",
+        "unknown": "people whose walk could not be placed (a bound, never counted as zero)",
+        "total": "all people counted in the neighborhood"},
+    "candidates": {
+        "status": "candidate, or a site under shore review or cross-border context outside Boston",
+        "new_residents": "residents newly within a 10-minute walk if the site opened (modeled)",
+        "new_jobs": "jobs newly within a 10-minute walk, all jobs counted (modeled)",
+        "new_jobs_d73_6": "new jobs with the stricter payroll test (6 jobs per 1,000 sq ft) applied",
+        "new_jobs_set_aside": "new jobs with every flagged block left out",
+        "pareto_all": "True if no other site beats it on both new residents and new jobs, all jobs counted",
+        "pareto_d73_6": "the same, with the stricter payroll test", "pareto_set_aside": "the same, every flagged block left out"},
+    "coverage_curves": {"brand": "dunkin or starbucks"},
+    "decision_corridors": {
+        "new_residents_10min_modeled": "residents newly within 10 minutes (modeled)",
+        "new_jobs_10min_modeled": "jobs newly within 10 minutes, all jobs counted (modeled)",
+        "neither_residents_modeled": "of those residents, how many are near neither chain",
+        "rival_only_residents_modeled": "of those residents, how many are near only the rival",
+        "survival_5y_modeled": "5-year survival probability (modeled)",
+        "suitability_pct_modeled": "site suitability percentile among candidates (modeled)",
+        "net_sales_p10_projected": "projected net new sales, low (10th percentile), all jobs counted",
+        "net_sales_p50_projected": "projected net new sales, middle (50th percentile), all jobs counted",
+        "net_sales_p90_projected": "projected net new sales, high (90th percentile), all jobs counted",
+        "sales_unit": "Starbucks: dollars a year; Dunkin': index, average existing street store = 100",
+        "field_zoning": "zoning from the city map (desk check)", "field_barriers": "major-road crossings within 100 m",
+        "field_nearby_cafes": "coffee shops within 400 m", "field_availability": "storefront availability (not observable at a desk)",
+        "main_reading": "True for the pick under the default job data",
+        "net_sales_p10_d73": "projected net new sales, low, default job data",
+        "net_sales_p50_d73": "projected net new sales, middle, default job data",
+        "net_sales_p90_d73": "projected net new sales, high, default job data",
+        "cannibalized_share_d73": "share of the middle projection taken from the brand's own stores",
+        "robust_label": "whether the corridor ranks consistently (63 of 90 runs under both resident counts)",
+        "survival_status": "how the survival model fared", "suitability_status": "how the suitability model fared"},
+    "equal_footprint": {
+        "value": "people (or jobs) within 10 minutes in this part of the lead (modeled)",
+        "denominator": "city total of the people counted",
+        "limitation": "the comparison: Dunkin' cut to as many stores as Starbucks (k)"},
+    "field_desk_review": {
+        "why_finalist": "why the site was reviewed", "entrance": "where the entrance point comes from",
+        "frontage": "parcel land use and whether the frontage is usable", "barriers": "major-road crossings within 100 m",
+        "availability_signs": "storefront availability (not observable at a desk)", "nearby_cafes": "coffee shops within 400 m",
+        "zoning": "zoning from the city map (desk check)", "flood": "flood overlay (not checked)",
+        "status": "candidate status"},
+    "growth_corridors": {
+        "jobs": "job data option the row uses",
+        "new_residents_now_modeled": "residents newly within 10 minutes today (modeled)",
+        "growth_p10": "residents added by 2030, low (10th percentile)",
+        "growth_p90": "residents added by 2030, high (90th percentile)",
+        "completed_units_since_2018": "completed housing units approved since 2018 in the site's new reach",
+        "future_p50": "new reach in 2030, middle projection", "rank_now": "rank today", "rank_2030": "rank in 2030",
+        "case": "effect of growth on the rank: strengthens, holds or weakens",
+        "housing_change_confirmed": "True if completed housing lies in the new reach (desk check)"},
+    "headline_metrics": {},
+    "job_blocks": {
+        "share_city_jobs": "share of all Boston jobs", "candidates_dominated": "sites whose nearby jobs this block dominates",
+        "jobs_per_1000sqft": "jobs per 1,000 sq ft of non-residential floor space"},
+    "model_status": {
+        "model": "model and the baseline it must beat", "measure": "the test score used",
+        "model_value": "the model's score", "baseline_value": "the baseline's score", "resampled": "what was resampled"},
+    "pair_partners": {
+        "first_site": "first site", "first_score": "first site's score: average % of city residents and jobs newly reached",
+        "best_partner": "the second site that adds the most", "naive_partner": "the next-best single site",
+        "naive_union_score": "pair score with the next-best single site (average % of residents and jobs)",
+        "first_site_label": "first site, plain name", "best_partner_label": "best partner, plain name",
+        "naive_partner_label": "next-best single site, plain name"},
+    "rank_heatmap": {
+        "resident_baseline": "resident count: pop = 2020, pop_now = current (modeled)",
+        "truncated": "True if the walk limit exceeds the stored 15-minute catchment",
+        "top_site": "the run's top site", "top_score": "its score", "pick": "the pick with default settings",
+        "pick_score": "the pick's score in this run", "regret": "how far the pick falls short of the run's top site"},
+    "robust_counts": {}, "robust_readings": {},
+    "sales_finalists": {
+        "net_p50": "projected net new sales, middle", "net_p90": "projected net new sales, high",
+        "gross_p50": "projected gross new sales, middle (before sales taken from own stores)",
+        "cannibalized_share_p50": "share of the middle projection taken from the brand's own stores"},
+    "sales_set_aside": {
+        "p10_all": "projected net new sales, low, all jobs counted", "p50_all": "middle, all jobs counted",
+        "p90_all": "high, all jobs counted", "p10_set_aside": "low, every flagged block left out",
+        "p90_set_aside": "high, every flagged block left out", "rank_all": "rank, all jobs counted",
+        "rank_set_aside": "rank, every flagged block left out", "p10_d73": "low, default job data",
+        "p50_d73": "middle, default job data", "p90_d73": "high, default job data", "rank_d73": "rank, default job data",
+        "p50_d73_6": "middle, stricter payroll test",
+        "cannibalized_share_d73": "share of the middle projection taken from the brand's own stores"},
+    "signature_detour": {
+        "brand": "dunkin or starbucks", "numerator": "people who can stop on the way",
+        "denominator": "people walking to rapid transit"},
+    "source_dates": {
+        "source_id": "source ID (key in ATTRIBUTION.md)", "file_label": "file within the source",
+        "source_date": "date the source states", "fetched_utc": "when it was downloaded (UTC)"},
+    "strategy_robust": {
+        "runs_per_baseline": "runs per weighting under each resident count", "bar": "runs needed to count as consistent"},
+    "survival_curves": {"category": "Dunkin, Starbucks or other coffee-first stores", "years": "years since opening",
+                        "stores": "stores still being followed at that point"},
+}  # fmt: skip
+DTYPE = {"object": "text", "int64": "integer", "float64": "number", "bool": "true/false"}
+# [D79] meanings written in plain words where the per-file description used codes or project terms
+OVERRIDE = {
+    ("candidates", "score_a50"): "score with residents and jobs weighted equally: average % of city residents and jobs "
+                                 "newly within 10 minutes (street stores, 2020 residents)",
+    ("candidates", "new_jobs_d73"): "new jobs with the default job data (likely payroll addresses left out)",
+    ("candidates", "pareto_d73"): "True if no other site beats it on both new residents and new jobs, default job data",
+    ("decision_corridors", "role"): "the site's role: pick, runner-up, top projected sales or ruled out",
+    ("decision_corridors", "new_jobs_10min_d73"): "new jobs within 10 minutes, default job data",
+    ("decision_corridors", "best_sales_main"): "True for the brand's top projected-sales site, default job data",
+    ("decision_corridors", "site_label"): "plain site name; sites on one corridor numbered west to east",
+    ("decision_corridors", "map_no"): "the site's number on the decision map",
+    ("job_blocks", "plausibility"): "floor-space check at 10 jobs per 1,000 sq ft: likely payroll address, plausible "
+                                    "density or floor space unknown",
+    ("job_blocks", "plausibility_at_6"): "the same check at 6 jobs per 1,000 sq ft",
+    ("model_status", "beats_share"): "share of 4,000 paired resamples in which the model beats its baseline (kept at 80%)",
+    ("pair_partners", "jobs"): "job data option (\"likely administrative set aside\" is the default)",
+    ("robust_readings", "jobs"): "job data option (\"likely administrative set aside\" is the default)",
+    ("robust_counts", "robust_label"): "robust: top three in 63 of 90 runs under both resident counts; baseline-sensitive: "
+                                       "under one only; not robust: neither",
+    ("robust_readings", "robust_label"): "robust: top three in 63 of 90 runs under both resident counts; "
+                                         "baseline-sensitive: under one only; not robust: neither",
+    ("sales_finalists", "net_p10"): "projected net new sales, low (10th percentile)",
+    ("sales_set_aside", "p50_set_aside"): "projected net new sales, middle, every flagged block left out",
+    ("strategy_robust", "robust_label"): "whether the corridor is top three in 13 of 18 runs under both resident counts, "
+                                         "within one weighting (a later check)",
+}  # fmt: skip
+
+
+def _plain(m: str) -> str:
+    """[D79] No decision codes or project terms in a column meaning."""
+    m = re.sub(r"\s*\((?:D\d{2}(?:, D\d{2})*)\)", "", m)
+    m = re.sub(r"\bD\d{2}:?\s*", "", m)
+    for a, b in (("P10", "low (10th percentile)"), ("P50", "middle (50th percentile)"), ("P90", "high (90th percentile)"),
+                 ("primary set", "street stores"), ("main reading", "default job data"), ("job reading", "job data option"),
+                 ("set aside", "left out"), ("resident baseline", "resident count"), ("near miss", "runner-up")):  # fmt: skip
+        m = m.replace(a, b)
+    return m
+
+
 def write_dictionary() -> None:
     L = ["# Data dictionary: public extracts (`public_data/`)", "",
-         "Built by `python -m coffee export --steps extracts` (Phase 6, D68). Every file is aggregated or "
-         "public-geometry data; none holds personal or owner fields, business or franchisee names, or store "
-         "addresses (D42). Every row carries `label`, `metric_id`, `scenario` and `source_dates`. A missing "
-         "value is empty, never zero. Built by the automated process, not human-reviewed (D51).", ""]  # fmt: skip
+         "Built by `python -m coffee export --steps extracts`. Every file is aggregated or public-geometry data. None "
+         "holds personal or owner fields, business or franchisee names, or store addresses. Every row carries `label`, "
+         "`metric_id`, `scenario` and `source_dates`. A missing value is empty, never zero. Low, middle and high "
+         "(p10, p50, p90) are the 10th, 50th and 90th percentiles of 10,000 simulations. Built by the automated "
+         "process, not human-reviewed.", ""]  # fmt: skip
     for name in sorted(DESCRIPTIONS):
         df = pd.read_csv(OUT / f"{name}.csv", nrows=5)
         L += [f"## `{name}.csv`", "", "| Column | Type | Meaning |", "| --- | --- | --- |"]
         for c in df.columns:
-            L.append(f"| `{c}` | {df[c].dtype} | {DESCRIPTIONS[name].get(c, '')} |")
+            meaning = (OVERRIDE.get((name, c)) or _plain(DESCRIPTIONS[name].get(c) or "") or FILL.get(name, {}).get(c)
+                       or COMMON.get(c, ""))  # fmt: skip
+            L.append(f"| `{c}` | {DTYPE.get(str(df[c].dtype), str(df[c].dtype))} | {meaning} |")
         L.append("")
     (ROOT / "docs" / "data_dictionary.md").write_text("\n".join(L), encoding="utf-8", newline="\n")

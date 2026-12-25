@@ -16,8 +16,8 @@ import pandas as pd
 from coffee import ROOT
 from coffee.export.docs import FMT
 
-DOCS = ["reports/06_memo.md", "reports/06_resume_bullets.md", "docs/walkthrough_script.md",
-        "docs/technical_appendix.md", "README.md", "tableau/dashboard_spec.md"]  # fmt: skip
+DOCS = ["reports/06_memo.md", "docs/technical_appendix.md", "README.md"]
+PRIVATE = ["private/resume_bullets.md"]  # [D79] checked when present; not in the public repository
 NUM = re.compile(r"(?<![\w.\-/#`$:])\$?\d[\d,]*(?:\.\d+)?(?:%|M)?(?![\w/])")
 SETTINGS = {"0", "1", "2", "3", "4", "5", "6", "7", "10", "15", "20", "60", "63", "80", "90", "96", "100", "150", "180", "400",
             "800", "2018", "2020", "2024", "2030", "10,000",
@@ -33,7 +33,7 @@ def _body_and_sources(text: str, readme: bool) -> tuple[str, list[dict]]:
         a, b = text.find("<!-- case-study:start -->"), text.find("<!-- case-study:end -->")
         text = text[a:b] if a >= 0 and b > a else ""
     rows = [m.groupdict() for m in (ROW.match(line.strip()) for line in text.splitlines()) if m]
-    body = text.split("## Number sources")[0] if "## Number sources" in text else text
+    body = re.split(r"## Number sources|<details><summary>Number sources", text)[0]
     body = re.sub(r"<!-- settings -->.*?<!-- /settings -->", " ", body, flags=re.S)
     body = re.sub(r"`[^`]*`", " ", body)  # code spans: IDs, paths
     body = re.sub(r"\]\([^)]*\)", "]", body)  # link targets
@@ -45,7 +45,7 @@ def _body_and_sources(text: str, readme: bool) -> tuple[str, list[dict]]:
 
 def check_docs(vals: dict) -> dict:
     problems, counted = [], 0
-    for rel in DOCS:
+    for rel in DOCS + [d for d in PRIVATE if (ROOT / d).exists()]:
         p = ROOT / rel
         if not p.exists():
             problems.append(f"{rel}: missing")
@@ -68,7 +68,8 @@ def check_docs(vals: dict) -> dict:
             if t in shown or t in SETTINGS or t.lstrip("+") in shown:
                 continue
             problems.append(f"{rel}: untraced number {t}")
-    return {"documents": len(DOCS), "numbers_checked": counted, "problems": problems}
+    return {"documents": len(DOCS) + sum((ROOT / d).exists() for d in PRIVATE), "numbers_checked": counted,
+            "problems": problems}
 
 
 def check_extracts(con) -> dict:
