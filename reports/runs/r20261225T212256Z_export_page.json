@@ -1,0 +1,13 @@
+{
+  "run_id": "r20261225T212256Z",
+  "page": "docs/index.html",
+  "screens": [
+    "1_decide.png",
+    "2_compare.png",
+    "3_commute.png",
+    "4_predict.png",
+    "5_expand.png",
+    "6_verify.png"
+  ],
+  "tableau_public": "https://public.tableau.com/app/profile/advait.kulkarni1696/viz/BostonsMorningCoffeeRunDunkinvsStarbucks/BostonsMorningCoffeeRun"
+}

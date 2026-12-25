@@ -12,6 +12,7 @@ https://conda.anaconda.org/conda-forge/noarch/font-ttf-ubuntu-0.83-hc364b38_5.co
 https://conda.anaconda.org/conda-forge/win-64/git-2.56.1-h57928b3_1.conda#719221101cff53945e2fbceee16a850b
 https://conda.anaconda.org/conda-forge/win-64/libexpat-2.11.0-h5461014_0.conda#43d708327c448e8cf7299a92c7fbe96e
 https://conda.anaconda.org/conda-forge/win-64/libopentelemetry-cpp-headers-1.30.0-h57928b3_2.conda#4d5e359ba868a674ab65e00e72eaefeb
+https://conda.anaconda.org/conda-forge/win-64/libtableauhyperapi-0.0.27579.r177441d5-h052ad9d_0.conda#aaa3aa8c01ef50cc20c9ee4199d7ede9
 https://conda.anaconda.org/conda-forge/win-64/nlohmann_json-3.12.0-h5112557_2.conda#faf4e3f7981777629dd7cbef578834ad
 https://conda.anaconda.org/conda-forge/noarch/nomkl-1.0-h5ca1d4c_0.tar.bz2#9a66894dfd07c4510beb6b3f9672ccc0
 https://conda.anaconda.org/conda-forge/noarch/opencl-headers-2025.06.13-h1b0b807_1.conda#523d7cfc4aec2710babb22cf94dd14c7
@@ -190,7 +191,7 @@ https://conda.anaconda.org/conda-forge/win-64/aws-c-event-stream-1.0.0-h494ec6a_
 https://conda.anaconda.org/conda-forge/win-64/aws-c-http-1.3.3-h0fe4c94_0.conda#ccae49c7360508aff38e35f27e0ce663
 https://conda.anaconda.org/conda-forge/win-64/azure-storage-blobs-cpp-12.19.1-hf9ef8f6_2.conda#2f16c50b4c506b553cdf02ae2f1fecf7
 https://conda.anaconda.org/conda-forge/win-64/brotli-1.2.1-hc8c2fe1_1.conda#26100cc9193b0557b38ff07a7672cc07
-https://conda.anaconda.org/conda-forge/win-64/cffi-2.1.1-py312he06e257_4.conda#eaa6b8adb6e2c213b8b190acbc87c89c
+https://conda.anaconda.org/conda-forge/win-64/cffi-1.17.1-py312he06e257_1.conda#a73ee5cb34f7a18dd6a11015de607e15
 https://conda.anaconda.org/conda-forge/noarch/deprecated-3.0.1-pyhc364b38_0.conda#3e3aa1ff1a1042830bbaa446def7b80c
 https://conda.anaconda.org/conda-forge/noarch/email-validator-2.4.0-pyh5ded981_0.conda#b883432125f6ee7e1e9dd7267162a56a
 https://conda.anaconda.org/conda-forge/noarch/exceptiongroup-1.3.2-pyh5ded981_0.conda#0af4199bba4905751d25634be9caf7bc
@@ -232,6 +233,7 @@ https://conda.anaconda.org/conda-forge/win-64/aws-c-auth-1.1.0-h3e8df94_1.conda#
 https://conda.anaconda.org/conda-forge/win-64/aws-c-mqtt-1.1.5-h9ab5774_1.conda#44f7ceca410286542b2dcbe104d29e30
 https://conda.anaconda.org/conda-forge/win-64/azure-storage-files-datalake-cpp-12.17.0-hb3797f1_1.conda#fd335a379d4f353a1e749a53a5cfbadf
 https://conda.anaconda.org/conda-forge/win-64/contourpy-1.4.0-py312hcdc3c8d_3.conda#50762e8c0ed75924ccab92c8ae8b8a23
+https://conda.anaconda.org/conda-forge/win-64/cryptography-47.0.0-py312h232196e_0.conda#878e4339465a5b3be8238e1e03c81f49
 https://conda.anaconda.org/conda-forge/noarch/email_validator-2.4.0-hc364b38_0.conda#a8506bd1c6ca9a4acc8980a0e6931999
 https://conda.anaconda.org/conda-forge/noarch/flask-3.1.3-pyhcf101f3_1.conda#156398929bf849da6df8f89a2c390185
 https://conda.anaconda.org/conda-forge/win-64/fontconfig-2.18.4-hbf4c354_0.conda#b05244b78033f055094188656c3a3678
@@ -251,19 +253,20 @@ https://conda.anaconda.org/conda-forge/win-64/pandas-2.3.3-py312hc128f0a_2.conda
 https://conda.anaconda.org/conda-forge/win-64/pillow-13.0.0-py312h7bb5964_1.conda#9a5fbe488a93f3935382f3cb29c8562a
 https://conda.anaconda.org/conda-forge/noarch/pip-26.3.1-pyh8b19718_0.conda#b1f30a236b30e3fa02df7e1d98d0038d
 https://conda.anaconda.org/conda-forge/win-64/pydantic-core-2.50.5-py312ha6491b7_0.conda#dad22f1ede11c9138c67a2757b78e3ed
+https://conda.anaconda.org/conda-forge/win-64/pynacl-1.5.0-py312hc560f31_3.conda#c0c5ade781f5914663ba090a86088af0
 https://conda.anaconda.org/conda-forge/noarch/pytest-9.2.0-pyhc364b38_1.conda#f0cfded84ced11a9dfb3790c4c1c0b63
 https://conda.anaconda.org/conda-forge/win-64/python-duckdb-2.0.1-py312h0827de7_0.conda#dd9356c6f01d5b7b0fffca86786340b1
 https://conda.anaconda.org/conda-forge/win-64/rapidfuzz-4.0.0-py312hb1e0222_0.conda#cb270c7c507c28a748f10134cd964283
 https://conda.anaconda.org/conda-forge/noarch/rich-15.0.0-pyhcf101f3_0.conda#0242025a3c804966bf71aa04eee82f66
 https://conda.anaconda.org/conda-forge/win-64/scipy-1.18.1-py312h733f07b_5.conda#ba1c0a1227df71ed865386d98fd2dfc7
 https://conda.anaconda.org/conda-forge/noarch/starlette-1.11.2-pyh5ded981_0.conda#439a86c0600ba6b862af2942cbe674b0
+https://conda.anaconda.org/conda-forge/win-64/tableauhyperapi-0.0.27579-py312hf11974a_0.conda#831e0f65dff053c4c46e8518f69981e7
 https://conda.anaconda.org/conda-forge/noarch/uvicorn-0.58.0-pyhe2676ad_0.conda#29b3c1baf76fa5b747bfd78cd2656fcd
 https://conda.anaconda.org/conda-forge/noarch/alembic-1.20.1-pyh5ded981_0.conda#3533ebb7cc0d99c1dda5b96c5590cd76
 https://conda.anaconda.org/conda-forge/noarch/autograd-1.9.1-pyhd8ed1ab_0.conda#f332a7de084e08b9bd76f7c384b9adc5
 https://conda.anaconda.org/conda-forge/win-64/aws-c-s3-1.5.3-hcc0ef0a_2.conda#73db20e21503fb62a2bc693d7f7f1429
 https://conda.anaconda.org/conda-forge/win-64/cairo-1.18.6-h3b62391_3.conda#ef9c0e3980b6ee61a828f1051d2b65a3
 https://conda.anaconda.org/conda-forge/win-64/charset-normalizer-3.5.3-hdf863ae_0.conda#43df0e8fdf86c2a0de37645f5780c842
-https://conda.anaconda.org/conda-forge/win-64/cryptography-51.0.1-py311h22a2859_0.conda#6b424a71be27009d5ad65fdcfa3bb3ed
 https://conda.anaconda.org/conda-forge/win-64/ecos-2.0.14-np2py312h226b611_4.conda#102a0ed7d12792910716c3930b2d7e31
 https://conda.anaconda.org/conda-forge/noarch/flask-cors-6.0.5-pyhcf101f3_0.conda#0bb2541204945f51b74e4b1354294895
 https://conda.anaconda.org/conda-forge/noarch/formulaic-1.2.2-pyhd8ed1ab_0.conda#f18f43fb3e20ab309d46faebfb3348b0
@@ -273,9 +276,9 @@ https://conda.anaconda.org/conda-forge/win-64/libgoogle-cloud-3.14.2-hd64e1af_0.
 https://conda.anaconda.org/conda-forge/noarch/lightgbm-4.7.0-cpu_py_h6f8b580_8.conda#dfb259fe5a294f1b15d42bd7664f633d
 https://conda.anaconda.org/conda-forge/noarch/opentelemetry-exporter-http-transport-0.67b2-pyh5ded981_0.conda#af0bce70d01bf56ae47fe40ba87cfb2b
 https://conda.anaconda.org/conda-forge/noarch/opentelemetry-semantic-conventions-0.67b2-pyhd8ed1ab_0.conda#3ac52f34bdb03cb5383a989f2a66db9c
+https://conda.anaconda.org/conda-forge/noarch/paramiko-5.1.0-pyhd8ed1ab_0.conda#86d5de42a388f908d16cf7ff38895504
 https://conda.anaconda.org/conda-forge/noarch/prometheus_flask_exporter-0.23.2-pyhd8ed1ab_0.conda#9a3090bbdda5cb17e0181bee26672b08
 https://conda.anaconda.org/conda-forge/noarch/pydantic-2.14.4-pyh5ded981_0.conda#7d1c1c1a2f13cdd32eb4fafbef4d2ce7
-https://conda.anaconda.org/conda-forge/win-64/pynacl-1.6.2-py311h12655fe_6.conda#6266af051b2899291ae90976fdebca52
 https://conda.anaconda.org/conda-forge/noarch/python-abi3-3.12-hd2c606e_3.conda#525d24e922797cf278e68757919ea34b
 https://conda.anaconda.org/conda-forge/win-64/qdldl-python-0.1.9.post1-np2py312hc4a3bb3_3.conda#9892f60012786fc8b2ec17abb1b4ef01
 https://conda.anaconda.org/conda-forge/noarch/rich-toolkit-0.20.6-pyh5ded981_0.conda#4789440719d4058df5e4fc94186738f8
@@ -287,7 +290,6 @@ https://conda.anaconda.org/conda-forge/win-64/libgoogle-cloud-storage-3.14.2-he1
 https://conda.anaconda.org/conda-forge/win-64/libharfbuzz-15.2.0-h9acc90c_1.conda#1545e91459510663bcadc84923d706f1
 https://conda.anaconda.org/conda-forge/noarch/opentelemetry-sdk-1.46.2-pyhd8ed1ab_0.conda#14cb0b4c901b1ee04f15dfe7d2fe30b9
 https://conda.anaconda.org/conda-forge/win-64/osqp-1.1.3-np2py312hc4a3bb3_3.conda#8b62a6f50ae3fb339e5176e7d9a2124e
-https://conda.anaconda.org/conda-forge/noarch/paramiko-5.1.0-pyhd8ed1ab_0.conda#86d5de42a388f908d16cf7ff38895504
 https://conda.anaconda.org/conda-forge/noarch/pydantic-extra-types-2.11.1-pyhcf101f3_0.conda#96513760035d70917819a2840155d23a
 https://conda.anaconda.org/conda-forge/noarch/pydantic-settings-2.16.4-pyh5ded981_0.conda#195a9bc4e3ea4e50fc5bc55b891db88e
 https://conda.anaconda.org/conda-forge/noarch/requests-2.34.2-pyhcf101f3_0.conda#4a85203c1d80c1059086ae860836ffb9

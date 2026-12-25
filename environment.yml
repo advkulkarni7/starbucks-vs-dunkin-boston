@@ -30,6 +30,7 @@ dependencies:
   - openpyxl
   # Phase 6: public-release history rewrite (run on a fresh clone only, D68)
   - git-filter-repo
-  - ffmpeg  # D71: encodes the captioned walkthrough video
+  # D81: packs the workbook's data as Tableau extracts (binaries in Library/bin)
+  - tableauhyperapi
   # BLAS backend: OpenBLAS (MKL 2026.3 crashed SciPy's L-BFGS-B on this machine, 24 Dec 2026)
   - libblas=*=*openblas

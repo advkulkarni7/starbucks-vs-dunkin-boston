@@ -1,0 +1,24 @@
+{
+  "run_id": "r20261225T212256Z",
+  "workbook": "tableau\\boston_coffee_run.twbx",
+  "sheets": 18,
+  "dashboards": 6,
+  "story_points": 6,
+  "extracts": [
+    "Data/Extracts/access_by_neighborhood.hyper",
+    "Data/Extracts/candidates.hyper",
+    "Data/Extracts/coverage_curves.hyper",
+    "Data/Extracts/decision_corridors.hyper",
+    "Data/Extracts/equal_footprint.hyper",
+    "Data/Extracts/growth_corridors.hyper",
+    "Data/Extracts/job_blocks.hyper",
+    "Data/Extracts/model_status.hyper",
+    "Data/Extracts/outlet_waterfall.hyper",
+    "Data/Extracts/pair_partners.hyper",
+    "Data/Extracts/robust_readings.hyper",
+    "Data/Extracts/sales_set_aside.hyper",
+    "Data/Extracts/signature_detour.hyper",
+    "Data/Extracts/strategy_robust.hyper",
+    "Data/Extracts/survival_curves.hyper"
+  ]
+}

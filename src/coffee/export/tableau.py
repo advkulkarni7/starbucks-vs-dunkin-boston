@@ -1,6 +1,7 @@
 """[D75] The Tableau workbook: the plan's 10 views in 6 chapters (D12), built from public_data/.
 
-Writes tableau/boston_coffee_run.twbx: the workbook plus the CSVs it reads, so it opens in Tableau
+Writes tableau/boston_coffee_run.twbx: the workbook plus its data as packed Hyper extracts built from
+public_data/ (D81: Tableau Public opens and saves only extract-based workbooks), so it opens in Tableau
 Desktop or the free Tableau Public app with no other files. The XML follows the format Tableau
 Desktop 2026.3 writes, checked against the sample workbooks that ship with it. Every number comes
 from public_data/; observed, modeled and projected labels travel in titles and tooltips, and the
@@ -10,7 +11,10 @@ footer carries the author and the methodology disclosure (D74).
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+import sys
+import tempfile
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -200,6 +204,7 @@ class Source:
     def __init__(self, file: str, caption: str, captions: dict | None = None, fmt: dict | None = None,
                  strings=(), dims=(), geo: dict | None = None):  # fmt: skip
         self.file, self.stem, self.caption = file, file.removesuffix(".csv"), caption
+        self.strings = set(strings)
         df = pd.read_csv(DATA / file, dtype={c: str for c in strings})
         self.order = list(df.columns)
         self.types = {}
@@ -212,7 +217,7 @@ class Source:
             else:
                 self.types[c] = "real"
         self.name = "federated." + uid("ds:" + file)
-        self.conn = "textscan." + uid("tx:" + file)
+        self.conn = "hyper." + uid("hy:" + file)  # [D81] a packed extract, not a live text file
         self.obj = f"{file}_{hashlib.sha256(file.encode()).hexdigest()[:32].upper()}"
         self.captions, self.fmt, self.dims, self.geo = dict(captions or {}), fmt or {}, set(dims), geo or {}
         if "metric_id" in self.types:  # [D79] tooltips name the field in words
@@ -286,18 +291,33 @@ class Source:
         return X("column", {"caption": self.captions.get(col), "datatype": t, "default-format": self.fmt.get(col),
                             "name": f"[{col}]", "role": role, "semantic-role": self.geo.get(col), "type": kind})  # fmt: skip
 
+    @property
+    def hyper(self) -> str:
+        return f"Data/Extracts/{self.stem}.hyper"
+
     def relation(self, tag: str) -> X:
-        cols = X("columns", {"character-set": "UTF-8", "header": "yes", "locale": "en_US", "separator": ","},
-                 [X("column", {"datatype": self.types[c], "name": c, "ordinal": str(i)}) for i, c in enumerate(self.order)])  # fmt: skip
-        return X(tag, {"connection": self.conn, "name": self.file, "table": f"[{self.stem}#csv]", "type": "table"}, [cols])
+        return X(tag, {"connection": self.conn, "name": "Extract", "table": "[Extract].[Extract]", "type": "table"})
+
+    def metadata(self) -> X:
+        """[D81] Column metadata in the form Tableau writes for an extract (sample: World Indicators)."""
+        remote = {"string": "129", "integer": "20", "real": "5"}
+        df = pd.read_csv(DATA / self.file, dtype={c: str for c in self.strings})
+        return X("metadata-records", kids=[X("metadata-record", {"class": "column"}, [
+            X("remote-name", text=c), X("remote-type", text=remote[self.types[c]]), X("local-name", text=f"[{c}]"),
+            X("parent-name", text="[Extract]"), X("remote-alias", text=c), X("ordinal", text=str(i)),
+            X("local-type", text=self.types[c]), X("aggregation", text="Count" if self.types[c] == "string" else "Sum"),
+            X("contains-null", text="true" if df[c].isna().any() else "false"),
+            X("_.fcp.ObjectModelEncapsulateLegacy.true...object-id", text=f"[{self.obj}]")])
+            for i, c in enumerate(self.order)])  # fmt: skip
 
     def xml(self) -> X:
         conn = X("connection", {"class": "federated"}, [
             X("named-connections", kids=[X("named-connection", {"caption": self.stem, "name": self.conn}, [
-                X("connection", {"class": "textscan", "directory": "Data/public_data", "filename": self.file,
-                                 "password": "", "server": ""})])]),
+                X("connection", {"authentication": "auth-none", "author-locale": "en_US", "class": "hyper",
+                                 "dbname": self.hyper, "default-settings": "yes", "port": "", "sslmode": "",
+                                 "username": "tableau_internal_user"})])]),
             self.relation("_.fcp.ObjectModelEncapsulateLegacy.false...relation"),
-            self.relation("_.fcp.ObjectModelEncapsulateLegacy.true...relation")])  # fmt: skip
+            self.relation("_.fcp.ObjectModelEncapsulateLegacy.true...relation"), self.metadata()])  # fmt: skip
         ds = X("datasource", {"caption": self.caption, "inline": "true", "name": self.name, "version": "18.1"},
                [conn, X("aliases", {"enabled": "yes"})])
         for c in self.order:
@@ -1130,14 +1150,50 @@ def workbook(active: str | None = None, show_sheets: bool = False) -> str:
     return "<?xml version='1.0' encoding='utf-8' ?>\n\n" + wb.render() + "\n"
 
 
+def _hyper_api():
+    """The Hyper API, pointed at the conda-forge binaries (they sit in Library/bin, not in the package)."""
+    lib = Path(sys.prefix) / "Library" / "bin"
+    if "HYPER_API_PATH" not in os.environ and (lib / "tableauhyperapi.dll").exists():
+        os.environ["HYPER_API_PATH"] = str(lib)
+    import tableauhyperapi
+
+    return tableauhyperapi
+
+
+def write_extract(src: Source, path: Path, hyper_path: Path | None = None) -> int:
+    """[D81] One data source as a Hyper extract: table Extract.Extract, the CSV's columns and types.
+    A missing value stays NULL, never zero."""
+    h = _hyper_api()
+    sql = {"string": h.SqlType.text(), "integer": h.SqlType.big_int(), "real": h.SqlType.double()}
+    df = pd.read_csv(DATA / src.file, dtype={c: str for c in src.strings})
+    table = h.TableDefinition(h.TableName("Extract", "Extract"),
+                              [h.TableDefinition.Column(c, sql[src.types[c]], h.NULLABLE) for c in src.order])  # fmt: skip
+    conv = {"string": str, "integer": int, "real": float}
+    rows = [[None if pd.isna(v) else conv[src.types[c]](v) for c, v in zip(src.order, r, strict=True)]
+            for r in df[src.order].itertuples(index=False, name=None)]  # fmt: skip
+    params = {"log_config": ""}
+    with (h.HyperProcess(h.Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters=params,
+                         hyper_path=str(hyper_path) if hyper_path else None) as hp,
+          h.Connection(hp.endpoint, str(path), h.CreateMode.CREATE_AND_REPLACE) as con):  # fmt: skip
+        con.catalog.create_schema("Extract")
+        con.catalog.create_table(table)
+        with h.Inserter(con, table) as ins:
+            ins.add_rows(rows)
+            ins.execute()
+    return len(rows)
+
+
 def package(path: Path, active: str | None = None, show_sheets: bool = False) -> Path:
-    """The packaged workbook: the .twb at the root and the CSVs under Data/public_data/."""
+    """The packaged workbook: the .twb at the root and one Hyper extract per data source under
+    Data/Extracts/ [D81]."""
     sources = build()[0]
     path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{path.stem}.twb", workbook(active, show_sheets))
         for s in sources:
-            z.write(DATA / s.file, f"Data/public_data/{s.file}")
+            out = Path(tmp) / f"{s.stem}.hyper"
+            write_extract(s, out)
+            z.write(out, s.hyper)
     return path
 
 
@@ -1145,4 +1201,4 @@ def write() -> dict:
     out = package(OUT / f"{NAME}.twbx")
     sources, sheets, dashes, _ = build()
     return {"workbook": str(out.relative_to(ROOT)), "sheets": len(sheets), "dashboards": len(dashes), "story_points": 6,
-            "data_files": sorted(s.file for s in sources)}  # fmt: skip
+            "extracts": sorted(s.hyper for s in sources)}  # fmt: skip

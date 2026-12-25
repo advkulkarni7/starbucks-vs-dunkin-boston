@@ -4,13 +4,13 @@ By **Advait Kulkarni**. An independent AI/ML portfolio case study of walk-up mor
 in Boston. Neither chain commissioned it. The method is in
 [`docs/technical_appendix.md`](docs/technical_appendix.md).
 
-**Project page:** [advkulkarni7.github.io/starbucks-vs-dunkin-boston](https://advkulkarni7.github.io/starbucks-vs-dunkin-boston/)
+**Interactive dashboard:** [Tableau Public](https://public.tableau.com/app/profile/advait.kulkarni1696/viz/BostonsMorningCoffeeRunDunkinvsStarbucks/BostonsMorningCoffeeRun) · **Project page:** [advkulkarni7.github.io/starbucks-vs-dunkin-boston](https://advkulkarni7.github.io/starbucks-vs-dunkin-boston/)
 
 ## Dashboard (Tableau)
 
 The dashboard is a Tableau workbook: [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx).
-Download it and open it in Tableau Desktop or the free Tableau Public app. The data it reads are packed
-inside. It is a story in six chapters, with controls for brand, walk time, which stores and residents
+Open it in a browser [on Tableau Public](https://public.tableau.com/app/profile/advait.kulkarni1696/viz/BostonsMorningCoffeeRunDunkinvsStarbucks/BostonsMorningCoffeeRun), or download it and open it in Tableau
+Desktop or the free Tableau Public app. Its data are packed inside as Tableau extracts. It is a story in six chapters, with controls for brand, walk time, which stores and residents
 count, and how jobs are counted. Every number comes from [`public_data/`](public_data/), and every view
 says whether it is observed, modeled or projected. The screenshots below are captured from Tableau.
 

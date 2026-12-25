@@ -48,10 +48,14 @@ def test_dashboards_name_real_sheets(tree):
 
 
 def test_sources_are_public_data_only(tree):
+    """[D81] Every data source is a packed extract built from a public_data/ file; no live connection."""
+    kinds = {c.get("class") for c in tree.iter("connection")} - {"federated"}
+    assert kinds == {"hyper"}, kinds
     for c in tree.iter("connection"):
-        if c.get("class") == "textscan":
-            assert c.get("directory") == "Data/public_data"
-            assert (t.DATA / c.get("filename")).exists()
+        if c.get("class") == "hyper":
+            db = c.get("dbname")
+            assert db.startswith("Data/Extracts/") and db.endswith(".hyper"), db
+            assert (t.DATA / (db.removeprefix("Data/Extracts/").removesuffix(".hyper") + ".csv")).exists(), db
 
 
 def test_fields_exist(tree):
@@ -59,7 +63,7 @@ def test_fields_exist(tree):
     for ds in tree.findall("./datasources/datasource"):
         if ds.get("name") == "Parameters":
             continue
-        cols = {c.get("name") for c in ds.find(".//relation/columns").findall("column")}
+        cols = {r.findtext("remote-name") for r in ds.iter("metadata-record")}
         calcs = {c.get("name").strip("[]") for c in ds.findall("column") if c.find("calculation") is not None}
         for ws in tree.findall("./worksheets/worksheet"):
             for dep in ws.findall(f"./table/view/datasource-dependencies[@datasource='{ds.get('name')}']"):
@@ -85,7 +89,25 @@ def test_package(tmp_path):
     with zipfile.ZipFile(out) as z:
         names = set(z.namelist())
     assert "w.twb" in names
-    assert {f"Data/public_data/{s.file}" for s in t.build()[0]} <= names
+    assert {s.hyper for s in t.build()[0]} <= names
+    assert not any(n.endswith(".csv") for n in names)
+
+
+def test_extract_keeps_rows_and_missing_values(tmp_path):
+    """[D81] An extract holds the CSV's rows, and a missing value stays NULL, never zero."""
+    import pandas as pd
+
+    src = next(s for s in t.build()[0] if s.file == "decision_corridors.csv")
+    n = t.write_extract(src, tmp_path / "x.hyper")
+    df = pd.read_csv(t.DATA / src.file)
+    assert n == len(df)
+    h = t._hyper_api()
+    with (h.HyperProcess(h.Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters={"log_config": ""}) as hp,
+          h.Connection(hp.endpoint, str(tmp_path / "x.hyper")) as con):
+        col = next(c for c in src.order if df[c].isna().any() and src.types[c] != "string")
+        nulls = con.execute_scalar_query(f'SELECT COUNT(*) FROM "Extract"."Extract" WHERE "{col}" IS NULL')
+        zeros = con.execute_scalar_query(f'SELECT COUNT(*) FROM "Extract"."Extract" WHERE "{col}" = 0')
+    assert nulls == df[col].isna().sum() and zeros == (df[col] == 0).sum()
 
 
 def test_committed_workbook_is_current():
