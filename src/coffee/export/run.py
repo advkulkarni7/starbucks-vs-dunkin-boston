@@ -4,7 +4,8 @@ Steps: metrics (register the Phase 2-5 headline numbers), extracts (public_data/
 dictionary), charts (static previews), excel (SQL, Python and Excel cross-checks), docs (memo,
 README findings, resume bullets, technical appendix), tableau (the workbook, D75), trace (every
 public number traces to a metric), scrub (public-release checks) and report (reports/06_export.md).
-[D79] The static web dashboard and its video (D71) are retired.
+[D79] The static web dashboard and its video (D71) are retired. [D80] page writes the project page
+(docs/index.html) that GitHub Pages serves.
 Every call is decided by the automated process, not human-reviewed (D51).
 """
 
@@ -15,7 +16,7 @@ import sys
 
 from coffee import ROOT
 
-STEPS = ["metrics", "extracts", "charts", "excel", "docs", "tableau", "trace", "scrub", "report"]
+STEPS = ["metrics", "extracts", "charts", "excel", "docs", "tableau", "page", "trace", "scrub", "report"]
 STATE: dict = {}
 
 
@@ -57,6 +58,12 @@ def step_tableau(con, run_id):
     return write()
 
 
+def step_page(con, run_id):
+    from coffee.export.page import write
+
+    return write()
+
+
 def step_trace(con, run_id):
     from coffee.export.metrics import latest_values
     from coffee.export.trace import check_docs, check_extracts
@@ -79,7 +86,7 @@ def step_report(con, run_id):
 
 
 FNS = {"metrics": step_metrics, "extracts": step_extracts, "charts": step_charts, "excel": step_excel,
-       "docs": step_docs, "tableau": step_tableau, "trace": step_trace, "scrub": step_scrub, "report": step_report}  # fmt: skip
+       "docs": step_docs, "tableau": step_tableau, "page": step_page, "trace": step_trace, "scrub": step_scrub, "report": step_report}  # fmt: skip
 
 
 def main(args) -> int:

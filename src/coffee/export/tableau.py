@@ -697,6 +697,19 @@ def decide_sub() -> str:
             f"{street['Dunkin']} (Dunkin') and {street['Starbucks']} (Starbucks), are both zoned multifamily residential.")
 
 
+TITLES = {"Decide": "No corridor ranks consistently: two sites to test",
+          "Predict": "Model checks and projected sales by site",
+          "Expand": "Where a new store reaches the most new people",
+          "Verify": "What changes the picks"}  # [D79] the other two titles are computed from the data
+
+
+def chapter_titles() -> list[tuple[str, str, str]]:
+    """[D80] (chapter, title, screenshot) for each dashboard, shared with the project page."""
+    return [("Decide", TITLES["Decide"], "1_decide.png"), ("Compare", compare_text()[0], "2_compare.png"),
+            ("Commute", commute_text()[0], "3_commute.png"), ("Predict", TITLES["Predict"], "4_predict.png"),
+            ("Expand", TITLES["Expand"], "5_expand.png"), ("Verify", TITLES["Verify"], "6_verify.png")]  # fmt: skip
+
+
 def verify_sub() -> str:
     jb = pd.read_csv(DATA / "job_blocks.csv")
     n_admin = int((jb["plausibility"] == "likely administrative geocoding").sum())
@@ -1032,7 +1045,7 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
     com_title, com_sub = commute_text()
     D = [
         Dash("1 Decide", Z("vert", kids=(
-            *headline("No corridor ranks consistently: two sites to test", decide_sub()),
+            *headline(TITLES["Decide"], decide_sub()),
             Z("horz", size=36, kids=(Z("param", size=400, param=P_JOBS), legend("Decision map", dec.d(b), size=300),
                                      legend("Robustness", rr.names, size=300), Z("blank"))),
             Z("horz", kids=(Z("sheet", name="Decision map"), Z("sheet", name="Robustness"))),
@@ -1053,7 +1066,7 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
             Z("sheet", name="Detour"),
             footer())), ["Detour"]),
         Dash("4 Predict", Z("vert", kids=(
-            *headline("Model checks and projected sales by site",
+            *headline(TITLES["Predict"],
                       "A model is kept only if it beats a simple baseline in at least 80% of 4,000 resamples, else it is tied and "
                       "shown for context only. Sales use the default job data: Starbucks in dollars a year, Dunkin' as an index "
                       f"(average store = 100). {RANGE_NOTE}"),
@@ -1062,7 +1075,7 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
             text((sales_caveat(), muted), size=36, margin=6),
             footer())), ["Survival", "Model margins", "Sales Starbucks", "Sales Dunkin"]),
         Dash("5 Expand", Z("vert", kids=(
-            *headline("Where a new store reaches the most new people",
+            *headline(TITLES["Expand"],
                       "Each dot is a possible site: new residents against new jobs within a 10-minute walk. An unbeaten site is "
                       "one that no other site beats on both. Jobs, pairs and growth follow the job data control. Growth to 2030 comes from the city's large-project development pipeline "
                       "(projected)."),
@@ -1071,7 +1084,7 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
                                                                        Z("sheet", name="Growth"))))),
             footer())), ["Pareto", "Pairs", "Growth"]),
         Dash("6 Verify", Z("vert", kids=(
-            *headline("What changes the picks", verify_sub()),
+            *headline(TITLES["Verify"], verify_sub()),
             Z("horz", size=44, kids=(p(P_BRAND), p(P_JOBS), legend("Job blocks", jb.d(pl), size=520))),
             Z("horz", kids=(Z("sheet", name="Per strategy"), Z("sheet", name="Job blocks"))),
             footer())), ["Per strategy", "Job blocks"]),
