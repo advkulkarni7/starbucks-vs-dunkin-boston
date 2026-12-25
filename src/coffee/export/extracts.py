@@ -207,7 +207,7 @@ def build(con) -> dict:
                          FROM report_metric WHERE metric_id LIKE 'sig_detour_%'
                          QUALIFY row_number() OVER (PARTITION BY metric_id ORDER BY run_id DESC) = 1""").df()
     parts = sig["metric_id"].str.extract(
-        r"sig_detour_(?P<brand>[a-z]+)_(?P<venue_set>[a-z]+_set)_(?:pop|jobs)_(?P<budget_s>\d+)"
+        r"sig_detour_(?P<brand>[a-z]+)_(?P<venue_set>[a-z]+_set)_(?:pop_now|pop|jobs)_(?P<budget_s>\d+)"
     )
     sig = pd.concat([parts, sig.drop(columns=["metric_id"])], axis=1)
     out["signature_detour"] = _write("signature_detour", sig, "modeled", "sig_detour", "phase4_base", d,
@@ -216,7 +216,7 @@ def build(con) -> dict:
                         FROM report_metric WHERE metric_id LIKE 'q2_%'
                         QUALIFY row_number() OVER (PARTITION BY metric_id ORDER BY run_id DESC) = 1""").df()
     parts = q2["metric_id"].str.extract(
-        r"q2_(?P<part>lead|extra_stores|placement)_(?P<venue_set>[a-z]+_set)_(?:pop|jobs)_(?P<border>[a-z]+)"
+        r"q2_(?P<part>lead|extra_stores|placement)_(?P<venue_set>[a-z]+_set)_(?:pop_now|pop|jobs)_(?P<border>[a-z]+)"
     )
     q2 = pd.concat([parts, q2], axis=1)
     out["equal_footprint"] = _write("equal_footprint", q2, "modeled", "q2", "phase4_base", d,

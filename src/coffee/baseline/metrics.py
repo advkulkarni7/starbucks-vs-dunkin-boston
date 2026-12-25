@@ -191,7 +191,7 @@ def signature(o: pd.DataFrame, od: pd.DataFrame, ot: pd.DataFrame, dt: pd.DataFr
     j = extra(first)
     best = j.groupby(["origin_id", "brand"])["extra"].min().unstack()
     W = o.set_index("point_id")
-    for w in ("pop", "jobs"):
+    for w in [x for x in ("pop", "jobs", "pop_now") if x in o]:  # modeled current residents too, when present
         base = W.loc[first.index, w].sum()
         out[w] = {"eligible_weight": float(base)}
         for b in BRANDS:

@@ -104,7 +104,7 @@ def step_metrics(cfg, con, run_id: str) -> dict:
     # Q2: equal footprint
     q2 = {}
     for setcol in times:
-        for w in ("pop", "jobs"):
+        for w in weights:  # 2020 residents, jobs and, when modeled, current residents
             for ext in ("none", "fixed"):
                 q2[(setcol, w, ext)] = mt.equal_footprint(o, od, doors, setcol, w, 600.0, ext)
     # Q3: leader by neighborhood (residents, jobs, 2-minute detour)
@@ -130,7 +130,7 @@ def step_metrics(cfg, con, run_id: str) -> dict:
     q3 = q3.merge(det, on="neighborhood", how="left")
     # register the signature and Q2 numbers so public outputs trace to a metric ID (Phase 6)
     for s_, sg in sig.items():
-        for w in ("pop", "jobs"):
+        for w in [x for x in weights if x in sg]:
             base = sg[w]["eligible_weight"]
             for b in mt.BRANDS:
                 for bu, share in sg[w][b].items():

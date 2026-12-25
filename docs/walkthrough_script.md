@@ -19,17 +19,17 @@ Every result number above, with the metric it comes from (`report_metric`; check
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261225T014118Z` |
-| 153 | `out_licensed_total` | int | observed | `r20261225T014118Z` |
-| 65 | `out_primary_dunkin` | int | observed | `r20261225T014118Z` |
-| 24 | `out_primary_starbucks` | int | observed | `r20261225T014118Z` |
-| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
-| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
-| 99.6% | `margin_ft` | pct1 | modeled | `r20261225T014118Z` |
-| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T014118Z` |
-| 53.3% | `margin_match` | pct1 | modeled | `r20261225T014118Z` |
-| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T014118Z` |
-| $1.3M | `main_sales_p10_starbucks` | usd_m | projected | `r20261225T014118Z` |
-| $2.3M | `main_sales_p90_starbucks` | usd_m | projected | `r20261225T014118Z` |
-| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261225T014118Z` |
-| 7 | `d73_blocks_admin` | int | observed | `r20261225T014118Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261225T021522Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261225T021522Z` |
+| 65 | `out_primary_dunkin` | int | observed | `r20261225T021522Z` |
+| 24 | `out_primary_starbucks` | int | observed | `r20261225T021522Z` |
+| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261225T021324Z` |
+| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261225T021324Z` |
+| 99.6% | `margin_ft` | pct1 | modeled | `r20261225T021522Z` |
+| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T021522Z` |
+| 53.3% | `margin_match` | pct1 | modeled | `r20261225T021522Z` |
+| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T021522Z` |
+| $1.3M | `main_sales_p10_starbucks` | usd_m | projected | `r20261225T021522Z` |
+| $2.3M | `main_sales_p90_starbucks` | usd_m | projected | `r20261225T021522Z` |
+| 5,026 | `pair_gain_residents_starbucks` | int | modeled | `r20261225T021522Z` |
+| 7 | `d73_blocks_admin` | int | observed | `r20261225T021522Z` |

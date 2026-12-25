@@ -146,9 +146,10 @@ def readme_case(vals: dict) -> str:
          "(modeled walk times).",
          f"- **Coffee on the way to the T:** with at most 2 extra minutes, {r('sig_detour_dunkin_primary_set_pop_120', 'pct1')} "
          f"of eligible residents can pass a Dunkin', {r('sig_detour_starbucks_primary_set_pop_120', 'pct1')} a Starbucks.",
-         f"- **Where to scout next:** no corridor is robust for either brand (robust needs the top three in 63 of 90 "
-         f"runs; best: {r('opt_best_runs_2020_dunkin', 'int')} for Dunkin', {r('opt_best_runs_2020_starbucks', 'int')} "
-         f"for Starbucks). Within a single weighting (post hoc), {r('strategy_robust_pairs_dunkin', 'int')} corridor holds "
+         f"- **Where to scout next:** no corridor is robust for either brand under any job reading (robust needs the "
+         f"top three in 63 of 90 runs; best under the main reading: {r('d73_d27_best_2020_dunkin', 'int')} for Dunkin', "
+         f"{r('d73_d27_best_2020_starbucks', 'int')} for Starbucks; with every job block counted: "
+         f"{r('opt_best_runs_2020_dunkin', 'int')} and {r('opt_best_runs_2020_starbucks', 'int')}). Within a single weighting (post hoc), {r('strategy_robust_pairs_dunkin', 'int')} corridor holds "
          f"for Dunkin' and {r('strategy_robust_pairs_starbucks', 'int')} for Starbucks, and none once job blocks that are "
          f"likely payroll addresses are set aside ({r('d73_blocks_admin', 'int')} of {r('job_blocks_flagged', 'int')} by "
          "floor area, D73). Main picks: Warren Avenue for Dunkin', Camden Street for Starbucks; both are on zoning hold.",
@@ -162,8 +163,7 @@ def readme_case(vals: dict) -> str:
          f"({r('margin_match', 'pct1')}) and Starbucks suitability ({r('margin_suit_starbucks', 'pct1')}); the random "
          "survival forest was dropped.",
          "- **Dashboard:** a Tableau workbook, [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx), "
-         "a story in six chapters over the plan's ten views, built from `public_data/` (D75). An earlier web build of "
-         "the same views is in `site/`, with a captioned walkthrough (`site/media/walkthrough.mp4`).",
+         "a story in six chapters over the plan's ten views, built from `public_data/` (D75).",
          "", "Read [`reports/06_memo.md`](reports/06_memo.md) first.", ""]  # fmt: skip
     return "\n".join(L + r.sources()[:2] + ["Numbers in this section and their metrics:", "",
                                              *r.sources()[4:]])  # fmt: skip
@@ -173,8 +173,13 @@ def resume(vals: dict) -> str:
     r = Render(vals)
     L = ["# Resume bullets (reproduced numbers only)", "",
          "Filled from `report_metric` (D68). The plan's templates said \"integer programming\" and \"published a "
-         "Tableau Public dashboard\"; neither happened (every pair was enumerated; nothing is published yet), so the "
-         "wording below says what was done. Decided by the automated process, not human-reviewed (D51).", "",
+         "Tableau Public dashboard\": every pair was enumerated instead, and the Tableau workbook is in the public "
+         "repository rather than on Tableau Public, so the wording below says what was done. Decided by the automated "
+         "process, not human-reviewed (D51).", "",
+         "- Built a Tableau story in six chapters over ten views on where Dunkin' and Starbucks should open next in "
+         "Boston: parameters for brand, resident baseline, venue set, walk time and job reading; dual-axis P10–P90 range "
+         "charts, a numbered site map, reference lines and highlight tables; every view labeled observed, modeled or "
+         "projected, and every number traced to a metric ID.",
          f"- Built an ML location-intelligence pipeline (Python, DuckDB Spatial, LightGBM, survival analysis) over "
          f"{r('out_licensed_total', 'int')} license-backed Dunkin' and Starbucks outlets in Boston, predicting "
          f"street-level foot traffic (leave-town-out Spearman {r('ft_spearman_ltwo', 'f2')} against "
@@ -186,13 +191,13 @@ def resume(vals: dict) -> str:
          f"{r('cand_total', 'int')} frontage candidates in {r('cand_corridors', 'int')} corridors, unioning covered "
          f"blocks before summing; for Starbucks the best pair reached {r('pair_gain_residents_starbucks', 'int')} more "
          f"residents than the two top individual sites, and for Dunkin' it tied ({r('pair_gain_residents_dunkin', 'int')} "
-         "more). Projected net "
-         f"sales are P10–P90 ranges after cannibalization (top Starbucks site {r('sales_top_p10_starbucks', 'usd_m')}–"
-         f"{r('sales_top_p90_starbucks', 'usd_m')} a year, which falls to rank {r('d73_top_sales_rank_starbucks', 'int')} "
-         "once job blocks whose floor area cannot hold their jobs are set aside).",
+         "more). Projected net sales are P10–P90 ranges after cannibalization that compare sites rather than forecast "
+         f"revenue. Checking jobs against floor area flagged {r('d73_blocks_admin', 'int')} of the "
+         f"{r('job_blocks_flagged', 'int')} job blocks that dominate a site's catchment as likely payroll addresses, "
+         "which changed the Starbucks pick.",
          f"- Reconciled {r('inv_records_dispositioned', 'int')} source records to {r('out_licensed_total', 'int')} "
-         "license-backed outlets and wrote a decision memo, public extracts and a static web dashboard (10 views, "
-         "every number traced to a metric ID) with a captioned walkthrough video.", ""]  # fmt: skip
+         "license-backed outlets and wrote a decision memo, a technical appendix and public extracts, with every "
+         "number checked against its metric by an automated trace.", ""]  # fmt: skip
     return "\n".join(L + r.sources())
 
 

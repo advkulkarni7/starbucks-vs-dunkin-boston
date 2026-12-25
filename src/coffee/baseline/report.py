@@ -138,7 +138,7 @@ def write(con, o, q1, adv, quant, options, gap, q2, q3, sig, diag, res, weights,
           "| Set | Weight | Brand | 1 min | 2 min | 3 min | 5 min |",
           "| --- | --- | --- | ---: | ---: | ---: | ---: |"]  # fmt: skip
     for s, sg in sig.items():
-        for w in ("pop", "jobs"):
+        for w in [x for x in ("pop", "pop_now", "jobs") if x in sg]:
             for b in mt.BRANDS:
                 v = sg[w][b]
                 L.append(f"| {SETN[s]} | {LABEL[w]} | {b} | {_pct(v['60'])} | {_pct(v['120'])} | "

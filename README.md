@@ -29,10 +29,10 @@ projected. The screenshots below are captured from Tableau.
 
 - **Who has the shorter walk?** Dunkin': 52.3% of 2020 residents within 10 minutes of a street entrance; Starbucks: 22.4% (modeled walk times).
 - **Coffee on the way to the T:** with at most 2 extra minutes, 29.2% of eligible residents can pass a Dunkin', 4.4% a Starbucks.
-- **Where to scout next:** no corridor is robust for either brand (robust needs the top three in 63 of 90 runs; best: 38 for Dunkin', 20 for Starbucks). Within a single weighting (post hoc), 1 corridor holds for Dunkin' and 0 for Starbucks, and none once job blocks that are likely payroll addresses are set aside (7 of 23 by floor area, D73). Main picks: Warren Avenue for Dunkin', Camden Street for Starbucks; both are on zoning hold.
+- **Where to scout next:** no corridor is robust for either brand under any job reading (robust needs the top three in 63 of 90 runs; best under the main reading: 15 for Dunkin', 24 for Starbucks; with every job block counted: 38 and 20). Within a single weighting (post hoc), 1 corridor holds for Dunkin' and 0 for Starbucks, and none once job blocks that are likely payroll addresses are set aside (7 of 23 by floor area, D73). Main picks: Warren Avenue for Dunkin', Camden Street for Starbucks; both are on zoning hold.
 - **Inventory:** 884 source records resolved to 153 license-backed outlets and 106 evidence-only listings.
 - **Models, each needing to beat its baseline in 80% of bootstrap resamples (D70):** kept: foot traffic (leave-town-out Spearman 0.79 against 0.64), survival (Cox C-index 0.645 against Kaplan-Meier 0.618, ahead in 81.2%), population and Dunkin' suitability; tied, context only: store matching (53.3%) and Starbucks suitability (48.8%); the random survival forest was dropped.
-- **Dashboard:** a Tableau workbook, [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx), a story in six chapters over the plan's ten views, built from `public_data/` (D75). An earlier web build of the same views is in `site/`, with a captioned walkthrough (`site/media/walkthrough.mp4`).
+- **Dashboard:** a Tableau workbook, [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx), a story in six chapters over the plan's ten views, built from `public_data/` (D75).
 
 Read [`reports/06_memo.md`](reports/06_memo.md) first.
 
@@ -42,26 +42,28 @@ Numbers in this section and their metrics:
 
 | Shown | Metric ID | Format | Label | Run |
 | --- | --- | --- | --- | --- |
-| 52.3% | `q1_reach_dunkin_primary_set_pop_600` | pct1 | modeled | `r20261224T115837Z` |
-| 22.4% | `q1_reach_starbucks_primary_set_pop_600` | pct1 | modeled | `r20261224T115837Z` |
-| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
-| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261224T115837Z` |
-| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261225T014118Z` |
-| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261225T014118Z` |
-| 1 | `strategy_robust_pairs_dunkin` | int | modeled | `r20261225T014118Z` |
-| 0 | `strategy_robust_pairs_starbucks` | int | modeled | `r20261225T014118Z` |
-| 7 | `d73_blocks_admin` | int | observed | `r20261225T014118Z` |
-| 23 | `job_blocks_flagged` | int | observed | `r20261225T014118Z` |
-| 884 | `inv_records_dispositioned` | int | observed | `r20261225T014118Z` |
-| 153 | `out_licensed_total` | int | observed | `r20261225T014118Z` |
-| 106 | `out_evidence_only_total` | int | observed | `r20261225T014118Z` |
-| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261225T014118Z` |
-| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261225T014118Z` |
-| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T014118Z` |
-| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T014118Z` |
-| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T014118Z` |
-| 53.3% | `margin_match` | pct1 | modeled | `r20261225T014118Z` |
-| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T014118Z` |
+| 52.3% | `q1_reach_dunkin_primary_set_pop_600` | pct1 | modeled | `r20261225T021324Z` |
+| 22.4% | `q1_reach_starbucks_primary_set_pop_600` | pct1 | modeled | `r20261225T021324Z` |
+| 29.2% | `sig_detour_dunkin_primary_set_pop_120` | pct1 | modeled | `r20261225T021324Z` |
+| 4.4% | `sig_detour_starbucks_primary_set_pop_120` | pct1 | modeled | `r20261225T021324Z` |
+| 15 | `d73_d27_best_2020_dunkin` | int | modeled | `r20261225T021522Z` |
+| 24 | `d73_d27_best_2020_starbucks` | int | modeled | `r20261225T021522Z` |
+| 38 | `opt_best_runs_2020_dunkin` | int | modeled | `r20261225T021522Z` |
+| 20 | `opt_best_runs_2020_starbucks` | int | modeled | `r20261225T021522Z` |
+| 1 | `strategy_robust_pairs_dunkin` | int | modeled | `r20261225T021522Z` |
+| 0 | `strategy_robust_pairs_starbucks` | int | modeled | `r20261225T021522Z` |
+| 7 | `d73_blocks_admin` | int | observed | `r20261225T021522Z` |
+| 23 | `job_blocks_flagged` | int | observed | `r20261225T021522Z` |
+| 884 | `inv_records_dispositioned` | int | observed | `r20261225T021522Z` |
+| 153 | `out_licensed_total` | int | observed | `r20261225T021522Z` |
+| 106 | `out_evidence_only_total` | int | observed | `r20261225T021522Z` |
+| 0.79 | `ft_spearman_ltwo` | f2 | modeled | `r20261225T021522Z` |
+| 0.64 | `ft_spearman_ltwo_baseline` | f2 | modeled | `r20261225T021522Z` |
+| 0.645 | `surv_cindex_cox` | f3 | modeled | `r20261225T021522Z` |
+| 0.618 | `surv_cindex_km` | f3 | modeled | `r20261225T021522Z` |
+| 81.2% | `margin_cox_km` | pct1 | modeled | `r20261225T021522Z` |
+| 53.3% | `margin_match` | pct1 | modeled | `r20261225T021522Z` |
+| 48.8% | `margin_suit_starbucks` | pct1 | modeled | `r20261225T021522Z` |
 
 <!-- case-study:end -->
 
@@ -76,7 +78,7 @@ Numbers in this section and their metrics:
 | 5. Expansion, ML scoring, projections and field validation | Passed, tag `phase-5` (24 Dec 2026); gate report [`reports/05_gate_report.md`](reports/05_gate_report.md), decision [`reports/05_decision.md`](reports/05_decision.md). No corridor met the robustness bar for either brand (D66); field counts and price checks were dropped, the site review is a desk check |
 | 6. Dashboard, memo and portfolio package | Passed, tag `phase-6` (24 Dec 2026); gate report [`reports/06_gate_report.md`](reports/06_gate_report.md). The Tableau workbook and the video were not made (D68); the v1 review replaced them (D71) |
 | Tableau dashboard (D75) | The plan's Tableau story is built: [`tableau/boston_coffee_run.twbx`](tableau/boston_coffee_run.twbx), six chapters over the ten views, screenshots in [`tableau/screens/`](tableau/screens/) |
-| v1 review (D69–D74) | Post hoc per-strategy robustness and the job-block test (D69), keep-rule margins (D70), the static web dashboard in `site/` and the captioned video (D71), the publishable copy (D72), job-block floor-area plausibility as the main job reading (D73), authorship and vendor-neutral wording (D74); errata in the Phase 2, 4, 5 and 6 gate reports |
+| v1 review (D69–D74) | Post hoc per-strategy robustness and the job-block test (D69), keep-rule margins (D70), a static web dashboard and captioned video (D71, since replaced by the Tableau workbook, D75), the publishable copy (D72), job-block floor-area plausibility as the main job reading (D73), authorship and vendor-neutral wording (D74); errata in the Phase 2, 4, 5 and 6 gate reports |
 
 ## What is here
 
@@ -92,8 +94,7 @@ Numbers in this section and their metrics:
 
 **Dashboard (D75):** the Tableau workbook is written from `public_data/` by
 `python -m coffee export --steps tableau` in the format Tableau Desktop writes, then opened in Tableau to
-check every view. An earlier static web build of the same views is in [`site/`](site/), with a captioned
-walkthrough (`site/media/walkthrough.mp4`). The public repository is a scrubbed copy of this one (D72, D74).
+check every view. The public repository is a scrubbed copy of this one (D72, D74).
 
 ## How the calls were made (methodology disclosure)
 

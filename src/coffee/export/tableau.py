@@ -728,7 +728,7 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
 
     acc = Source("access_by_neighborhood.csv", "Access by neighborhood", captions={"neighborhood": "Neighborhood"})
     asel = acc.calc("Matches the settings", f"STR([minutes]) = [Parameters].[P Minutes] AND ({WHO}) = [Parameters].[P Who] "
-                                            "AND [total] > 0", "boolean")  # fmt: skip
+                                            "AND [total] >= 1", "boolean")  # fmt: skip  (rows under one person are rounding slivers)
     hood = acc.calc("Neighborhood (plain)", 'IF STARTSWITH([neighborhood], "(outside") THEN "Outside the named neighborhoods" '
                                            'ELSE [neighborhood] END')  # fmt: skip
     parts = [("Dunkin' only", "dunkin_only", DUNKIN), ("Both", "both", BOTH), ("Starbucks only", "starbucks_only", STARBUCKS),
@@ -964,8 +964,7 @@ def build() -> tuple[list[Source], list[Sheet], list[Dash], X]:
         Dash("3 Commute", Z("vert", kids=(
             *headline("Coffee on the way: who can stop on the walk to the T?",
                       "For each resident walking to rapid transit, the extra seconds a stop at the nearest store adds to the trip "
-                      "(modeled on the same walking graph for both brands). Orange: Dunkin'. Green: Starbucks. Detour runs cover "
-                      "2020 residents and jobs only."),
+                      "(modeled on the same walking graph for both brands). Orange: Dunkin'. Green: Starbucks."),
             Z("horz", size=44, kids=(p(P_WHO), p(P_VENUE), Z("blank"))),
             Z("horz", kids=(Z("sheet", name="Detour"), text(
                 ("How to read it\n", {"bold": "true", "fontsize": "11", "fontcolor": INK}),
