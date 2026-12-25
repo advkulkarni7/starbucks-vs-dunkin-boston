@@ -36,7 +36,7 @@ h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
 section { border-top: 1px solid var(--rule); padding: 26px 0 8px; }
 h2 { font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
 .claim { font-size: 23px; line-height: 1.3; margin: 0 0 14px; }
-img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; }
+img, video { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; }
 footer { border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 18px; color: var(--muted); font-size: 14px; }
 footer a, .lede a { color: var(--ink); }
 """
@@ -84,6 +84,14 @@ walking network, census residents and jobs, and the city's development pipeline.
 </nav>
 </header>
 <main>
+<section id="tour">
+<h2>One-minute tour</h2>
+<p class="claim">The six chapters of the story, with captions (no sound).</p>
+<video controls preload="metadata" poster="media/poster.png" width="1280" height="720">
+<source src="media/tour.mp4" type="video/mp4">
+<a href="media/tour.mp4">Download the tour (MP4)</a>
+</video>
+</section>
 {sections}
 </main>
 <footer>

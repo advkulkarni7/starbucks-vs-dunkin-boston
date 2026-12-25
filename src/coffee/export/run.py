@@ -5,7 +5,7 @@ dictionary), charts (static previews), excel (SQL, Python and Excel cross-checks
 README findings, resume bullets, technical appendix), tableau (the workbook, D75), trace (every
 public number traces to a metric), scrub (public-release checks) and report (reports/06_export.md).
 [D79] The static web dashboard and its video (D71) are retired. [D80] page writes the project page
-(docs/index.html) that GitHub Pages serves.
+(docs/index.html) that GitHub Pages serves; [D82] video renders its one-minute tour (docs/media/tour.mp4).
 Every call is decided by the automated process, not human-reviewed (D51).
 """
 
@@ -16,7 +16,7 @@ import sys
 
 from coffee import ROOT
 
-STEPS = ["metrics", "extracts", "charts", "excel", "docs", "tableau", "page", "trace", "scrub", "report"]
+STEPS = ["metrics", "extracts", "charts", "excel", "docs", "tableau", "page", "video", "trace", "scrub", "report"]
 STATE: dict = {}
 
 
@@ -64,6 +64,12 @@ def step_page(con, run_id):
     return write()
 
 
+def step_video(con, run_id):
+    from coffee.export.video import render
+
+    return render()
+
+
 def step_trace(con, run_id):
     from coffee.export.metrics import latest_values
     from coffee.export.trace import check_docs, check_extracts
@@ -86,7 +92,7 @@ def step_report(con, run_id):
 
 
 FNS = {"metrics": step_metrics, "extracts": step_extracts, "charts": step_charts, "excel": step_excel,
-       "docs": step_docs, "tableau": step_tableau, "page": step_page, "trace": step_trace, "scrub": step_scrub, "report": step_report}  # fmt: skip
+       "docs": step_docs, "tableau": step_tableau, "page": step_page, "video": step_video, "trace": step_trace, "scrub": step_scrub, "report": step_report}  # fmt: skip
 
 
 def main(args) -> int:

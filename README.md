@@ -4,7 +4,7 @@ By **Advait Kulkarni**. An independent AI/ML portfolio case study of walk-up mor
 in Boston. Neither chain commissioned it. The method is in
 [`docs/technical_appendix.md`](docs/technical_appendix.md).
 
-**Interactive dashboard:** [Tableau Public](https://public.tableau.com/app/profile/advait.kulkarni1696/viz/BostonsMorningCoffeeRunDunkinvsStarbucks/BostonsMorningCoffeeRun) · **Project page:** [advkulkarni7.github.io/starbucks-vs-dunkin-boston](https://advkulkarni7.github.io/starbucks-vs-dunkin-boston/)
+**Interactive dashboard:** [Tableau Public](https://public.tableau.com/app/profile/advait.kulkarni1696/viz/BostonsMorningCoffeeRunDunkinvsStarbucks/BostonsMorningCoffeeRun) · **Project page:** [advkulkarni7.github.io/starbucks-vs-dunkin-boston](https://advkulkarni7.github.io/starbucks-vs-dunkin-boston/) · **Video:** [one-minute tour](https://advkulkarni7.github.io/starbucks-vs-dunkin-boston/#tour)
 
 ## Dashboard (Tableau)
 

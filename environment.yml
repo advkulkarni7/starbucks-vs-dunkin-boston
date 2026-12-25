@@ -32,5 +32,6 @@ dependencies:
   - git-filter-repo
   # D81: packs the workbook's data as Tableau extracts (binaries in Library/bin)
   - tableauhyperapi
+  - ffmpeg  # D82: encodes the one-minute tour on the project page
   # BLAS backend: OpenBLAS (MKL 2026.3 crashed SciPy's L-BFGS-B on this machine, 24 Dec 2026)
   - libblas=*=*openblas
